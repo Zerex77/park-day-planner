@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff6f59">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Park Day">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>Park Day Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, confident — a pocket trip buddy that feels like a polished App Store app
+   IDEA: a park ticket + "My Plans" itinerary you carry in your pocket
+   PICTURE: sunset park skyline over a ticket-stub countdown; day timeline with big hanging times
+   COLOUR and TYPE: coral dominant, lagoon teal support, sunshine yellow accent; Fredoka titles, Nunito body
+   LAYOUT: phone-first app shell: hero on Home, compact headers elsewhere, date chips, bottom tab bar, bottom sheet */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff7ef,#1d1530);--card:light-dark(#ffffff,#2a2042);--ink:light-dark(#2b1d2e,#fbefff);--soft:light-dark(#7a6475,#c9b6d6);
+--coral:#ff6f59;--coralD:light-dark(#e2523d,#ff8a77);--teal:light-dark(#109e93,#3fd0c3);--sun:#ffc84a;--line:light-dark(#f1e1d6,#3b2e58);--chip:light-dark(#fff0e6,#352a52);--sh:0 4px 16px light-dark(rgba(120,40,60,.08),rgba(0,0,0,.3))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,8vw,42px)}h2{font-size:24px}h3{font-size:18px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.hero{position:relative;height:clamp(200px,50vw,280px);overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .t{position:absolute;left:20px;right:20px;top:calc(16px + env(safe-area-inset-top));color:#fff;text-shadow:0 2px 12px rgba(80,20,40,.35)}
+.hero .t small{display:block;font-weight:800;font-size:13px;margin-bottom:4px}
+.bar{position:sticky;top:0;z-index:4;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 16px 10px;max-width:640px;margin:0 auto}
+.bar small{display:block;font-weight:800;font-size:13px;color:var(--coralD)}
+.ticket{position:relative;margin:-46px auto 16px;background:var(--card);border-radius:22px;display:grid;grid-template-columns:minmax(0,1fr) 118px;box-shadow:0 10px 30px rgba(120,40,60,.18)}
+.ticket::before,.ticket::after{content:"";position:absolute;right:108px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
+.ticket::before{top:-10px}.ticket::after{bottom:-10px}
+.ticket .l{padding:16px 18px}.ticket .r{border-left:2px dashed var(--line);display:grid;place-items:center;text-align:center;padding:12px 6px;background:linear-gradient(160deg,var(--coral),#ff9a5c);border-radius:0 22px 22px 0;color:#fff}
+.big{font-family:Fredoka;font-weight:700;font-size:clamp(40px,12vw,52px);line-height:1}
+.lab{font-size:13px;color:var(--soft);font-weight:700}
+.r .lab{color:#fff}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:22px 2px 10px}
+.sec a,.link{color:var(--coralD);font-weight:800;font-size:14px;background:none;min-height:0;padding:0;border:0;cursor:pointer;text-decoration:none}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.stat{background:var(--card);border-radius:16px;padding:10px 6px;text-align:center;box-shadow:var(--sh);cursor:pointer;border:0;font:inherit;color:var(--ink);min-height:0}
+.stat b{display:block;font-family:Fredoka;font-size:22px;line-height:1.1;color:var(--coralD)}
+.stat span{font-size:12px;font-weight:700;color:var(--soft)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--chip);border:2px solid transparent;border-radius:14px;padding:10px 12px;min-height:44px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+textarea{min-height:76px;resize:vertical}
+label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>.nf{flex:none}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;min-height:44px;padding:0 16px;cursor:pointer;background:var(--coral);color:#fff}
+button.ghost{background:var(--chip);color:var(--ink)}button.x{background:none;color:var(--soft);min-width:44px;padding:0;font-size:22px}
+.list{list-style:none;margin:6px 0 0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}.list li>span{flex:1}
+.chk{appearance:none;flex:none;width:28px;height:28px;min-height:28px;padding:0;border-radius:9px;border:2.5px solid var(--teal);background:transparent;display:grid;place-items:center;cursor:pointer}
+.chk:checked{background:var(--teal);animation:pop .25s}.chk:checked::after{content:"";width:8px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+@keyframes pop{50%{transform:scale(1.25)}}
+.done .tt{text-decoration:line-through;color:var(--soft)}
+.by{display:block;font-size:12px;color:var(--soft);font-weight:700}
+/* booking reminders */
+.rem{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.rem:last-child{border:0}
+.cal{flex:none;width:52px;border-radius:14px;overflow:hidden;text-align:center;background:var(--chip);font-family:Fredoka;line-height:1}
+.cal i{display:block;font-style:normal;background:var(--coral);color:#fff;font-size:12px;padding:4px 0;font-weight:600}
+.cal b{display:block;font-size:22px;padding:5px 0 6px}
+.rem.open .cal i{background:var(--teal)}.rem.ok{opacity:.55}.rem.ok .cal i{background:var(--soft)}
+.rem>div:not(.cal){flex:1}.rem b.t{display:block;line-height:1.25}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;background:var(--chip);color:var(--soft);white-space:nowrap}
+.tag.hot{background:var(--sun);color:#3a2600}.tag.go{background:var(--teal);color:#fff}
+.seg{display:flex;background:var(--chip);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;background:none;color:var(--soft);min-height:38px;padding:0 6px;font-size:14px;border-radius:11px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+/* crew */
+.crew{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.av{display:grid;justify-items:center;gap:3px;font-size:12px;font-weight:800;color:var(--soft);background:none;padding:0;min-height:0}
+.av i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-family:Fredoka;font-size:19px;box-shadow:0 0 0 3px var(--card),0 0 0 5px transparent}
+.av.me i{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--sun)}
+.av.add i{background:var(--chip);color:var(--coralD);font-size:26px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--teal)}
+.live::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;animation:pulse 1.6s infinite}
+.live.off{color:var(--soft)}.live.off::before{animation:none}
+@keyframes pulse{50%{opacity:.3}}
+.share{display:flex;gap:8px;margin-top:10px}.share input{flex:1;font-size:14px}
+/* plans */
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 12px;margin:0 -16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.dchip{flex:none;scroll-snap-align:start;width:64px;border-radius:18px;padding:8px 4px;background:var(--card);color:var(--ink);box-shadow:var(--sh);display:grid;justify-items:center;gap:1px;min-height:0;font-weight:700}
+.dchip small{font-size:12px;color:var(--soft)}.dchip b{font-family:Fredoka;font-size:22px;line-height:1.1}
+.dchip i{width:10px;height:10px;border-radius:50%;margin-top:2px}
+.dchip[aria-pressed=true]{background:var(--ink);color:var(--bg)}.dchip[aria-pressed=true] small{color:var(--bg);opacity:.8}
+.dchip.add{background:var(--chip);color:var(--coralD);font-size:28px;box-shadow:none}
+.dayhead{border-radius:22px;padding:16px;color:#fff;margin-bottom:14px;position:relative;overflow:hidden}
+.dayhead::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.14)}
+.dayhead select,.dayhead input{background:rgba(255,255,255,.95);color:#2b1d2e}
+.dayhead .lab{color:rgba(255,255,255,.9)}
+.prog{height:8px;border-radius:9px;background:rgba(255,255,255,.3);margin-top:12px;overflow:hidden}.prog i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .4s}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;position:relative}
+.tl .tm{font-family:Fredoka;font-weight:600;font-size:17px;text-align:right;padding-top:14px;line-height:1.1;white-space:nowrap}
+.tl .tm small{display:block;font-family:Nunito;font-size:12px;color:var(--soft);font-weight:800}
+.tl li::before{content:"";position:absolute;left:72px;top:0;bottom:0;width:2px;background:var(--line)}
+.ev{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:18px;padding:12px;margin:0 0 10px 14px;box-shadow:var(--sh);position:relative;border-left:5px solid var(--c,var(--coral))}
+.ev::before{content:"";position:absolute;left:-23px;top:20px;width:12px;height:12px;border-radius:50%;background:var(--c,var(--coral));box-shadow:0 0 0 3px var(--bg)}
+.ev .body{flex:1;cursor:pointer}
+.ev .tt{font-weight:800;line-height:1.3}
+.kind{font-size:12px;font-weight:800;color:var(--c,var(--coralD));display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ll{background:#6a5cff;color:#fff;border-radius:6px;padding:0 6px;font-size:11px}
+.empty{text-align:center;padding:26px 16px;color:var(--soft)}
+.empty b{display:block;font-family:Fredoka;font-size:20px;color:var(--ink);margin-bottom:4px}
+.fab{position:fixed;right:max(16px,calc(50% - 304px));bottom:calc(84px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;font-size:32px;box-shadow:0 10px 24px rgba(226,82,61,.45);z-index:5;padding:0;display:none}
+.fab.on{display:block}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(30,15,40,.45);z-index:8;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--card);border-radius:26px 26px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));z-index:9;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.9,.3,1);max-height:92vh;overflow:auto;visibility:hidden;transition:transform .28s cubic-bezier(.2,.9,.3,1),visibility 0s .28s}
+.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 12px}
+.open .scrim{opacity:1;pointer-events:auto}.open .sheet{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.9,.3,1)}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.types button{background:var(--chip);color:var(--ink);font-size:14px;min-height:48px;padding:0 4px;border:2px solid transparent}
+.types button[aria-pressed=true]{border-color:var(--c);background:var(--card);color:var(--c)}
+.toggle{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:700}
+.toggle input.chk{width:28px;height:28px;min-height:28px;padding:0}
+/* lists, budget */
+.meter{height:14px;border-radius:9px;background:var(--chip);overflow:hidden}.meter i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--teal),var(--sun));transition:width .4s}
+.pill{display:inline-block;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--chip);color:var(--soft)}
+.money{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:800}
+.tip{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.tip:last-child{border:0}
+.tip i{flex:none;width:10px;height:10px;margin-top:8px;border-radius:50%;background:var(--sun)}
+details.tips summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.tips summary::-webkit-details-marker{display:none}
+details.tips summary::after{content:"+";font:700 26px Fredoka;color:var(--coralD)}details.tips[open] summary::after{content:"–"}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 -6px 20px rgba(120,40,60,.08)}
+nav button{background:none;color:var(--soft);display:grid;justify-items:center;gap:2px;font-size:13px;min-height:56px;padding:4px}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=true]{color:var(--coralD)}
+.view{display:none}.view.on{display:block}
+.dlg{position:fixed;inset:0;background:rgba(30,15,40,.5);display:none;place-items:center;z-index:12;padding:20px}.dlg.on{display:grid}
+.dlg .card{max-width:360px}
+.confetti{position:fixed;top:-10px;width:9px;height:14px;z-index:20;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+.pchips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 16px 12px;margin:0 -16px;scrollbar-width:none}.pchips::-webkit-scrollbar{display:none}
+.pchip{flex:none;scroll-snap-align:start;min-height:40px;padding:0 14px;border-radius:99px;background:var(--card);color:var(--ink);box-shadow:var(--sh);font-size:14px;display:flex;align-items:center;gap:6px}
+.pchip i{width:9px;height:9px;border-radius:50%}.pchip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.wrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.wrow:last-child{border:0}
+.wrow>span{flex:1;font-weight:700;line-height:1.3}
+.wt{flex:none;width:58px;height:50px;border-radius:14px;display:grid;place-items:center;align-content:center;font-family:Fredoka;font-weight:700;font-size:22px;line-height:1;color:#fff}
+.wt small{font:800 11px Nunito}.w-lo{background:#14a06f}.w-md{background:#e8a400}.w-hi{background:#e2523d}.w-x{background:var(--chip);color:var(--soft);font-size:13px}
+.mine{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--coral);border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:2px}
+.wb{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;border-radius:7px;padding:0 7px;color:#fff}
+.attr{font-size:13px;color:var(--soft);text-align:center;margin:12px 0}.attr a{color:var(--coralD);font-weight:800}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.cgrid .dw{font-size:12px;font-weight:800;color:var(--soft);padding-bottom:2px}
+.cday{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;align-content:center;font-weight:800;font-size:14px;color:#fff;min-height:0;padding:0;line-height:1.05}
+.cday small{font-size:10px;opacity:.9}.cday.past{opacity:.35}.cday.trip{box-shadow:0 0 0 3px var(--ink)}.cday[aria-pressed=true]{transform:scale(1.08);box-shadow:0 0 0 3px var(--sun)}
+.c1{background:#14a06f}.c2{background:#e8a400}.c3{background:#ff7a3d}.c4{background:#e2523d}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;font-weight:800;color:var(--soft);margin-top:12px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.crowdpill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.95);color:#2b1d2e;border-radius:99px;padding:4px 12px 4px 6px;font-weight:800;font-size:14px;margin-top:12px}
+.crowdpill b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:Fredoka;font-size:15px}
+.gauge{display:flex;gap:4px;margin-top:8px}.gauge i{flex:1;height:10px;border-radius:4px;background:var(--chip)}
+.hreq{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;border-radius:7px;padding:0 7px;background:var(--chip);color:var(--soft);white-space:nowrap}
+.hreq.ok{background:#14a06f;color:#fff}.hreq.sw{background:var(--sun);color:#3a2600;white-space:normal}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.hrow{display:flex;align-items:center;gap:10px;padding:6px 0}.hrow span{flex:1;font-weight:700}.hrow input{width:96px;flex:none;text-align:right}
+.todaycard{background:linear-gradient(140deg,#0d8a80,#1593b0);color:#fff}.todaycard .lab{color:#e9fffb}
+.nx{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.25)}
+.nx b.tm{font-family:Fredoka;font-size:20px;min-width:70px}
+.install{display:flex;gap:10px;align-items:flex-start}.install p{margin:0;flex:1}
+.welcome{position:fixed;inset:0;z-index:15;background:linear-gradient(170deg,#ff7a8a,#ffa45c 55%,#ffd36b);display:none;place-items:center;padding:24px;color:#fff;text-align:center}
+.welcome.on{display:grid}.welcome h1{font-size:40px;text-shadow:0 2px 12px rgba(80,20,40,.3)}.welcome p{font-size:17px;max-width:380px;margin:12px auto 26px;text-shadow:0 1px 6px rgba(80,20,40,.25)}
+.welcome button{width:100%;max-width:340px;display:block;margin:10px auto;min-height:54px;font-size:17px}
+.welcome .w1{background:#fff;color:#e2523d}.welcome .w2{background:rgba(255,255,255,.22);color:#fff}
+.hours{font-size:13px;font-weight:800;color:rgba(255,255,255,.95)}
+.toast{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));max-width:600px;margin:0 auto;background:#14a06f;color:#fff;border-radius:16px;padding:14px 16px;font-weight:700;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.25);transform:translateY(-140%);transition:transform .3s,visibility 0s .3s;visibility:hidden}
+.toast.on{transform:none;visibility:visible;transition:transform .3s}
+.bell{flex:none;width:40px;height:40px;min-height:40px;padding:0;border-radius:12px;background:var(--chip);color:var(--soft);display:grid;place-items:center}
+.bell svg{width:20px;height:20px}.bell[aria-pressed=true]{background:var(--sun);color:#3a2600}
+.check{border-left:5px solid var(--sun)}.check p{margin:6px 0 0}
+.calbtn{display:inline-block;margin-top:6px;margin-left:6px;font-size:12px;font-weight:800;color:var(--coralD);text-decoration:none}
+.offl{font-size:13px;font-weight:800;color:var(--coralD);margin:-4px 0 10px}
+.conf{display:block;font-size:12px;font-weight:800;color:var(--teal)}
+.note{font-size:13px;color:var(--soft);text-align:center;margin:18px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section class="view on" id="v-home">
+<header class="hero" aria-hidden="true">
+<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a8a"/><stop offset=".55" stop-color="#ffa45c"/><stop offset="1" stop-color="#ffd36b"/></linearGradient>
+<radialGradient id="sunG"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#ffd24a"/></radialGradient>
+<g id="palm"><path d="M0 0 q4 -40 -2 -80" stroke="#5a2f4a" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#2f8a7f"><path d="M-2 -80 q-30 -6 -40 12 q20 -14 40 -12z"/><path d="M-2 -80 q30 -8 42 8 q-22 -12 -42 -8z"/><path d="M-2 -80 q-16 -22 -36 -18 q22 2 36 18z"/><path d="M-2 -80 q14 -24 34 -22 q-20 4 -34 22z"/></g></g>
+<g id="burst" stroke-width="2.5" stroke-linecap="round"><path d="M0 -14V-6M0 6V14M-14 0H-6M6 0H14M-10 -10L-5 -5M5 5L10 10M10 -10L5 -5M-5 5L-10 10"/></g>
+<line id="spoke" x1="0" y1="0" x2="0" y2="-52" stroke="#fff" stroke-width="2" opacity=".9"/>
+</defs>
+<rect width="400" height="300" fill="url(#sky)"/>
+<circle cx="290" cy="190" r="46" fill="url(#sunG)" opacity=".95"/>
+<use href="#burst" x="70" y="70" stroke="#fff6c8"/><use href="#burst" x="330" y="60" stroke="#ffffff" transform="scale(1)"/><use href="#burst" x="200" y="40" stroke="#fff0a0"/>
+<g transform="translate(110 186)">
+<circle r="52" fill="none" stroke="#fff" stroke-width="4"/><circle r="10" fill="#fff"/>
+<use href="#spoke"/><use href="#spoke" transform="rotate(45)"/><use href="#spoke" transform="rotate(90)"/><use href="#spoke" transform="rotate(135)"/><use href="#spoke" transform="rotate(180)"/><use href="#spoke" transform="rotate(225)"/><use href="#spoke" transform="rotate(270)"/><use href="#spoke" transform="rotate(315)"/>
+<g fill="#ff6f59"><circle cy="-52" r="7"/><circle cy="52" r="7"/><circle cx="52" r="7" fill="#109e93"/><circle cx="-52" r="7" fill="#109e93"/><circle cx="37" cy="-37" r="6" fill="#ffc84a"/><circle cx="-37" cy="37" r="6" fill="#ffc84a"/><circle cx="-37" cy="-37" r="6" fill="#ffc84a"/><circle cx="37" cy="37" r="6" fill="#ffc84a"/></g>
+<path d="M-8 4 L-30 92 M8 4 L30 92" stroke="#fff" stroke-width="4"/>
+</g>
+<path d="M180 280 Q215 150 250 250 T330 230 T400 200" fill="none" stroke="#7a2e57" stroke-width="5"/>
+<path d="M190 280V240M230 280V190M270 280V244M310 280V232M350 280V222" stroke="#7a2e57" stroke-width="3" opacity=".7"/>
+<path d="M0 262 Q100 236 200 258 T400 250 V300 H0z" fill="#3fa89c"/>
+<path d="M0 280 Q120 262 240 282 T400 276 V300 H0z" fill="#20887e"/>
+<use href="#palm" x="36" y="290"/><use href="#palm" x="372" y="292" transform="translate(744 0) scale(-1 1)"/>
+</svg>
+<div class="t"><small>Home Making Trip Taking</small><h1 id="tripTitle">Park Day Planner</h1></div>
+</header>
+<div class="wrap">
+<div class="ticket">
+<div class="l">
+<div class="lab">Admit one family</div>
+<h3 id="tkName" style="margin:4px 0 6px;font-size:20px"></h3>
+<div class="lab" id="tkDate"></div>
+<div style="margin-top:10px"><div class="lab" style="margin-bottom:4px" id="tkNext"></div></div>
+</div>
+<div class="r"><div><div class="big" id="cdNum">0</div><div class="lab" id="cdLab">days to go</div></div></div>
+</div>
+
+<div id="todayBox"></div>
+<div class="card install" id="installCard" hidden><p><b>Keep it on your home screen.</b> In Safari tap Share, then "Add to Home Screen" so the planner opens like an app, even in the park.</p><button class="x nf" id="installX" aria-label="Dismiss">×</button></div>
+<div class="stats">
+<button class="stat" data-go="plans"><b id="stDays">0</b><span>park days</span></button>
+<button class="stat" data-go="plans"><b id="stMust">0</b><span>must-dos</span></button>
+<button class="stat" data-go="lists"><b id="stPack">0%</b><span>packed</span></button>
+<button class="stat" data-go="budget"><b id="stLeft">$0</b><span>left</span></button>
+</div>
+
+<div class="sec"><h2>Booking dates</h2><span class="lab" id="remSub"></span></div>
+<div class="card">
+<div class="lab" style="margin-bottom:6px">Where are you staying?</div>
+<div class="seg" id="staySeg"><button data-stay="disney">Disney resort hotel</button><button data-stay="offsite">Off-site hotel</button></div>
+<div id="remList"></div>
+</div>
+
+<div class="sec"><h2>Your crew</h2><span class="live off" id="liveDot">Just this phone</span></div>
+<div class="card">
+<div class="lab">Tap your face so everyone sees who added what.</div>
+<div class="crew" id="crew"></div>
+<div id="heights" style="margin-top:12px"></div>
+<form class="row" id="partyForm" style="margin-top:12px"><input id="pAdd" placeholder="Add someone going" maxlength="20"><button class="nf">Add</button></form>
+<div id="shareBox"></div>
+</div>
+
+<div class="sec"><h2>Trip details</h2></div>
+<div class="card">
+<label class="f" for="tName" style="margin-top:0">Trip name</label><input id="tName" data-k="name" maxlength="40">
+<label class="f" for="tDate">Check-in / first day</label><input id="tDate" type="date" data-k="date">
+</div>
+
+<details class="card tips">
+<summary><h2>Mom tips</h2></summary>
+<div class="tip"><i></i><div><b>Ask about rider switch.</b> At most big parks, one grown-up rides while the other waits with the little one, then they swap without waiting in line again.</div></div>
+<div class="tip"><i></i><div><b>Plan a mid-day break.</b> A hotel nap or pool hour from 1 to 4 pm saves the evening, and the fireworks.</div></div>
+<div class="tip"><i></i><div><b>Snap a photo of your kids each morning.</b> If anyone gets separated, you'll have today's outfit ready to show staff.</div></div>
+<div class="tip"><i></i><div><b>Tag your stroller.</b> A bright ribbon or luggage tag makes it easy to spot in a sea of strollers.</div></div>
+<div class="tip"><i></i><div><b>Set alarms for booking mornings.</b> Popular dining and Lightning Lane times go within minutes of opening.</div></div>
+</details>
+<button class="ghost" style="width:100%" id="resetBtn">Start a fresh trip</button>
+<p class="note">Not affiliated with or endorsed by any theme park. Ride lists and booking rules checked November 2026; always confirm in the park's official app. Ride heights checked November 2026 for Disney, Universal and SeaWorld.</p>
+</div>
+</section>
+
+<!-- PLANS -->
+<section class="view" id="v-plans">
+<div class="bar"><small id="plansTrip"></small><h1>My plans</h1></div>
+<div class="wrap">
+<div class="chips" id="chips"></div>
+<div id="dayView"></div>
+</div>
+</section>
+
+<!-- LISTS -->
+<section class="view" id="v-lists">
+<div class="bar"><div class="row"><div><small id="listsSub"></small><h1>Lists</h1></div><button class="ghost nf" id="unpack">Uncheck all</button></div></div>
+<div class="wrap" id="packList"></div>
+</section>
+
+<!-- BUDGET -->
+<section class="view" id="v-budget">
+<div class="bar"><small>Keep the magic on budget</small><h1>Budget</h1></div>
+<div class="wrap">
+<div class="card">
+<label class="f" for="bTotal" style="margin-top:0">Total budget ($)</label><input id="bTotal" type="number" inputmode="decimal" min="0">
+<div class="row" style="margin:14px 0 6px"><span class="lab">Spent <span class="money" id="bSpent"></span></span><span class="lab" style="text-align:right">Left <span class="money" id="bLeft"></span></span></div>
+<div class="meter"><i id="bBar"></i></div>
+<div id="bCats" style="margin-top:14px"></div>
+</div>
+<div class="card">
+<h3 style="margin-bottom:6px">Add a cost</h3>
+<form id="expForm">
+<input id="eName" placeholder="What was it?" maxlength="40" required>
+<div class="row" style="margin-top:8px"><select id="eCat"></select><input id="eAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="$0" required></div>
+<button style="width:100%;margin-top:8px">Add cost</button>
+</form>
+<ul class="list" id="expList"></ul>
+</div>
+</div>
+</section>
+
+<!-- WAITS -->
+<section class="view" id="v-waits">
+<div class="bar"><div class="row"><div><small id="wUpd">Live from the parks</small><h1>Wait times</h1></div><button class="ghost nf" id="wRefresh">Refresh</button></div></div>
+<div class="wrap">
+<div class="seg" id="wMode" style="margin-bottom:12px"><button data-mode="live" aria-pressed="true">Live waits</button><button data-mode="cal">Crowd calendar</button></div>
+<div class="pchips" id="wParks"></div>
+<div id="wCal" hidden></div>
+<div id="wLive">
+<div class="card" id="wNow"></div>
+<div class="row" style="margin-bottom:12px"><div class="seg" id="wSort"><button data-sort="wait" aria-pressed="true">Shortest wait</button><button data-sort="az">A to Z</button></div></div>
+<label class="toggle" style="margin:0 0 8px"><input type="checkbox" class="chk" id="wMine"> Only rides in my plans</label>
+<label class="toggle" style="margin:0 0 12px" id="wFitRow"><input type="checkbox" class="chk" id="wFit"> Only rides everyone is tall enough for</label>
+<div class="row" style="margin-bottom:12px"><span class="lab">Tap the bell on a ride and we'll alert you when its wait drops under</span><select id="wMax" class="nf" style="width:96px"><option>15</option><option>20</option><option>30</option><option>45</option></select></div>
+<div class="offl" id="wOff" hidden></div>
+<input id="wSearch" type="search" placeholder="Search rides" style="margin-bottom:12px">
+<div class="card" id="wList"></div>
+</div>
+<p class="attr">Wait times from <a href="https://themeparks.wiki/">ThemeParks.wiki</a>. Posted standby waits; always check the official park app.</p>
+</div>
+</section>
+
+<button class="fab" id="fab" aria-label="Add to this day">+</button>
+
+<div id="sheetWrap">
+<div class="scrim" id="scrim"></div>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+<div class="row"><h2 id="shTitle">Add to your day</h2><button class="x nf" id="shClose" aria-label="Close">×</button></div>
+<div class="types" id="shTypes" style="margin-top:12px"></div>
+<label class="f" for="shPick" id="shPickLab">Pick one</label>
+<select id="shPick"></select>
+<label class="f" for="shText">Or type your own</label>
+<input id="shText" maxlength="60" placeholder="Name it">
+<label class="f" for="shTime">Time (optional)</label>
+<input id="shTime" type="time">
+<div id="shConfRow"><label class="f" for="shConf">Confirmation # / party notes (optional)</label><input id="shConf" maxlength="40" placeholder="e.g. 4417 2290 · party of 4"></div>
+<div id="shDayRow"><label class="f" for="shDay">Day</label><select id="shDay"></select></div>
+<label class="toggle" id="shLLRow"><input type="checkbox" id="shLL" class="chk"> Lightning Lane / Express return time</label>
+<div class="row" style="margin-top:16px"><button class="ghost nf" id="shDel" style="display:none">Delete</button><button id="shSave">Add to plan</button></div>
+</div>
+</div>
+
+<div class="welcome" id="welcome"><div><h1>Park Day Planner</h1><p>Plan every park day, book dining and Lightning Lanes on time, check live waits and crowds, and plan together with your crew.</p>
+<button class="w1" id="wStart">Plan my trip</button><button class="w2" id="wSample">Look around with a sample trip</button></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<nav id="nav">
+<button data-v="home" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 0 8v3h18v-3a2 2 0 0 1 0-8V5H3z"/><path d="M14 5v14" stroke-dasharray="2 3"/></svg>Trip</button>
+<button data-v="plans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plans</button>
+<button data-v="waits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Waits</button>
+<button data-v="lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="7" width="16" height="14" rx="3"/><path d="M9 7V4h6v3M4 13h16"/></svg>Lists</button>
+<button data-v="budget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/></svg>Budget</button>
+</nav>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+<div class="card"><h3 id="dlgT">Start a fresh trip?</h3><p>This clears your days, packing checks and budget. Your packing list items stay.</p>
+<div class="row"><button class="ghost" id="dlgNo">Keep my trip</button><button id="dlgYes">Start fresh</button></div></div>
+</div>
+
+<script>
+{
+/* ===== Live sharing setup =====
+   Paste your Firebase Realtime Database URL here (e.g. "https://park-day-planner-default-rtdb.firebaseio.com").
+   Leave empty and the planner runs on this phone only. */
+const DB_URL="https://park-day-planner-default-rtdb.firebaseio.com";
+
+const L=s=>s.split("|");
+const PARKS={
+"Magic Kingdom":{c:"#ff6f59",
+r:L("Seven Dwarfs Mine Train|TRON Lightcycle / Run|Space Mountain|Big Thunder Mountain Railroad|Tiana's Bayou Adventure|Pirates of the Caribbean|Haunted Mansion|Peter Pan's Flight|\"it's a small world\"|Jungle Cruise|Buzz Lightyear's Space Ranger Spin|Under the Sea ~ Journey of The Little Mermaid|The Many Adventures of Winnie the Pooh|Dumbo the Flying Elephant|The Barnstormer|Mad Tea Party|Prince Charming Regal Carrousel|The Magic Carpets of Aladdin|Astro Orbiter|Tomorrowland Speedway|Tomorrowland Transit Authority PeopleMover|Walt Disney World Railroad"),
+s:L("Happily Ever After fireworks|Festival of Fantasy Parade|Disney Starlight night parade|Mickey's Magical Friendship Faire|Mickey's PhilharMagic|Monsters, Inc. Laugh Floor|Enchanted Tiki Room|Meet Mickey at Town Square Theater|Meet a princess at Princess Fairytale Hall"),
+f:L("Dole Whip|Mickey premium ice cream bar|Cheshire Cat Tail|Churro|Mickey pretzel"),
+d:L("Cinderella's Royal Table|The Crystal Palace|Be Our Guest Restaurant|Liberty Tree Tavern|The Plaza Restaurant|Pecos Bill Tall Tale Inn and Cafe|Cosmic Ray's Starlight Cafe|Columbia Harbour House|Casey's Corner")},
+"EPCOT":{c:"#6a5cff",
+r:L("Guardians of the Galaxy: Cosmic Rewind|Test Track|Frozen Ever After|Remy's Ratatouille Adventure|Soarin'|Spaceship Earth|Mission: SPACE|The Seas with Nemo & Friends|Living with the Land|Journey Into Imagination with Figment|Gran Fiesta Tour Starring The Three Caballeros"),
+s:L("Nighttime spectacular|Journey of Water, Inspired by Moana|Turtle Talk with Crush|Meet Anna & Elsa|Kidcot Fun Stops around World Showcase"),
+f:L("Croissant doughnut|School bread in Norway|Kakigori in Japan|Festival food booths"),
+d:L("Akershus Royal Banquet Hall|The Garden Grill|Space 220 Restaurant|Le Cellier Steakhouse|Teppan Edo|Regal Eagle Smokehouse|Sunshine Seasons|Connections Eatery")},
+"Hollywood Studios":{c:"#e2523d",
+r:L("Star Wars: Rise of the Resistance|Millennium Falcon: Smugglers Run|Slinky Dog Dash|Mickey & Minnie's Runaway Railway|The Twilight Zone Tower of Terror|Toy Story Mania!|Alien Swirling Saucers|Star Tours – The Adventures Continue|Rock 'n' Roller Coaster Starring The Muppets"),
+s:L("Fantasmic!|Indiana Jones Epic Stunt Spectacular!|Beauty and the Beast – Live on Stage|For the First Time in Forever: A Frozen Sing-Along|Disney Junior dance party|Meet Toy Story friends"),
+f:L("Blue or green milk|Woody's Lunch Box lunch box tarts|Ronto Wrap"),
+d:L("Hollywood & Vine|Sci-Fi Dine-In Theater|50's Prime Time Café|Roundup Rodeo BBQ|Docking Bay 7|Woody's Lunch Box|The Hollywood Brown Derby")},
+"Animal Kingdom":{c:"#2f8a7f",
+r:L("Avatar Flight of Passage|Na'vi River Journey|Expedition Everest|Kilimanjaro Safaris|Kali River Rapids|Wildlife Express Train"),
+s:L("Festival of the Lion King|Finding Nemo: The Big Blue... and Beyond!|Zootopia: Better Zoogether!|Feathered Friends in Flight!|Gorilla Falls Exploration Trail|Maharajah Jungle Trek|Affection Section petting zoo|Tree of Life & Discovery Island trails"),
+f:L("Pongu Lumpia|Night Blossom drink|Mickey pretzel"),
+d:L("Tusker House Restaurant|Yak & Yeti Restaurant|Tiffins|Satu'li Canteen|Flame Tree Barbecue|Rainforest Cafe")},
+"Universal Studios":{c:"#3a7bd5",
+r:L("Harry Potter and the Escape from Gringotts|Hogwarts Express – King's Cross Station|Revenge of the Mummy|TRANSFORMERS: The Ride-3D|The Simpsons Ride|Despicable Me Minion Mayhem|Illumination's Villain-Con Minion Blast|MEN IN BLACK Alien Attack|E.T. Adventure|Race Through New York Starring Jimmy Fallon|Fast & Furious – Supercharged|Trolls Trollercoaster|Kang & Kodos' Twirl 'n' Hurl"),
+s:L("The Bourne Stuntacular|DreamWorks Land character meets|Nighttime lagoon show|Diagon Alley wand shows"),
+f:L("Butterbeer|Lard Lad giant donut|Frozen Butterbeer"),
+d:L("The Leaky Cauldron|Mel's Drive-In|Krusty Burger|Lombard's Seafood Grille|Louie's Italian Restaurant")},
+"Islands of Adventure":{c:"#ff9a2e",
+r:L("Jurassic World VelociCoaster|Hagrid's Magical Creatures Motorbike Adventure|Harry Potter and the Forbidden Journey|Hogwarts Express – Hogsmeade Station|Flight of the Hippogriff|The Amazing Adventures of Spider-Man|The Incredible Hulk Coaster|Skull Island: Reign of Kong|Jurassic Park River Adventure|Pteranodon Flyers|Popeye & Bluto's Bilge-Rat Barges|Dudley Do-Right's Ripsaw Falls|The Cat in the Hat|One Fish, Two Fish, Red Fish, Blue Fish|The High in the Sky Seuss Trolley Train Ride!|Caro-Seuss-el|Doctor Doom's Fearfall|Storm Force Accelatron"),
+s:L("Camp Jurassic play area|If I Ran The Zoo play area|Hogsmeade wand shows|Meet Marvel heroes"),
+f:L("Butterbeer|Pumpkin juice|Honeydukes sweets"),
+d:L("Three Broomsticks|Mythos Restaurant|Thunder Falls Terrace|Confisco Grille|Circus McGurkus Cafe Stoo-pendous")},
+"Epic Universe":{c:"#8a3ffc",
+r:L("Stardust Racers|Constellation Carousel|Mario Kart: Bowser's Challenge|Yoshi's Adventure|Mine-Cart Madness|Harry Potter and the Battle at the Ministry|Monsters Unchained: The Frankenstein Experiment|Curse of the Werewolf|Hiccup's Wing Gliders|Dragon Racer's Rally|Fyre Drill"),
+s:L("The Untrainable Dragon|Le Cirque Arcanus|Power-up band challenges|Meet Toothless"),
+f:L("Butterbeer|Toad's mushroom treats|Viking snacks in Isle of Berk"),
+d:L("Toadstool Cafe|The Burning Blade Tavern|Mead Hall|Pizza Moon|Café L'air De La Sirène|The Blue Dragon Pan-Asian")},
+"Volcano Bay":{c:"#ff5a7a",
+r:L("Krakatau Aqua Coaster|Ko'okiri Body Plunge|Honu ika Moana|Maku Puihi Round Raft Rides|Kopiko Wai Winding River|Waturi Beach wave pool|Taniwha Tubes|Puka Uli Lagoon"),
+s:L("Tot Tiki Reef (little kids)|Runamukka Reef (kids)|Cabana time"),f:L("Dole Whip"),d:L("Kohola Reef Restaurant|Whakawaiwai Eats")},
+"SeaWorld":{c:"#109e93",
+r:L("Mako|Manta|Kraken|Pipeline: The Surf Coaster|Ice Breaker|Penguin Trek|Expedition Odyssey|Journey to Atlantis|Infinity Falls|Super Grover's Box Car Derby|Elmo's Choo-Choo Train|Abby's Flower Tower|Sky Tower"),
+s:L("Orca Encounter|Dolphin Days|Sea Lion & Otter Spotlight|Sesame Street Party Parade|Dolphin Cove|Stingray Lagoon|Sea Lion feeding"),f:L("Funnel cake|Ice cream at Sweet Sailin' Candy"),d:L("Sharks Underwater Grill|Sesame Street dining|Seafire Grill|Lakeside Grill")},
+"Aquatica":{c:"#1fb5d6",
+r:L("Ray Rush|Ihu's Breakaway Falls|Taumata Racer|Riptide Race|Roa's Rapids|Loggerhead Lane|Walhalla Wave|Tassie's Twister|Cutback Cove wave pool"),
+s:L("Kata's Kookaburra Cove (little kids)|Walkabout Waters (kids)|Dolphin Plunge viewing"),f:L("Funnel cake"),d:L("Mango Market|Waterside Grill")},
+"LEGOLAND":{c:"#e8a400",
+r:L("The Dragon|Flying School|LEGO NINJAGO The Ride|The Great LEGO Race|Coastersaurus|The LEGO Movie World: Masters of Flight|Unikitty's Disco Drop|Pirate River Quest|Island in the Sky|Driving School|Junior Driving School|DUPLO Tot Town"),
+s:L("Miniland USA|Water park|Imagination Zone build area|Meet LEGO characters"),f:L("Granny's Apple Fries"),d:L("Fun Town Pizza|Market Restaurant|Burger Kitchen")},
+"Pool & rest day":{c:"#c17ad6",r:L("Pool + splash pad|Nap time|Hotel character breakfast|Mini golf|Movie night at the hotel"),s:L("Disney Springs|Universal CityWalk|Souvenir shopping|Watch fireworks from the hotel"),f:L("Ice cream run"),d:L("Hotel quick-service|Disney Springs dinner|CityWalk dinner")},
+"Travel day":{c:"#7a6475",r:L("Pack the car or bags|Grocery or snack delivery|Check in early with the app|Charge everything"),s:L("Unpack + early night"),f:L(""),d:L("Dinner near the hotel")}};
+
+const DISNEY=new Set(["Magic Kingdom","EPCOT","Hollywood Studios","Animal Kingdom"]);
+const TYPES={ride:{n:"Ride",c:"#ff6f59",k:"r"},show:{n:"Show / meet",c:"#6a5cff",k:"s"},dining:{n:"Dining",c:"#109e93",k:"d"},snack:{n:"Snack",c:"#e8a400",k:"f"},brk:{n:"Break",c:"#c17ad6",k:"b"},other:{n:"Other",c:"#7a6475",k:""}};
+const BREAKS=L("Nap / rest at hotel|Pool time|Stroller nap walk|Baby care center stop|Snack + water break|Head back to hotel");
+const CATS=["Tickets","Hotel","Food","Snacks","Souvenirs","Travel","Other"];
+const KEY="parkDayPlanner.v3",TKEY="parkDayPlanner.tripId",MKEY="parkDayPlanner.me",SKEY="parkDayPlanner.sel";
+const uid=()=>Date.now().toString(36).slice(-4)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let me=ls.get(MKEY)||"";
+const it=(t,type,o={})=>({id:uid(),t,type:type||"other",time:"",ll:false,d:false,by:me||"",...o});
+const soon=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const addDays=(s,n)=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()+n);return iso(d)};
+const today=()=>iso(new Date());
+const daysUntil=s=>Math.round((new Date(s+"T12:00")-new Date(today()+"T12:00"))/864e5);
+const PACK=()=>({"Park bag":["Refillable water bottles","Sunscreen + lip balm","Portable phone charger + cable (park days drain batteries)","Ponchos (rain comes fast!)","Hand wipes + sanitizer","Small first-aid kit","Ziploc bags for phones"],"Kids & toddlers":["Stroller + bright stroller tag","Snacks for the line","Comfort toy or blankie","Kid ear protection for fireworks","Autograph book + pen","Change of clothes"],"Baby":["Diapers + wipes","Bottles or formula","Baby carrier","Stroller fan","Swim diapers"],"Clothes":["Matching family shirts","Comfy broken-in shoes","Hats + sunglasses","Swimsuits","Light jacket for nights"],"Before we go":["Download park apps","Link tickets to app","Book dining","Plan rope-drop rides","Charge everything the night before"]});
+function sample(){const mk=o=>{const id=uid();return[id,{id,notes:"",...o}]};return{trip:{name:"Our Orlando Adventure",date:soon(96),stay:"disney",party:["Mom","Dad","Big kid","Little one"],rem:{},h:{"Big kid":41,"Little one":36}},
+days:Object.fromEntries([mk({date:soon(96),park:"Magic Kingdom",notes:"Matching shirts today!",items:[it("Seven Dwarfs Mine Train","ride",{time:"08:30",by:"Mom"}),it("Peter Pan's Flight","ride",{time:"10:15",ll:true,by:"Mom"}),it("Columbia Harbour House","dining",{time:"11:30",by:"Dad"}),it("Nap / rest at hotel","brk",{time:"13:00",by:"Mom"}),it("The Crystal Palace","dining",{time:"17:45",by:"Dad"}),it("Happily Ever After fireworks","show",{time:"21:00",by:"Dad"}),it("Dole Whip","snack",{by:"Big kid"}),it("Meet a princess at Princess Fairytale Hall","show",{by:"Little one"})]}),
+mk({date:soon(97),park:"Pool & rest day",items:[it("Pool + splash pad","ride",{time:"10:00",by:"Mom"}),it("Disney Springs","show",{time:"16:00",by:"Dad"})]}),
+mk({date:soon(98),park:"Hollywood Studios",items:[it("Slinky Dog Dash","ride",{time:"08:45",by:"Dad"}),it("Toy Story Mania!","ride",{time:"11:00",ll:true,by:"Mom"}),it("Hollywood & Vine","dining",{time:"12:30",by:"Mom"})]}),
+mk({date:soon(99),park:"Islands of Adventure",items:[it("Flight of the Hippogriff","ride",{time:"09:30",by:"Dad"}),it("Three Broomsticks","dining",{time:"12:15",by:"Mom"}),it("Butterbeer","snack",{by:"Big kid"})]})]),
+pack:Object.fromEntries(Object.entries(PACK()).map(([k,v])=>[k,v.map((t,i)=>({id:uid(),t,d:i<2}))])),
+budget:{total:3500,exp:[{id:uid(),n:"Park tickets",c:"Tickets",a:1480,by:"Dad"},{id:uid(),n:"Hotel deposit",c:"Hotel",a:450,by:"Mom"},{id:uid(),n:"Ice cream treats",c:"Snacks",a:28,by:"Mom"}]}}}
+const blank=()=>({trip:{name:"Our trip",date:"",stay:"disney",party:me?[me]:[],rem:{}},days:{},pack:Object.fromEntries(Object.entries(PACK()).map(([k,v])=>[k,v.map(t=>({id:uid(),t,d:false}))])),budget:{total:0,exp:[]}});
+const guessType=(t,park)=>{const P=PARKS[park];if(!P)return"other";if(P.r.includes(t))return"ride";if(P.s.includes(t))return"show";if(P.f.includes(t))return"snack";if(P.d.includes(t))return"dining";return"other"};
+// Firebase drops empty lists, so fill every gap back in (also upgrades older saves)
+function norm(x){x=x||{};const arr=v=>Array.isArray(v)?v.filter(Boolean):v&&typeof v==="object"?Object.values(v):[];
+x.trip={name:"",date:"",stay:"disney",...(x.trip||{})};x.trip.party=arr(x.trip.party);x.trip.rem=x.trip.rem&&typeof x.trip.rem==="object"?x.trip.rem:{};x.trip.h=x.trip.h&&typeof x.trip.h==="object"?x.trip.h:{};
+x.days=x.days&&typeof x.days==="object"&&!Array.isArray(x.days)?x.days:Object.fromEntries(arr(x.days).map(d=>[d.id,d]));
+for(const d of Object.values(x.days)){d.park=d.park||"Magic Kingdom";d.date=d.date||"";d.notes=d.notes||"";d.items=arr(d.items).map(i=>({time:"",ll:false,by:"",...i,type:i.type||guessType(i.t,d.park)}));
+for(const din of arr(d.dining))d.items.push({id:din.id||uid(),t:din.name,type:"dining",time:din.time||"",ll:false,d:false,by:din.by||""});delete d.dining}
+const p=x.pack&&typeof x.pack==="object"?x.pack:{};x.pack={};for(const k in p)x.pack[k]=arr(p[k]);
+x.budget={total:0,...(x.budget||{})};x.budget.exp=arr(x.budget.exp);return x}
+let S;try{S=JSON.parse(ls.get(KEY)||ls.get("parkDayPlanner.v2"))}catch(e){}
+const firstRun=!(S&&S.trip)&&!new URLSearchParams(location.search).get("trip");
+S=norm(S&&S.trip?S:sample());
+let sel=ls.get(SKEY)||"";
+
+/* ===== sync ===== */
+let tripId=new URLSearchParams(location.search).get("trip")||ls.get(TKEY)||"";
+if(!DB_URL)tripId="";
+const tripUrl=p=>`${DB_URL.replace(/\/$/,"")}/trips/${tripId}${p?"/"+p:""}.json`;
+let es=null,dirty=false;
+function persist(path){ls.set(KEY,JSON.stringify(S));if(!tripId)return;
+let v=S;for(const p of path.split("/"))v=v?.[p];
+fetch(tripUrl(path),{method:v===undefined?"DELETE":"PUT",body:JSON.stringify(v??null)}).catch(()=>setStatus("offline"))}
+function setStatus(s){const el=$("liveDot");el.className="live"+(s==="live"?"":" off");el.textContent={live:"Live with your crew",local:"Just this phone",offline:"Offline, will catch up",connecting:"Connecting…"}[s]}
+function connect(){if(!tripId||!window.EventSource)return;setStatus("connecting");es?.close();es=new EventSource(tripUrl(""));
+const apply=(ev,merge)=>{let msg;try{msg=JSON.parse(ev.data)}catch(e){return}if(!msg)return;const parts=msg.path.split("/").filter(Boolean);
+if(!parts.length){if(msg.data===null){persistAll();return}S=merge?{...S,...msg.data}:msg.data}
+else{let o=S;for(const p of parts.slice(0,-1))o=o[p]=o[p]&&typeof o[p]==="object"?o[p]:{};const k=parts.at(-1);
+if(merge&&msg.data&&typeof msg.data==="object")o[k]={...(o[k]||{}),...msg.data};else if(msg.data===null)delete o[k];else o[k]=msg.data}
+S=norm(S);ls.set(KEY,JSON.stringify(S));setStatus("live");softRender()};
+es.addEventListener("put",e=>apply(e,false));es.addEventListener("patch",e=>apply(e,true));
+es.onerror=()=>setStatus("offline");es.onopen=()=>setStatus("live")}
+function persistAll(){if(!tripId)return;fetch(tripUrl(""),{method:"PUT",body:JSON.stringify(S)}).then(r=>{if(!r.ok)throw 0;setStatus("live")}).catch(()=>setStatus("offline"))}
+function startShare(){if(!DB_URL)return;tripId=uid()+uid()+uid();ls.set(TKEY,tripId);history.replaceState(null,"",location.pathname+"?trip="+tripId+location.hash);persistAll();connect();renderHome()}
+function leaveShare(){es?.close();es=null;tripId="";ls.del(TKEY);history.replaceState(null,"",location.pathname+location.hash);setStatus("local");renderHome()}
+const shareLink=()=>location.origin+location.pathname+"?trip="+tripId;
+
+/* ===== helpers ===== */
+const $=id=>document.getElementById(id);
+const money=n=>(n<0?"-$":"$")+Math.abs(Math.round(n)).toLocaleString();
+const fmtDate=(d,o={weekday:"short",month:"short",day:"numeric"})=>{if(!d)return"Pick a date";return new Date(d+"T12:00").toLocaleDateString(undefined,o)};
+const fmtTime=t=>{if(!t)return"";const[h,m]=t.split(":").map(Number);return((h%12)||12)+":"+String(m).padStart(2,"0")};
+const ampm=t=>t?(+t.split(":")[0]<12?"am":"pm"):"";
+const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 65% 44%)`};
+const daysSorted=()=>Object.values(S.days).sort((a,b)=>(a.date||"9").localeCompare(b.date||"9"));
+const byLine=x=>{const a=[];if(x.by)a.push(esc(x.by));if(x.d&&x.dBy)a.push("✓ "+esc(x.dBy));return a.length?`<span class="by">${a.join(" · ")}</span>`:""};
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const cs=["#ff6f59","#ffc84a","#109e93","#6a5cff","#ff5a7a"];for(let i=0;i<40;i++){const c=document.createElement("i");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=cs[i%5];c.style.animationDelay=Math.random()*.4+"s";c.style.borderRadius=i%2?"50%":"2px";document.body.appendChild(c);setTimeout(()=>c.remove(),2200)}}
+
+/* ===== booking dates (rules checked Nov 2026) ===== */
+function reminders(){const dd=daysSorted().filter(d=>DISNEY.has(d.park)&&d.date);if(!dd.length)return[];
+const ci=S.trip.date||dd[0].date,out=[];
+if(S.trip.stay==="disney"){
+out.push({k:"dine",date:addDays(ci,-60),t:"Dining reservations open",s:"Around 6 AM ET. Book meals for your whole stay (up to 10 days) at once."});
+out.push({k:"ll",date:addDays(ci,-7),t:"Lightning Lane booking opens",s:"7 AM ET. Resort guests book every park day at once."})}
+else{out.push({k:"dine",date:addDays(dd[0].date,-60),t:"Dining opens for your first park day",s:"Around 6 AM ET. Off-site guests book each day 60 days before that day."});
+for(const d of dd)out.push({k:"ll-"+d.id,date:addDays(d.date,-3),t:"Lightning Lane: "+d.park,s:"7 AM ET, 3 days before this park day."})}
+return out.sort((a,b)=>a.date.localeCompare(b.date))}
+
+
+/* ===== live wait times (ThemeParks.wiki, free, no key) ===== */
+const WT_API="https://api.themeparks.wiki/v1";
+const WT_PARKS={"Magic Kingdom":/magic kingdom/i,"EPCOT":/epcot/i,"Hollywood Studios":/hollywood studios/i,"Animal Kingdom":/animal kingdom(?!.*lodge)/i,"Universal Studios":/universal studios florida/i,"Islands of Adventure":/islands of adventure/i,"Epic Universe":/epic universe/i,"Volcano Bay":/volcano bay/i,"SeaWorld":/seaworld orlando/i,"Aquatica":/aquatica orlando/i,"LEGOLAND":/legoland florida/i};
+const W={ids:null,live:{},at:{},err:{},busy:{},park:"",sort:"wait",mine:false,q:""};
+const nk=s=>String(s||"").toLowerCase().replace(/[™®©]/g,"").replace(/^the\s+/,"").replace(/[^a-z0-9]+/g,"");
+async function wtIds(){if(W.ids)return W.ids;const r=await fetch(WT_API+"/destinations");if(!r.ok)throw 0;const j=await r.json(),ids={};
+for(const d of j.destinations||[]){if(!/walt disney world|orlando|florida/i.test(d.name))continue;for(const p of d.parks||[])for(const [k,re] of Object.entries(WT_PARKS))if(!ids[k]&&re.test(p.name))ids[k]=p.id}
+return W.ids=ids}
+async function loadLive(park,force){if(!WT_PARKS[park]||W.busy[park])return;if(!force&&W.at[park]&&Date.now()-W.at[park]<4*60e3)return;
+W.busy[park]=true;delete W.err[park];if(view==="waits")renderWaits();
+try{const ids=await wtIds();if(!ids[park])throw new Error("none");const r=await fetch(`${WT_API}/entity/${ids[park]}/live`);if(!r.ok)throw 0;const j=await r.json();
+W.live[park]=(j.liveData||[]).filter(x=>x.entityType==="ATTRACTION").map(x=>({name:x.name,status:x.status,wait:x.queue?.STANDBY?.waitTime??null,k:nk(x.name)}));W.at[park]=Date.now();saveWaits();checkWatch(park)}
+catch(e){W.err[park]=!W.live[park];W.stale=W.stale||{};W.stale[park]=true}if(W.at[park]&&Date.now()-W.at[park]<60e3&&W.stale)delete W.stale[park];W.busy[park]=false;if(view==="waits")renderWaits();if(view==="plans")renderPlans()}
+const waitFor=(name,park)=>{const L=W.live[park];if(!L)return null;const k=nk(name);if(k.length<3)return null;return L.find(x=>x.k===k)||L.find(x=>x.k.length>4&&(x.k.includes(k)||k.includes(x.k)))||null};
+const wcls=w=>w==null?"w-x":w<20?"w-lo":w<45?"w-md":"w-hi";
+const wBadge=x=>{if(!x)return"";if(x.status!=="OPERATING")return`<span class="wb" style="background:var(--soft)">${x.status==="DOWN"?"Down now":"Closed now"}</span>`;return x.wait==null?"":`<span class="wb ${wcls(x.wait)}">${x.wait} min now</span>`};
+function renderWaits(){const parks=Object.keys(WT_PARKS);if(!W.park)W.park=WT_PARKS[S.days[sel]?.park]?S.days[sel].park:"Magic Kingdom";
+$("wParks").innerHTML=parks.map(p=>`<button class="pchip" data-wpark="${esc(p)}" aria-pressed="${p===W.park}"><i style="background:${PARKS[p].c}"></i>${esc(p)}</button>`).join("");
+document.querySelectorAll("#wSort button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sort===W.sort));$("wMine").checked=W.mine;
+const mode=W.mode||"live";document.querySelectorAll("#wMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));$("wCal").hidden=mode!=="cal";$("wLive").hidden=mode!=="live";$("wRefresh").style.visibility=mode==="live"?"visible":"hidden";
+if(mode==="cal"){$("wUpd").textContent="Estimated crowd levels";renderCal();return}
+{const lc=liveCrowd(W.park),est=crowd(today(),W.park),use=lc||{lvl:est.lvl},[b,nm]=cband(use.lvl);
+$("wNow").innerHTML=`<div class="row"><div><div class="lab">${lc?"Crowd right now":"Expected crowd today"}</div><b style="font-family:Fredoka;font-size:26px">${use.lvl}/10 · ${nm}</b></div><div class="wt nf" style="background:${CCOL[b]}">${use.lvl}<small>of 10</small></div></div><div class="gauge">${Array.from({length:10},(_,i)=>`<i style="${i<use.lvl?"background:"+CCOL[b]:""}"></i>`).join("")}</div><div class="lab" style="margin-top:8px">${lc?`Average posted wait ${lc.avg} min across open rides`:"Estimate from season and weekday; live score appears once waits load"}</div>`}
+const p=W.park,L=W.live[p],mineSet=new Set(Object.values(S.days).filter(d=>d.park===p).flatMap(d=>d.items.map(i=>nk(i.t))));
+$("wUpd").textContent=W.busy[p]?"Updating…":W.at[p]?`Updated ${ago(W.at[p])}`:"Live from the parks";
+if(!L){$("wList").innerHTML=W.err[p]?`<div class="empty"><b>Can't reach live waits right now</b>Check your connection and tap Refresh. Wait times load on the hosted planner, not inside previews.</div>`:`<div class="empty"><b>Loading wait times…</b>Grabbing the latest posted waits for ${esc(p)}.</div>`;return}
+$("wMax").value=String(WMAX);$("wOff").hidden=!(W.stale&&W.stale[p]&&W.at[p]);if(W.stale&&W.stale[p]&&W.at[p])$("wOff").textContent=`No signal right now. Showing waits from ${ago(W.at[p])}.`;
+const isMine=x=>mineSet.has(x.k)||[...mineSet].some(m=>m.length>4&&(x.k.includes(m)||m.includes(x.k)));
+$("wFitRow").style.display=kidH().length?"flex":"none";$("wFit").checked=!!W.fit;
+let rows=L.filter(x=>(!W.mine||isMine(x))&&(!W.q||x.k.includes(nk(W.q)))&&(!W.fit||!kidH().length||!(fitInfo(x.name)?.short.length)));
+rows.sort((a,b)=>W.sort==="az"?a.name.localeCompare(b.name):(a.status==="OPERATING"?0:1)-(b.status==="OPERATING"?0:1)||(a.wait??999)-(b.wait??999)||a.name.localeCompare(b.name));
+const target=S.days[sel]?.park===p?S.days[sel]:daysSorted().find(d=>d.park===p);
+$("wList").innerHTML=rows.length?rows.map(x=>{const open=x.status==="OPERATING",m=isMine(x);
+return`<div class="wrow"><div class="wt ${open?wcls(x.wait):"w-x"}">${open?(x.wait??"–")+"<small>min</small>":x.status==="DOWN"?"Down":"Closed"}</div><span>${esc(x.name)}${m?'<span class="mine">In plans</span>':""}${hBadge(x.name)?`<div class="badges">${hBadge(x.name)}</div>`:""}</span> <button class="bell" data-act="watch" data-name="${esc(x.name)}" aria-pressed="${!!WATCH[wkey(p,x.name)]}" aria-label="Alert me when ${esc(x.name)} is short"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0"/></svg></button>${target&&!m?`<button class="ghost nf" data-act="wAdd" data-name="${esc(x.name)}" style="min-height:38px;padding:0 12px;font-size:14px">+ Plan</button>`:""}</div>`}).join(""):`<div class="empty"><b>No rides match</b>${W.mine?"Add rides to a "+esc(p)+" day in Plans to see them here.":"Try a different search."}</div>`}
+setInterval(()=>{if(document.hidden)return;if(view==="waits")loadLive(W.park);if(view==="plans"&&S.days[sel])loadLive(S.days[sel].park)},5*60e3);
+
+
+/* ===== crowd estimates (our own model: season, holidays, school breaks, weekday, park) ===== */
+const nthDow=(y,m,dow,n)=>{const d=new Date(y,m,1);const off=(dow-d.getDay()+7)%7;return new Date(y,m,1+off+(n-1)*7)};
+const lastDow=(y,m,dow)=>{const d=new Date(y,m+1,0);return new Date(y,m,d.getDate()-((d.getDay()-dow+7)%7))};
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);return new Date(y,Math.floor((h+l-7*m+114)/31)-1,((h+l-7*m+114)%31)+1)}
+const HCACHE={};
+function holidays(y){if(HCACHE[y])return HCACHE[y];const w=(d,b,a,lvl,n)=>({s:new Date(d.getFullYear(),d.getMonth(),d.getDate()-b),e:new Date(d.getFullYear(),d.getMonth(),d.getDate()+a),lvl,n});
+const tg=nthDow(y,10,4,4),ea=easter(y);
+return HCACHE[y]=[w(new Date(y,11,25),5,7,10,"Christmas to New Year's"),w(new Date(y,0,1),7,1,10,"New Year's week"),w(tg,5,3,8.5,"Thanksgiving week"),
+w(nthDow(y,1,1,3),2,5,7.5,"Presidents' Day week"),w(ea,8,7,8.5,"Easter week"),w(nthDow(y,0,1,3),2,0,7,"MLK weekend"),w(lastDow(y,4,1),2,0,7,"Memorial Day weekend"),
+w(new Date(y,6,4),3,2,8,"Fourth of July"),w(nthDow(y,8,1,1),2,0,6.5,"Labor Day weekend"),w(nthDow(y,9,1,2),2,0,6.5,"Columbus Day weekend"),w(nthDow(y,10,1,1),2,8,6.5,"Fall break week")]}
+const MONTH=[4.5,5,6,5.5,5,6.5,6.5,4.5,3,5,5,5.5];
+const PARKADJ={"Magic Kingdom":.5,"EPCOT":.2,"Hollywood Studios":.4,"Animal Kingdom":-.6,"Universal Studios":0,"Islands of Adventure":.3,"Epic Universe":1,"Volcano Bay":0,"SeaWorld":-.8,"Aquatica":-.6,"LEGOLAND":-1.2};
+const WATER=new Set(["Volcano Bay","Aquatica"]);
+function crowd(ds,park){const d=new Date(ds+"T12:00"),y=d.getFullYear(),mo=d.getMonth(),dow=d.getDay(),why=[];let v=MONTH[mo];
+if([0,1,7,8].includes(mo)&&v<5)why.push("quieter time of year");
+const md=(mo+1)*100+d.getDate();if(md>=308&&md<=420){v+=.8;why.push("spring break season")}else if(md>=610&&md<=810){v+=.5;why.push("summer break")}
+let hol=null;for(const h of[...holidays(y),...holidays(y+1),...holidays(y-1)])if(d>=h.s&&d<=h.e&&(!hol||h.lvl>hol.lvl))hol=h;
+if(hol){v=Math.max(v,hol.lvl);why.unshift(hol.n)}
+if(dow===6){v+=.8;why.push("Saturday")}else if(dow===0){v+=.3}else if(dow>=2&&dow<=4){v-=.5;why.push("midweek")}
+v+=PARKADJ[park]||0;if(PARKADJ[park]>=.5)why.push(park+" runs busy");if(PARKADJ[park]<=-.6)why.push("usually lighter park");
+if(WATER.has(park)){if(mo>=10||mo<=1){v-=2;why.push("cooler weather")}else if(mo>=5&&mo<=7)v+=1}
+const lvl=Math.max(1,Math.min(10,Math.round(v)));return{lvl,why:why.slice(0,3)}}
+const cband=l=>l<=3?[1,"Light"]:l<=6?[2,"Moderate"]:l<=8?[3,"Busy"]:[4,"Very busy"];
+const CCOL=["","#14a06f","#e8a400","#ff7a3d","#e2523d"];
+const GROUPS=[["Magic Kingdom","EPCOT","Hollywood Studios","Animal Kingdom"],["Universal Studios","Islands of Adventure","Epic Universe"]];
+function lighter(ds,park){const g=GROUPS.find(g=>g.includes(park));if(!g)return null;const me=crowd(ds,park).lvl;let best=null;for(const p of g){if(p===park)continue;const l=crowd(ds,p).lvl;if(l<=me-2&&(!best||l<best.lvl))best={p,lvl:l}}return best}
+const C={y:0,m:0,pick:""};
+function renderCal(){const p=W.park;if(!C.y){const base=S.trip.date||today();C.y=+base.slice(0,4);C.m=+base.slice(5,7)-1}
+const first=new Date(C.y,C.m,1),days=new Date(C.y,C.m+1,0).getDate(),tripDates=new Set(Object.values(S.days).map(d=>d.date)),t0=today();
+let cells="";for(let i=0;i<first.getDay();i++)cells+="<span></span>";
+for(let dd=1;dd<=days;dd++){const ds=iso(new Date(C.y,C.m,dd)),c=crowd(ds,p),[b]=cband(c.lvl);cells+=`<button class="cday c${b} ${ds<t0?"past":""} ${tripDates.has(ds)?"trip":""}" data-cday="${ds}" aria-pressed="${C.pick===ds}" aria-label="${fmtDate(ds)} crowd ${c.lvl} of 10">${dd}<small>${c.lvl}</small></button>`}
+let det="";if(C.pick){const c=crowd(C.pick,p),[b,nm]=cband(c.lvl),alt=lighter(C.pick,p);det=`<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div class="row"><b style="font-family:Fredoka;font-size:19px">${fmtDate(C.pick)}</b><span class="tag nf" style="background:${CCOL[b]};color:#fff">${c.lvl}/10 ${nm}</span></div><div class="lab" style="margin-top:4px">${c.why.length?esc(c.why.join(" · ")):"A typical day"}</div>${alt?`<div style="margin-top:6px;font-weight:700">Lighter pick that day: ${esc(alt.p)} (${alt.lvl}/10)</div>`:""}</div>`}
+$("wCal").innerHTML=`<div class="card"><div class="row"><button class="ghost nf" data-cnav="-1" aria-label="Previous month">‹</button><h3 style="text-align:center">${first.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h3><button class="ghost nf" data-cnav="1" aria-label="Next month">›</button></div>
+<div class="cgrid" style="margin-top:12px">${["S","M","T","W","T","F","S"].map(x=>`<span class="dw">${x}</span>`).join("")}${cells}</div>${det}
+<div class="legend"><span><i style="background:#14a06f"></i>Light 1–3</span><span><i style="background:#e8a400"></i>Moderate 4–6</span><span><i style="background:#ff7a3d"></i>Busy 7–8</span><span><i style="background:#e2523d"></i>Very busy 9–10</span><span><i style="background:none;box-shadow:inset 0 0 0 2px var(--ink)"></i>Your trip</span></div></div>
+<div class="card"><h3>Beat the crowds</h3><div class="tip"><i></i><div><b>Rope drop is gold.</b> The first hour after opening and the last two hours have the shortest lines most days.</div></div><div class="tip"><i></i><div><b>11 am to 4 pm is peak.</b> Use it for shows, dining, a pool break or a hotel nap.</div></div><div class="tip"><i></i><div><b>Pick the lighter park.</b> On busy days, the calendar suggests a lighter park nearby.</div></div></div>
+<p class="attr">Crowd levels are our estimates from season, holidays, school breaks, weekday and park patterns, not official park data.</p>`}
+function liveCrowd(park){const L=W.live[park];if(!L)return null;const ws=L.filter(x=>x.status==="OPERATING"&&x.wait!=null&&x.wait>0).map(x=>x.wait);if(ws.length<4)return null;const avg=ws.reduce((a,b)=>a+b,0)/ws.length;return{lvl:Math.max(1,Math.min(10,Math.round(avg/5))),avg:Math.round(avg)}}
+
+
+/* ===== ride heights (inches, checked Nov 2026) ===== */
+const HEIGHTS={"Tomorrowland Speedway":32,"Alien Swirling Saucers":32,"The Barnstormer":35,"Big Thunder Mountain Railroad":38,"Seven Dwarfs Mine Train":38,"Millennium Falcon: Smugglers Run":38,"Slinky Dog Dash":38,"Kali River Rapids":38,
+"Tiana's Bayou Adventure":40,"Mission: SPACE":40,"Soarin'":40,"Test Track":40,"Star Tours – The Adventures Continue":40,"Star Wars: Rise of the Resistance":40,"The Twilight Zone Tower of Terror":40,
+"Guardians of the Galaxy: Cosmic Rewind":42,"Space Mountain":44,"Avatar Flight of Passage":44,"Expedition Everest":44,"TRON Lightcycle / Run":48,"Rock 'n' Roller Coaster Starring The Muppets":48,
+"E.T. Adventure":34,"Trolls Trollercoaster":36,"Despicable Me Minion Mayhem":40,"Fast & Furious – Supercharged":40,"Race Through New York Starring Jimmy Fallon":40,"The Simpsons Ride":40,"TRANSFORMERS: The Ride-3D":40,"Harry Potter and the Escape from Gringotts":42,"MEN IN BLACK Alien Attack":42,"Revenge of the Mummy":48,
+"Flight of the Hippogriff":36,"The Cat in the Hat":36,"Skull Island: Reign of Kong":36,"The High in the Sky Seuss Trolley Train Ride!":36,"Pteranodon Flyers":36,"The Amazing Adventures of Spider-Man":40,"Jurassic Park River Adventure":42,"Popeye & Bluto's Bilge-Rat Barges":42,"Dudley Do-Right's Ripsaw Falls":44,"Hagrid's Magical Creatures Motorbike Adventure":48,"Harry Potter and the Forbidden Journey":48,"Jurassic World VelociCoaster":51,"Doctor Doom's Fearfall":52,"The Incredible Hulk Coaster":54,
+"Yoshi's Adventure":34,"Harry Potter and the Battle at the Ministry":40,"Hiccup's Wing Gliders":40,"Curse of the Werewolf":40,"Mario Kart: Bowser's Challenge":40,"Mine-Cart Madness":40,"Dragon Racer's Rally":48,"Monsters Unchained: The Frankenstein Experiment":48,"Stardust Racers":48,
+"Mako":54,"Manta":54,"Kraken":54,"Pipeline: The Surf Coaster":54,"Ice Breaker":48,"Penguin Trek":42,"Infinity Falls":42,"Journey to Atlantis":42,"Expedition Odyssey":39};
+const HK=Object.fromEntries(Object.entries(HEIGHTS).map(([k,v])=>[nk(k),v]));
+const NOH=new Set(["Hogwarts Express – King's Cross Station","Hogwarts Express – Hogsmeade Station","Illumination's Villain-Con Minion Blast","Kang & Kodos' Twirl 'n' Hurl","Caro-Seuss-el","One Fish, Two Fish, Red Fish, Blue Fish","Storm Force Accelatron","Fyre Drill","Constellation Carousel","Frozen Ever After","Remy's Ratatouille Adventure","Spaceship Earth","Mickey & Minnie's Runaway Railway","Toy Story Mania!","Na'vi River Journey","Kilimanjaro Safaris","Peter Pan's Flight","Haunted Mansion","Pirates of the Caribbean","\"it's a small world\"","Jungle Cruise","Dumbo the Flying Elephant","The Many Adventures of Winnie the Pooh","Under the Sea ~ Journey of The Little Mermaid","Mad Tea Party","Buzz Lightyear's Space Ranger Spin"].map(nk));
+const minH=name=>{const k=nk(name);if(HK[k]!=null)return HK[k];if(NOH.has(k))return 0;for(const [kk,v] of Object.entries(HK))if(kk.length>5&&k.length>5&&(k.includes(kk)||kk.includes(k)))return v;return null};
+const kidH=()=>Object.entries(S.trip.h||{}).filter(([n,v])=>S.trip.party.includes(n)&&+v>0).map(([n,v])=>[n,+v]);
+function fitInfo(name){const m=minH(name);if(m==null)return null;const ks=kidH();return{m,short:ks.filter(([,v])=>v<m).map(([n])=>n),known:ks.length>0}}
+function hBadge(name){const f=fitInfo(name);if(!f)return"";if(f.m===0)return f.known?`<span class="hreq ok">Any height</span>`:"";
+if(f.short.length)return`<span class="hreq sw">${f.m}" · rider switch for ${esc(f.short.join(", "))}</span>`;return`<span class="hreq ${f.known?"ok":""}">${f.m}"${f.known?" · everyone fits":" min"}</span>`}
+
+/* ===== park hours (ThemeParks.wiki schedule) ===== */
+const HRS={};
+async function loadHours(park){if(!WT_PARKS[park]||HRS[park])return;HRS[park]="busy";try{const ids=await wtIds();if(!ids[park])throw 0;const r=await fetch(`${WT_API}/entity/${ids[park]}/schedule`);if(!r.ok)throw 0;const j=await r.json();HRS[park]=j.schedule||[];if(view==="plans")renderPlans();if(view==="home")renderToday()}catch(e){HRS[park]="err"}}
+const hm=s=>new Date(s).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}).replace(":00","").toLowerCase();
+function hoursFor(park,ds){const L=HRS[park];if(!Array.isArray(L))return"";const day=L.filter(x=>x.date===ds);const op=day.find(x=>x.type==="OPERATING");if(!op)return"";
+const ex=day.find(x=>x.type==="EXTRA_HOURS"&&x.openingTime<op.openingTime);return`Open ${hm(op.openingTime)} – ${hm(op.closingTime)}${ex?` · early entry ${hm(ex.openingTime)}`:""}`}
+
+/* ===== today mode ===== */
+function renderToday(){const td=Object.values(S.days).find(d=>d.date===today());const box=$("todayBox");if(!td){box.innerHTML="";return}
+const now=new Date(),nm=now.getHours()*60+now.getMinutes(),mins=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
+const up=td.items.filter(x=>x.time&&!x.d&&mins(x.time)>=nm-15).sort((a,b)=>a.time.localeCompare(b.time)).slice(0,3);
+const rel=t=>{const d=mins(t)-nm;return d<=0?"now":d<60?`in ${d} min`:`in ${Math.floor(d/60)}h${d%60?" "+d%60+"m":""}`};
+if(WT_PARKS[td.park])loadHours(td.park);const hrs=hoursFor(td.park,td.date);
+box.innerHTML=`<div class="card todaycard"><div class="lab">Today</div><h2 style="margin:2px 0 4px">${esc(td.park)}</h2>${hrs?`<div class="lab">${esc(hrs)}</div>`:""}
+${up.length?up.map(x=>`<div class="nx"><b class="tm">${fmtTime(x.time)}<small style="font:800 12px Nunito"> ${ampm(x.time)}</small></b><div style="flex:1"><b>${esc(x.t)}</b>${x.ll?' <span class="ll">LL</span>':""}<div class="lab">${rel(x.time)}</div></div></div>`).join(""):`<p style="margin:8px 0 0">No more timed plans today. Check live waits for what's short right now.</p>`}
+<div class="row" style="margin-top:12px"><button data-go="waits" style="background:#fff;color:#0d7d74">Live waits</button><button data-go="plans" style="background:rgba(255,255,255,.22)">Today's plan</button></div></div>`}
+
+
+/* ===== toast ===== */
+function toast(msg){const el=$("toast");el.innerHTML=msg;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),6000)}
+
+/* ===== offline-friendly waits: keep the last good data on the phone ===== */
+try{const c=JSON.parse(ls.get("pdp.waits")||"{}");Object.assign(W.live,c.live||{});Object.assign(W.at,c.at||{})}catch(e){}
+const saveWaits=()=>ls.set("pdp.waits",JSON.stringify({live:W.live,at:W.at}));
+const ago=t=>{const m=Math.round((Date.now()-t)/60e3);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" hr ago"};
+
+/* ===== wait alerts (watch list) ===== */
+let WATCH={};try{WATCH=JSON.parse(ls.get("pdp.watch")||"{}")}catch(e){}
+let WMAX=+(ls.get("pdp.watchMax")||30);
+const saveWatch=()=>ls.set("pdp.watch",JSON.stringify(WATCH));
+const wkey=(park,name)=>park+"|"+name;
+function checkWatch(park){const L=W.live[park];if(!L)return;const hits=[];
+for(const x of L){const k=wkey(park,x.name),w=WATCH[k];if(!w)continue;const ok=x.status==="OPERATING"&&x.wait!=null&&x.wait<=WMAX;
+if(ok&&!w.fired){w.fired=true;hits.push(x)}else if(!ok&&w.fired)w.fired=false}
+saveWatch();if(hits.length){toast(`<b>Go now!</b> ${hits.map(x=>`${esc(x.name)} is ${x.wait} min`).join(", ")}`);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}}
+const watchedParks=()=>[...new Set(Object.keys(WATCH).map(k=>k.split("|")[0]))];
+setInterval(()=>{if(document.hidden)return;for(const p of watchedParks())loadLive(p)},5*60e3);
+
+/* ===== laid-back day check ===== */
+function dayCheck(d){if(!DISNEY.has(d.park)&&!/Universal|Islands|Epic|SeaWorld|LEGOLAND/.test(d.park))return"";
+const timed=d.items.filter(x=>x.time),rides=d.items.filter(x=>x.type==="ride").length,brk=d.items.some(x=>x.type==="brk"),kids=kidH().length||S.trip.party.some(p=>/kid|baby|little|toddler/i.test(p));
+const tips=[];if(timed.length>=8)tips.push("That's a lot of set times. Leave some gaps so the day can breathe.");
+if(rides>=10)tips.push(`${rides} rides is a big day. Pick your top 5 and treat the rest as bonus.`);
+if(kids&&!brk&&d.items.length>=4)tips.push("No break planned yet. Little ones do best with a mid-day rest or pool time.");
+if(!tips.length)return"";return`<div class="card check"><b>Laid-back check</b>${tips.map(t=>`<p>${t}</p>`).join("")}${kids&&!brk?`<button class="ghost" data-act="addBreak" style="margin-top:6px">Add a 1 pm rest break</button>`:""}</div>`}
+
+/* ===== add booking dates to the phone calendar (.ics) ===== */
+function icsFor(r){const d=r.date.replace(/-/g,""),hh=r.k.startsWith("ll")?"07":"06";
+const body=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Park Day Planner//EN","BEGIN:VEVENT",`UID:${r.k}-${d}@parkdayplanner`,`DTSTART;TZID=America/New_York:${d}T${hh}0000`,`DTEND;TZID=America/New_York:${d}T${hh}3000`,`SUMMARY:${r.t}`,`DESCRIPTION:${r.s}`,"BEGIN:VALARM","TRIGGER:-PT15M","ACTION:DISPLAY","DESCRIPTION:Booking opens soon","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+return URL.createObjectURL(new Blob([body],{type:"text/calendar"}))}
+
+/* ===== rendering ===== */
+function renderHome(){const t=S.trip;if(document.activeElement!==$("tName"))$("tName").value=t.name;$("tDate").value=t.date;
+$("tkName").textContent=t.name||"Our trip";$("tripTitle").textContent=t.name||"Park Day Planner";$("tkDate").textContent=t.date?fmtDate(t.date,{weekday:"long",month:"long",day:"numeric"}):"Set your first day below";
+let n=0,lab="days to go";if(t.date){const diff=daysUntil(t.date);if(diff>0)n=diff;else if(diff===0){n="Today";lab="it's park day!"}else{n="✓";lab="trip complete"}if(diff===1)lab="day to go"}
+$("cdNum").textContent=n;$("cdLab").textContent=lab;
+const rem=reminders(),next=rem.find(r=>!t.rem[r.k]&&daysUntil(r.date)>=0);
+$("tkNext").textContent=next?`Next: ${next.t.replace(/ opens?$/,"")} ${daysUntil(next.date)?"in "+daysUntil(next.date)+" days":"today"}`:"";
+const ds=Object.values(S.days),all=Object.values(S.pack).flat();
+$("stDays").textContent=ds.filter(d=>!/rest|Travel/.test(d.park)).length;$("stMust").textContent=ds.reduce((s,d)=>s+d.items.length,0);
+$("stPack").textContent=(all.length?Math.round(all.filter(x=>x.d).length/all.length*100):0)+"%";
+const left=(+S.budget.total||0)-S.budget.exp.reduce((s,e)=>s+(+e.a||0),0);$("stLeft").textContent=Math.abs(left)>=1e4?money(left/1000)+"k":money(left);
+document.querySelectorAll("#staySeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.stay===t.stay));
+$("remSub").textContent=rem.length?`${rem.filter(r=>t.rem[r.k]).length} of ${rem.length} done`:"";
+$("remList").innerHTML=rem.length?rem.map(r=>{const u=daysUntil(r.date),ok=t.rem[r.k],d=new Date(r.date+"T12:00");
+const tag=ok?'<span class="tag">Booked</span>':u<0?'<span class="tag go">Open now</span>':u===0?'<span class="tag hot">Opens today</span>':u<=7?`<span class="tag hot">In ${u} day${u>1?"s":""}</span>`:`<span class="tag">In ${u} days</span>`;
+return`<div class="rem ${ok?"ok":u<=0?"open":""}"><div class="cal"><i>${d.toLocaleDateString(undefined,{month:"short"})}</i><b>${d.getDate()}</b></div><div><b class="t">${esc(r.t)}</b><span class="lab">${esc(r.s)}</span><div style="margin-top:4px">${tag}${!ok&&u>=0?`<a class="calbtn" href="${icsFor(r)}" download="${esc(r.k)}.ics">+ Add alarm to calendar</a>`:""}</div></div><input type="checkbox" class="chk" data-act="remChk" data-k="${esc(r.k)}" ${ok?"checked":""} aria-label="Mark ${esc(r.t)} as booked"></div>`}).join(""):'<p class="lab" style="margin:12px 0 0">Add a Disney park day in Plans and your dining and Lightning Lane booking dates show up here.</p>';
+$("crew").innerHTML=t.party.map((p,i)=>`<button class="av ${p===me?"me":""}" data-act="me" data-i="${i}" aria-label="I'm ${esc(p)}"><i style="background:${hue(p)}">${esc(p[0]?.toUpperCase()||"?")}</i>${esc(p)}</button>`).join("");
+renderToday();
+let st=false;try{st=matchMedia("(display-mode: standalone)").matches||navigator.standalone}catch(e){}$("installCard").hidden=!!st||ls.get("pdp.noInstall")==="1";
+const kids=t.party;$("heights").innerHTML=kids.length?`<div class="lab" style="margin-bottom:4px">Heights for ride checks (kids only, in inches)</div>`+kids.map(p=>`<div class="hrow"><span>${esc(p)}</span><input type="number" inputmode="decimal" min="20" max="80" placeholder="—" data-h="${esc(p)}" value="${esc(t.h?.[p]||"")}" aria-label="${esc(p)} height in inches"></div>`).join(""):"";
+renderShare()}
+
+function renderShare(){const box=$("shareBox");
+if(!DB_URL){box.innerHTML=`<p class="lab" style="margin:12px 0 0">Plan together: live sharing with your crew turns on in the hosted version of the planner.</p>`;return}
+if(!tripId){box.innerHTML=`<button style="width:100%;margin-top:12px;background:var(--teal)" data-act="share">Invite my crew to plan together</button>`;return}
+box.innerHTML=`<label class="f" for="shareUrl">Anyone with this link can plan with you</label><div class="share"><input id="shareUrl" readonly value="${esc(shareLink())}"><button class="nf" data-act="copy">Copy</button></div>
+<div class="row" style="margin-top:8px"><button data-act="nativeShare">Share…</button><button class="ghost nf" data-act="leave">Stop syncing</button></div>`}
+
+function renderPlans(){const ds=daysSorted();$("plansTrip").textContent=S.trip.name||"Our trip";
+if(!S.days[sel])sel=(ds.find(d=>d.date===today())||ds[0])?.id||"";
+$("chips").innerHTML=ds.map(d=>{const P=PARKS[d.park]||{},dt=d.date?new Date(d.date+"T12:00"):null;return`<button class="dchip" data-act="sel" data-id="${esc(d.id)}" aria-pressed="${d.id===sel}"><small>${dt?dt.toLocaleDateString(undefined,{weekday:"short"}):"Day"}</small><b>${dt?dt.getDate():"?"}</b><i style="background:${P.c}"></i>${d.date&&PARKADJ[d.park]!==undefined?`<small style="font-size:11px">${crowd(d.date,d.park).lvl}/10</small>`:""}</button>`}).join("")+`<button class="dchip add" data-act="addDay" aria-label="Add a park day">+</button>`;
+$("fab").classList.toggle("on",!!sel&&view==="plans");
+const d=S.days[sel];if(!d){$("dayView").innerHTML=`<div class="card empty"><b>Let's plan your first day</b>Tap + to add a park day, then fill it with rides, dining and breaks.</div>`;return}
+if(WT_PARKS[d.park]&&!W.live[d.park]&&!W.err[d.park])setTimeout(()=>loadLive(d.park),0);if(WT_PARKS[d.park])setTimeout(()=>loadHours(d.park),0);
+const P=PARKS[d.park]||PARKS["Magic Kingdom"],timed=d.items.filter(x=>x.time).sort((a,b)=>a.time.localeCompare(b.time)),any=d.items.filter(x=>!x.time),done=d.items.filter(x=>x.d).length;
+const ev=x=>{const T=TYPES[x.type]||TYPES.other;return`<div class="ev ${x.d?"done":""}" style="--c:${T.c}"><div class="body" data-act="edit" data-id="${esc(x.id)}"><div class="kind">${T.n}${x.ll?'<span class="ll">Lightning Lane</span>':""}</div><div class="tt">${esc(x.t)}</div>${x.conf?`<span class="conf">#${esc(x.conf)}</span>`:""}${x.type==="ride"||x.type==="show"?`<div class="badges">${wBadge(waitFor(x.t,d.park))}${x.type==="ride"?hBadge(x.t):""}</div>`:""}${byLine(x)}</div><input type="checkbox" class="chk" data-act="itemChk" data-id="${esc(x.id)}" ${x.d?"checked":""} aria-label="${esc(x.t)} done"></div>`};
+$("dayView").innerHTML=`<div class="dayhead" style="background:linear-gradient(140deg,${P.c},${P.c}cc)">
+<div class="lab">${fmtDate(d.date,{weekday:"long",month:"long",day:"numeric"})}</div><h2 style="margin:2px 0 ${d.date&&hoursFor(d.park,d.date)?"2px":"12px"};font-size:28px">${esc(d.park)}</h2>${d.date&&hoursFor(d.park,d.date)?`<div class="hours" style="margin:0 0 12px">${esc(hoursFor(d.park,d.date))}</div>`:""}
+<div class="row"><select data-f="park" aria-label="Park">${Object.keys(PARKS).map(p=>`<option ${p===d.park?"selected":""}>${p}</option>`).join("")}</select><input type="date" data-f="date" value="${esc(d.date)}" aria-label="Date"></div>
+${d.date&&PARKADJ[d.park]!==undefined?(()=>{const c=crowd(d.date,d.park),[b,nm]=cband(c.lvl),alt=lighter(d.date,d.park);return`<div class="crowdpill"><b style="background:${CCOL[b]}">${c.lvl}</b>${nm} crowds expected</div>${alt?`<div class="lab" style="margin-top:6px">Lighter that day: ${esc(alt.p)} (${alt.lvl}/10)</div>`:""}`})():""}
+<div class="prog"><i style="width:${d.items.length?done/d.items.length*100:0}%"></i></div><div class="lab" style="margin-top:6px">${done} of ${d.items.length} done${d.items.length&&done===d.items.length?" · what a day!":""}</div></div>
+${d.items.length?"":`<div class="card empty"><b>Nothing planned yet</b>Tap the + button to add rides, dining, shows and breaks.</div>`}
+${timed.length?`<div class="sec" style="margin-top:6px"><h3>Schedule</h3></div><ul class="tl">${timed.map(x=>`<li><div class="tm">${fmtTime(x.time)}<small>${ampm(x.time)}</small></div>${ev(x)}</li>`).join("")}</ul>`:""}
+${any.length?`<div class="sec"><h3>Anytime today</h3><span class="lab">${any.length}</span></div><ul class="tl">${any.map(x=>`<li><div class="tm"><small>any</small></div>${ev(x)}</li>`).join("")}</ul>`:""}
+${dayCheck(d)}<div class="card" style="margin-top:12px"><label class="f" style="margin-top:0">Notes</label><textarea data-f="notes" placeholder="Outfits, meet-up spot, nap plan…">${esc(d.notes)}</textarea>
+<button class="link" data-act="dayDel" style="margin-top:12px">Remove this day</button></div>`}
+
+function renderLists(){const all=Object.values(S.pack).flat();$("listsSub").textContent=`${all.filter(x=>x.d).length} of ${all.length} checked off`;
+$("packList").innerHTML=Object.entries(S.pack).map(([cat,items])=>{const done=items.filter(x=>x.d).length;return`<div class="card" data-cat="${esc(cat)}"><div class="row"><h3>${esc(cat)}</h3><span class="pill nf">${done}/${items.length}</span></div>
+<ul class="list">${items.map(x=>`<li class="${x.d?"done":""}"><input type="checkbox" class="chk" data-act="packChk" data-id="${esc(x.id)}" ${x.d?"checked":""} aria-label="${esc(x.t)}"><span><span class="tt">${esc(x.t)}</span>${x.d&&x.dBy?`<span class="by">✓ ${esc(x.dBy)}</span>`:""}</span><button class="x" data-act="packRm" data-id="${esc(x.id)}" aria-label="Remove">×</button></li>`).join("")}</ul>
+<form class="row" data-form="pack" style="margin-top:8px"><input placeholder="Add an item" maxlength="50"><button class="nf">Add</button></form></div>`}).join("")}
+
+function renderBudget(){const b=S.budget,spent=b.exp.reduce((s,e)=>s+(+e.a||0),0),tot=+b.total||0;if(document.activeElement!==$("bTotal"))$("bTotal").value=b.total;$("bSpent").textContent=money(spent);$("bLeft").textContent=money(tot-spent);$("bLeft").style.color=tot-spent<0?"var(--coralD)":"";$("bBar").style.width=Math.min(100,tot?spent/tot*100:0)+"%";
+const byCat=CATS.map(c=>[c,b.exp.filter(e=>e.c===c).reduce((s,e)=>s+(+e.a||0),0)]).filter(x=>x[1]>0),mx=Math.max(1,...byCat.map(x=>x[1]));
+$("bCats").innerHTML=byCat.map(([c,v])=>`<div style="margin-top:8px"><div class="row"><span class="lab">${c}</span><span class="money nf">${money(v)}</span></div><div class="meter" style="height:8px"><i style="width:${v/mx*100}%"></i></div></div>`).join("");
+$("expList").innerHTML=[...b.exp].reverse().map(e=>`<li><span>${esc(e.n)}<span class="by">${esc(e.c)}${e.by?" · "+esc(e.by):""}</span></span><span class="money">${money(+e.a)}</span><button class="x" data-act="expRm" data-id="${esc(e.id)}" aria-label="Remove">×</button></li>`).join("")}
+
+const renderAll=()=>{renderHome();renderPlans();renderLists();renderBudget()};
+// don't wipe what someone is typing when a teammate's change arrives
+function softRender(){const a=document.activeElement;if(a&&a.matches("input:not([type=checkbox]):not([type=date]),textarea")&&a.value||document.body.classList.contains("open")){dirty=true;return}renderAll()}
+document.addEventListener("focusout",()=>{if(dirty)setTimeout(()=>{const a=document.activeElement;if(!document.body.classList.contains("open")&&(!a||!a.matches("input,textarea"))){dirty=false;renderAll()}},60)});
+$("eCat").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
+
+/* ===== add / edit sheet ===== */
+let sh={type:"ride",edit:null};
+function fillPick(){const d=S.days[sel],P=PARKS[d?.park]||PARKS["Magic Kingdom"],T=TYPES[sh.type],src=T.k==="b"?BREAKS:T.k?P[T.k]:[],used=new Set(d?.items.map(x=>x.t)||[]);
+$("shTypes").innerHTML=Object.entries(TYPES).map(([k,v])=>`<button data-type="${k}" style="--c:${v.c}" aria-pressed="${k===sh.type}">${v.n}</button>`).join("");
+const opts=src.filter(Boolean);$("shPick").innerHTML=`<option value="">${opts.length?"Choose from "+esc(d?.park||"the park"):"Type it below"}</option>`+opts.map(x=>{const f=sh.type==="ride"?fitInfo(x):null,u=used.has(x)&&x!==sh.edit?.t;return`<option value="${esc(x)}" ${u?"disabled":""}>${esc(x)}${f&&f.m?` · ${f.m}"`:""}${f&&f.short.length?" (rider switch)":""}${u?" ✓":""}</option>`}).join("");
+$("shPick").disabled=!opts.length;$("shPickLab").textContent=sh.type==="dining"?"Restaurants":sh.type==="brk"?"Break ideas":"Pick one";
+$("shLLRow").style.display=sh.type==="ride"||sh.type==="show"?"flex":"none";$("shConfRow").style.display=sh.type==="dining"||sh.type==="show"?"block":"none"}
+function openSheet(item){sh={type:item?.type||"ride",edit:item||null};fillPick();
+$("shTitle").textContent=item?"Edit plan":"Add to your day";$("shSave").textContent=item?"Save changes":"Add to plan";$("shDel").style.display=item?"block":"none";
+const inList=item&&[...$("shPick").options].some(o=>o.value===item.t);$("shPick").value=inList?item.t:"";$("shText").value=item&&!inList?item.t:"";$("shTime").value=item?.time||"";$("shLL").checked=!!item?.ll;$("shConf").value=item?.conf||"";
+$("shDay").innerHTML=daysSorted().map(d=>`<option value="${esc(d.id)}" ${d.id===sel?"selected":""}>${fmtDate(d.date)} · ${esc(d.park)}</option>`).join("");$("shDayRow").style.display=item?"block":"none";
+document.body.classList.add("open");setTimeout(()=>$("shPick").focus(),300)}
+function closeSheet(){document.body.classList.remove("open");if(dirty){dirty=false;renderAll()}}
+$("shTypes").onclick=e=>{const b=e.target.closest("button");if(b){sh.type=b.dataset.type;fillPick()}};
+$("shPick").onchange=()=>{if($("shPick").value)$("shText").value=""};
+$("shText").oninput=()=>{if($("shText").value)$("shPick").value=""};
+$("shSave").onclick=()=>{const d=S.days[sel],t=($("shPick").value||$("shText").value).trim();if(!d||!t){$("shText").focus();return}
+const o={t,type:sh.type,time:$("shTime").value,ll:(sh.type==="ride"||sh.type==="show")&&$("shLL").checked,conf:$("shConf").value.trim()};
+if(sh.edit){const x=d.items.find(x=>x.id===sh.edit.id);Object.assign(x||{},o);const to=$("shDay").value;if(x&&to&&to!==d.id&&S.days[to]){d.items=d.items.filter(i=>i!==x);S.days[to].items.push(x);persist("days/"+to);toast(`Moved to ${esc(fmtDate(S.days[to].date))}`)}}else d.items.push(it(t,sh.type,o));
+persist("days/"+d.id);closeSheet();renderPlans();renderHome()};
+$("shDel").onclick=()=>{const d=S.days[sel];d.items=d.items.filter(x=>x.id!==sh.edit.id);persist("days/"+d.id);closeSheet();renderPlans();renderHome()};
+$("shClose").onclick=closeSheet;$("scrim").onclick=closeSheet;
+addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+$("fab").onclick=()=>openSheet();
+
+/* ===== events ===== */
+const packItem=id=>{for(const [c,arr] of Object.entries(S.pack)){const i=arr.findIndex(x=>x.id===id);if(i>-1)return[c,arr,i]}return[]};
+const flash=(b,txt)=>{const o=b.textContent;b.textContent=txt;setTimeout(()=>b.textContent=o,1400)};
+function addDay(){const last=daysSorted().map(d=>d.date).filter(Boolean).pop();const nd=last?addDays(last,1):S.trip.date||"";const id=uid();
+S.days[id]={id,date:nd,park:"Magic Kingdom",items:[],notes:""};sel=id;ls.set(SKEY,sel);persist("days/"+id);renderPlans();renderHome();
+setTimeout(()=>document.querySelector(`.dchip[data-id="${id}"]`)?.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"}),50)}
+
+document.addEventListener("click",async e=>{const go=e.target.closest("[data-go]");if(go){show(go.dataset.go);return}
+const st=e.target.closest("[data-stay]");if(st){S.trip.stay=st.dataset.stay;renderHome();persist("trip");return}
+const wp=e.target.closest("[data-wpark]");if(wp){W.park=wp.dataset.wpark;renderWaits();loadLive(W.park);return}
+const wm=e.target.closest("[data-mode]");if(wm){W.mode=wm.dataset.mode;renderWaits();return}
+const cn=e.target.closest("[data-cnav]");if(cn){C.m+=+cn.dataset.cnav;if(C.m<0){C.m=11;C.y--}if(C.m>11){C.m=0;C.y++}renderCal();return}
+const cd=e.target.closest("[data-cday]");if(cd){C.pick=cd.dataset.cday;renderCal();return}
+const ws=e.target.closest("[data-sort]");if(ws){W.sort=ws.dataset.sort;renderWaits();return}
+const b=e.target.closest("[data-act]");if(!b||b.matches("input"))return;const a=b.dataset.act,id=b.dataset.id;
+if(a==="sel"){sel=id;ls.set(SKEY,sel);renderPlans()}
+if(a==="addDay")addDay();
+if(a==="watch"){const k=wkey(W.park,b.dataset.name);if(WATCH[k])delete WATCH[k];else{WATCH[k]={fired:false};toast(`We'll let you know when ${esc(b.dataset.name)} drops under ${WMAX} min. Keep this app open.`)}saveWatch();renderWaits()}
+if(a==="addBreak"){const d=S.days[sel];d.items.push(it("Nap / rest at hotel","brk",{time:"13:00"}));persist("days/"+d.id);renderPlans()}
+if(a==="wAdd"){const d=S.days[sel]?.park===W.park?S.days[sel]:daysSorted().find(x=>x.park===W.park);if(d){d.items.push(it(b.dataset.name,"ride"));persist("days/"+d.id);renderWaits();renderHome();flash(b,"Added")}}
+if(a==="edit"){const x=S.days[sel]?.items.find(i=>i.id===id);if(x)openSheet(x)}
+if(a==="dayDel"){delete S.days[sel];persist("days/"+sel);sel="";renderPlans();renderHome()}
+if(a==="me"){const p=S.trip.party[+b.dataset.i];me=me===p?"":p;ls.set(MKEY,me);renderHome()}
+if(a==="packRm"){const[c,arr,i]=packItem(id);arr.splice(i,1);renderLists();renderHome();persist("pack/"+c)}
+if(a==="expRm"){S.budget.exp=S.budget.exp.filter(x=>x.id!==id);renderBudget();renderHome();persist("budget")}
+if(a==="share")startShare();
+if(a==="leave")leaveShare();
+if(a==="copy"){try{await navigator.clipboard.writeText(shareLink());flash(b,"Copied!")}catch(err){$("shareUrl").select();flash(b,"Select + copy")}}
+if(a==="nativeShare"){try{await navigator.share({title:S.trip.name||"Our trip",text:"Help plan our park trip!",url:shareLink()})}catch(err){try{await navigator.clipboard.writeText(shareLink());flash(b,"Link copied!")}catch(e2){}}}});
+
+document.addEventListener("change",e=>{const t=e.target,d=S.days[sel];
+if(t.dataset.h!==undefined){const v=parseFloat(t.value);if(v>0)S.trip.h[t.dataset.h]=v;else delete S.trip.h[t.dataset.h];persist("trip");renderPlans();return}
+if(t.dataset.act==="remChk"){if(t.checked)S.trip.rem[t.dataset.k]=true;else delete S.trip.rem[t.dataset.k];renderHome();persist("trip")}
+else if(t.dataset.act==="itemChk"){const x=d.items.find(i=>i.id===t.dataset.id);x.d=t.checked;x.dBy=t.checked?me:"";if(t.checked&&d.items.every(i=>i.d))confetti();renderPlans();persist("days/"+d.id)}
+else if(t.dataset.act==="packChk"){const[c,arr,i]=packItem(t.dataset.id);arr[i].d=t.checked;arr[i].dBy=t.checked?me:"";if(t.checked&&arr.every(i=>i.d))confetti();renderLists();renderHome();persist("pack/"+c)}
+else if(t.dataset.f&&d){d[t.dataset.f]=t.value;if(t.dataset.f!=="notes"){renderPlans();renderHome()}persist("days/"+d.id)}
+else if(t.dataset.k){S.trip[t.dataset.k]=t.value;renderHome();persist("trip")}
+else if(t.id==="bTotal"){S.budget.total=+t.value||0;renderBudget();renderHome();persist("budget")}});
+
+document.addEventListener("submit",e=>{e.preventDefault();const f=e.target,inp=f.querySelector("input");
+if(f.id==="partyForm"){const v=$("pAdd").value.trim();if(v&&!S.trip.party.includes(v)){S.trip.party.push(v);$("pAdd").value="";if(!me){me=v;ls.set(MKEY,me)}renderHome();persist("trip")}}
+else if(f.id==="expForm"){const a=parseFloat($("eAmt").value);if($("eName").value.trim()&&a>=0){S.budget.exp.push({id:uid(),n:$("eName").value.trim(),c:$("eCat").value,a,by:me});$("eName").value="";$("eAmt").value="";renderBudget();renderHome();persist("budget")}}
+else if(f.dataset.form==="pack"){const v=inp.value.trim(),c=f.closest("[data-cat]").dataset.cat;if(v){S.pack[c].push({id:uid(),t:v,d:false});renderLists();renderHome();persist("pack/"+c)}}});
+
+$("wRefresh").onclick=()=>loadLive(W.park,true);
+$("wMine").onchange=e=>{W.mine=e.target.checked;renderWaits()};
+$("wMax").onchange=e=>{WMAX=+e.target.value;ls.set("pdp.watchMax",WMAX);for(const w of Object.values(WATCH))w.fired=false;saveWatch()};
+$("wFit").onchange=e=>{W.fit=e.target.checked;renderWaits()};
+$("installX").onclick=()=>{ls.set("pdp.noInstall","1");$("installCard").hidden=true};
+$("wSearch").oninput=e=>{W.q=e.target.value;renderWaits()};
+let unArm=0;$("unpack").onclick=()=>{const b=$("unpack");if(Date.now()-unArm>3000){unArm=Date.now();b.textContent="Tap again to uncheck";setTimeout(()=>b.textContent="Uncheck all",3000);return}unArm=0;b.textContent="Uncheck all";Object.values(S.pack).flat().forEach(x=>{x.d=false;x.dBy=""});renderLists();renderHome();persist("pack")};
+$("resetBtn").onclick=()=>$("dlg").classList.add("on");
+$("dlgNo").onclick=()=>$("dlg").classList.remove("on");
+$("dlgYes").onclick=()=>{S=norm(blank());sel="";if(tripId)persistAll();ls.set(KEY,JSON.stringify(S));renderAll();$("dlg").classList.remove("on");show("home")};
+
+let view="home";const VIEWS=["home","plans","waits","lists","budget"];
+function show(v){view=v;document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));$("fab").classList.toggle("on",v==="plans"&&!!S.days[sel]);if(v==="waits"){renderWaits();loadLive(W.park)}if(v==="plans")renderPlans();scrollTo({top:0});if(location.hash.slice(1)!==v)history.replaceState(null,"",location.pathname+location.search+"#"+v)}
+$("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(VIEWS.includes(h))show(h)});
+renderAll();{const h=location.hash.slice(1);if(VIEWS.includes(h))show(h)}
+if(firstRun)$("welcome").classList.add("on");
+$("wSample").onclick=()=>{ls.set(KEY,JSON.stringify(S));$("welcome").classList.remove("on")};
+$("wStart").onclick=()=>{S=norm(blank());sel="";ls.set(KEY,JSON.stringify(S));renderAll();$("welcome").classList.remove("on");show("home");setTimeout(()=>{$("tName").scrollIntoView({block:"center"});$("tName").select()},50)};
+// joining someone's link: load their trip first, then listen for changes
+if(tripId){ls.set(TKEY,tripId);setStatus("connecting");fetch(tripUrl("")).then(r=>r.json()).then(data=>{if(data){S=norm(data);ls.set(KEY,JSON.stringify(S));renderAll()}else persistAll();connect()}).catch(()=>setStatus("offline"))}
+else setStatus("local");
+}
+</script>
+</body>
+</html>
