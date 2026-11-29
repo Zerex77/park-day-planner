@@ -769,18 +769,18 @@ const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/aja
 async function renderMap(){const box=$("wMapBox"),P=LOCS?.[W.park];
 if(!P){$("wMapMsg").textContent=LOCS?"No map data for this park yet.":"Ride locations load on the hosted planner.";$("wMapMsg").hidden=false;box.hidden=true;return}
 try{await loadLeaflet()}catch(e){$("wMapMsg").textContent="Couldn't load the map. Check your connection.";$("wMapMsg").hidden=false;box.hidden=true;return}
-$("wMapMsg").hidden=true;box.hidden=false;
-if(!LMAP){LMAP=L.map(box,{zoomControl:true,attributionControl:true});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(LMAP)}
-if(LLAYER)LLAYER.remove();LLAYER=L.layerGroup().addTo(LMAP);const live=W.live[W.park]||[],pts=[];
+$("wMapMsg").hidden=true;box.hidden=false;const LF=window.L;
+if(!LMAP){LMAP=LF.map(box,{zoomControl:true,attributionControl:true});LF.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(LMAP)}
+if(LLAYER)LLAYER.remove();LLAYER=LF.layerGroup().addTo(LMAP);const live=W.live[W.park]||[],pts=[];
 const mine=new Set(Object.values(S.days).filter(d=>d.park===W.park).flatMap(d=>d.items.map(i=>nk(i.t))));
 for(const [name,[la,lo,ty]] of Object.entries(P.rides)){const lv=live.find(x=>x.name===name)||live.find(x=>nk(x.name)===nk(name));
 const col=ty==="S"?"#6a5cff":!lv?"#9a8a96":lv.status==="DOWN"?"#5b4a63":lv.status!=="OPERATING"?"#9a8a96":lv.wait==null?"#14a06f":lv.wait<20?"#14a06f":lv.wait<45?"#e8a400":"#e2523d";
 const isMine=mine.has(nk(name));pts.push([la,lo]);
-const m=L.circleMarker([la,lo],{radius:isMine?11:8,color:isMine?"#2b1d2e":"#fff",weight:isMine?3:2,fillColor:col,fillOpacity:.95}).addTo(LLAYER);
+const m=LF.circleMarker([la,lo],{radius:isMine?11:8,color:isMine?"#2b1d2e":"#fff",weight:isMine?3:2,fillColor:col,fillOpacity:.95}).addTo(LLAYER);
 const bt=bestTimes(W.park,name),hb=ty==="A"?hBadge(name):"";
 m.bindPopup(`<b>${esc(name)}</b><br>${lv?lv.status==="OPERATING"?(lv.wait!=null?lv.wait+" min wait":"Open"):lv.status==="DOWN"?esc(downEst(W.park,lv).short):"Closed":""}${bt?`<br>Shortest ~${hr12(bt.b)}`:""}${hb?`<div class="badges">${hb}</div>`:""}${isMine?"<br><i>In your plans</i>":`<br><button class="ghost" data-act="wAdd" data-name="${esc(name)}" style="min-height:34px;margin-top:6px;font-size:13px">+ Plan</button>`}`)}
-if(W.route&&W.route.park===W.park){const line=W.route.out.map(o=>o.loc).filter(Boolean);if(line.length>1)L.polyline(line,{color:"#ff6f59",weight:4,dashArray:"6 8"}).addTo(LLAYER);
-W.route.out.forEach((o,i)=>{if(o.loc)L.marker(o.loc,{icon:L.divIcon({className:"rnum",html:`<span>${i+1}</span>`,iconSize:[24,24]})}).addTo(LLAYER)})}
+if(W.route&&W.route.park===W.park){const line=W.route.out.map(o=>o.loc).filter(Boolean);if(line.length>1)LF.polyline(line,{color:"#ff6f59",weight:4,dashArray:"6 8"}).addTo(LLAYER);
+W.route.out.forEach((o,i)=>{if(o.loc)LF.marker(o.loc,{icon:LF.divIcon({className:"rnum",html:`<span>${i+1}</span>`,iconSize:[24,24]})}).addTo(LLAYER)})}
 setTimeout(()=>{LMAP.invalidateSize();if(pts.length)LMAP.fitBounds(pts,{padding:[20,20]})},50)}
 
 /* ===== rendering ===== */
