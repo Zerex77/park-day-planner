@@ -795,7 +795,7 @@ m.addTo(LLAYER).bindPopup(`<b>${esc(name)}</b><br>${info}${isMine?"<br><i>In you
 let fit=pts;if(W.route&&W.route.park===W.park){const line=W.route.out.map(o=>o.loc).filter(Boolean);if(line.length>1){LF.polyline(line,{color:"#ff6f59",weight:4,dashArray:"6 8"}).addTo(LLAYER);fit=line}
 W.route.out.forEach((o,i)=>{if(o.loc)LF.marker(o.loc,{icon:LF.divIcon({className:"rnum",html:`<span>${i+1}</span>`,iconSize:[24,24]})}).addTo(LLAYER)})}
 // ignore far-away outliers (parking, backstage) when framing the map
-if(fit===pts&&pts.length>8){const c=[med(pts.map(p=>p[0])),med(pts.map(p=>p[1]))],ds=pts.map(p=>hav(p,c)),cut=med(ds)*3;fit=pts.filter((p,i)=>ds[i]<=cut)}
+if(fit===pts&&pts.length>8){const c=[med(pts.map(p=>p[0])),med(pts.map(p=>p[1]))],ds=pts.map(p=>hav(p,c)),cut=med(ds)*1.8;fit=pts.filter((p,i)=>ds[i]<=cut)}
 setTimeout(()=>{LMAP.invalidateSize();if(fit.length)LMAP.fitBounds(fit,{padding:[24,24]})},50)}
 
 /* ===== rendering ===== */
