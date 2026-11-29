@@ -663,6 +663,52 @@ body.sopen .srch{transform:none!important;transition:transform .5s var(--spring-
 .wb.vqb{background:#4F46E5;color:#fff}
 .vqt .nw{display:inline;white-space:nowrap}.vqbtn{white-space:nowrap}.vqcap{margin-top:8px;font:500 12.5px/1.4 var(--text);color:var(--ink2)}
 .vqhow summary{padding-right:8px}
+/* ===================== v21: park art ===================== */
+.part{display:block;width:100%;height:100%}
+.pth{flex:none;display:block;overflow:hidden;border-radius:12px;position:relative}
+.pth .part{position:absolute;inset:0;width:100%;height:100%}
+.pth.lg{width:76px;height:58px;border-radius:14px;align-self:center}
+.pth.sm{width:26px;height:26px;border-radius:8px;margin-left:-6px}
+.pth.xs{width:30px;height:24px;border-radius:7px;margin:3px 0 1px}
+.pth.sm .part,.pth.xs .part{transform:scale(1.35);transform-origin:50% 62%}
+.pchip{padding-left:12px!important}
+.dchip{gap:2px!important}
+.dchip[aria-pressed=true] .pth{box-shadow:0 0 0 2px var(--paper)}
+.pcard{gap:14px!important;padding:10px 12px 10px 10px!important}
+.pcard .pc{display:none}
+
+/* Today card */
+.tcard{position:relative;overflow:hidden;isolation:isolate;margin:4px 0 12px;border-radius:24px;padding:18px 18px 16px;background:var(--pc);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.1),0 20px 40px -22px rgba(0,0,0,.5)}
+.tcard .tart,.whero .tart{position:absolute;right:0;top:0;width:176px;height:132px;z-index:-1;overflow:hidden;border-radius:0 0 0 28px}
+.tcard .tin{max-width:calc(100% - 150px);min-height:100px}
+.tcard small,.whero small{display:block;font:650 11.5px/1.2 var(--text);letter-spacing:.06em;text-transform:uppercase;opacity:.92}
+.tcard h2{color:#fff;margin:6px 0 4px;font:800 28px/1.06 var(--display);letter-spacing:-.025em}
+.tcard .thrs{font:500 13.5px/1.35 var(--text);opacity:.95}
+.tlist{position:relative;background:rgba(0,0,0,.16);border-radius:16px;padding:4px 12px;margin-top:6px}
+.tnx{display:flex;gap:12px;align-items:center;padding:9px 0}.tnx+.tnx{border-top:1px solid rgba(255,255,255,.18)}
+.tnx>b{font:800 19px/1 var(--display);min-width:64px;font-variant-numeric:tabular-nums}.tnx>b small{font:700 11px var(--text)}
+.tnx>span{flex:1;min-width:0}.tnx em{font:650 15px/1.25 var(--text);font-style:normal}.tnx i{display:block;font:500 12.5px/1.3 var(--text);font-style:normal;opacity:.9}
+.tnone{margin:8px 0;font:500 14px/1.4 var(--text)}
+.tbtns{display:flex;gap:8px;margin-top:12px}
+.tbtns button{flex:1;height:44px;min-height:44px;border-radius:999px;font:650 15px var(--text);border:0}
+.tb1{background:#fff!important;color:#1B1A1F!important}
+.tb2{background:rgba(255,255,255,.22)!important;color:#fff!important}
+.tbtns button:only-child{flex:none;padding:0 22px}
+
+/* Park page banner */
+.whero{position:relative;overflow:hidden;isolation:isolate;height:112px;border-radius:24px;margin:0 0 12px;background:var(--pc);color:#fff;padding:16px 18px;display:flex;align-items:flex-end;box-shadow:var(--shadow-1)}
+.whero .tart{width:150px;height:112px;right:4px}
+.whero .tin{max-width:calc(100% - 140px)}
+.whero b{display:block;font:800 20px/1.15 var(--display);letter-spacing:-.015em;margin-top:4px}
+
+/* Plans day header */
+.dayhead{isolation:isolate}
+.dayhead::after{display:none!important}
+.dhart{position:absolute;right:0;top:0;width:120px;height:90px;z-index:-1;pointer-events:none;overflow:hidden;border-radius:0 0 0 26px}
+.dayhead>.lab,.dayhead>h2,.dayhead>.hours{max-width:calc(100% - 112px)}
+@media (max-width:360px){.tcard .tart{width:140px;height:105px}.tcard .tin{max-width:calc(100% - 118px)}}
+
+#cdNum.word{font-size:46px!important;letter-spacing:-.03em}
 </style>
 </head>
 <body data-view="home" data-dir="fwd" data-scene="default">
@@ -1386,7 +1432,7 @@ setTimeout(()=>document.querySelector(`.dchip[data-id="${id}"]`)?.scrollIntoView
 
 document.addEventListener("click",async e=>{const go=e.target.closest("[data-go]");if(go){show(go.dataset.go);return}
 const st=e.target.closest("[data-stay]");if(st){S.trip.stay=st.dataset.stay;renderHome();persist("trip");return}
-const hb=e.target.closest("[data-hub]");if(hb){W.hub=true;W.park=hb.dataset.hub;W.mode=W.mode||"live";renderWaits();loadLive(W.park);scrollTo({top:0});return}
+const hb=e.target.closest("[data-hub]");if(hb){W.hub=true;W.park=hb.dataset.hub;W.mode=hb.dataset.hubmode||W.mode||"live";if(view!=="waits")show("waits");else renderWaits();loadLive(W.park);scrollTo({top:0});return}
 const wp=e.target.closest("[data-wpark]");if(wp){W.park=wp.dataset.wpark;renderWaits();loadLive(W.park);return}
 const mc=e.target.closest("[data-mcat]");if(mc){W.cats[mc.dataset.mcat]=!W.cats[mc.dataset.mcat];renderMap();return}
 const wm=e.target.closest("[data-mode]");if(wm){W.mode=wm.dataset.mode;renderWaits();return}
@@ -1682,6 +1728,114 @@ function renderVQ(){const box=$("vqBox");if(!box||!VQ)return;if(!VQ.sched){box.i
  box.innerHTML=`<div class="sec"><h2>Virtual queues</h2><span class="live">Checked hourly</span></div><div class="card vqcard">${all.length?all.join(""):`<div class="vqnone"><b>None needed for ${esc(R.label)} right now.</b><span>Some rides and events make you join a line in the park's app at set times instead of waiting. If any start doing that, they'll show up here with opening times and one-tap alarms.</span></div>`}</div>`}
 (function(){const _show=show;show=function(v){const r=_show.apply(this,arguments);if(v==="home")setTimeout(renderVQ,0);return r};
  loadVQ();setInterval(()=>{if(view==="home"&&!document.hidden)renderVQ()},60e3)})();
+/* ===================== Park art: flat, playful 2D scenes, one per park ===================== */
+/* Each scene is drawn in a 160x120 box on the park's own colour, so it bleeds seamlessly into any surface painted that colour. */
+function paMix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return"#"+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,"0")).join("")}
+const PA_SUN="#FFC93C",PA_CREAM="#FFF6E3",PA_INK="#2A1F2D",PA_LEAF="#38B36A",PA_LEAF2="#23905A",PA_WATER="#5FD0F5",PA_LAVA="#FF7A3D";
+const paCloud=(x,y,s,f)=>`<g fill="${f}" transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="0" r="7"/><circle cx="9" cy="-4" r="9"/><circle cx="19" cy="0" r="7"/><rect x="0" y="0" width="19" height="7"/></g>`;
+const paSpark=(x,y,s,f)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-6C.8-1.6 1.6-.8 6 0 1.6.8.8 1.6 0 6-.8 1.6-1.6.8-6 0-1.6-.8-.8-1.6 0-6Z" fill="${f}"/>`;
+const paPalm=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0C1-14 3-26 8-36" fill="none" stroke="#8A5A2B" stroke-width="6" stroke-linecap="round"/><g fill="${PA_LEAF}">${[-160,-120,-60,-20,20].map(a=>`<ellipse cx="8" cy="-36" rx="17" ry="6" transform="rotate(${a} 8 -36) translate(15 0)"/>`).join("")}</g><ellipse cx="8" cy="-36" rx="13" ry="4.5" fill="${PA_LEAF2}" transform="rotate(-90 8 -36) translate(10 0)"/><circle cx="5" cy="-33" r="3" fill="#8A5A2B"/><circle cx="11" cy="-33" r="3" fill="#8A5A2B"/></g>`;
+const PART={
+"Magic Kingdom":(c,l,d)=>`${paCloud(14,22,1,l)}${paSpark(130,16,1.3,PA_SUN)}${paSpark(146,34,.8,PA_CREAM)}${paSpark(22,48,.7,PA_SUN)}
+<path d="M0 120V100C30 92 50 94 80 98 110 92 135 94 160 100V120Z" fill="${d}"/>
+<g fill="${PA_CREAM}"><rect x="52" y="62" width="56" height="44"/><rect x="40" y="70" width="14" height="36"/><rect x="106" y="70" width="14" height="36"/><rect x="68" y="44" width="24" height="30"/></g>
+<g fill="#5B7CFA"><path d="M38 72L47 50 56 72Z"/><path d="M104 72L113 50 122 72Z"/><path d="M66 46L80 14 94 46Z"/><path d="M50 64L56 52 62 64Z" /><path d="M98 64L104 52 110 64Z"/></g>
+<g stroke="${PA_INK}" stroke-width="1.6"><path d="M80 14V6M47 50V44M113 50V44"/></g><g fill="${PA_SUN}"><path d="M80 6h8l-3 2.5 3 2.5h-8Z"/><path d="M47 44h6l-2 2 2 2h-6Z"/><path d="M113 44h6l-2 2 2 2h-6Z"/></g>
+<path d="M72 106V92a8 8 0 0 1 16 0V106Z" fill="${d}"/><g fill="${d}"><rect x="76" y="54" width="8" height="10" rx="4"/><rect x="44" y="80" width="6" height="8" rx="3"/><rect x="110" y="80" width="6" height="8" rx="3"/></g>
+<g fill="${PA_CREAM}"><rect x="52" y="58" width="6" height="6"/><rect x="62" y="58" width="6" height="6"/><rect x="92" y="58" width="6" height="6"/><rect x="102" y="58" width="6" height="6"/></g>`,
+"EPCOT":(c,l,d)=>`${paSpark(24,20,1,PA_SUN)}${paSpark(140,22,.8,PA_CREAM)}${paCloud(118,44,.8,l)}
+<path d="M0 120V102C40 96 120 96 160 102V120Z" fill="${d}"/>
+<path d="M10 96C40 70 120 70 150 96" fill="none" stroke="${PA_CREAM}" stroke-width="4" stroke-linecap="round"/><g fill="${PA_CREAM}"><rect x="30" y="76" width="22" height="9" rx="4.5" transform="rotate(-22 41 80)"/></g>
+<rect x="74" y="80" width="12" height="20" fill="${l}"/><path d="M62 100h36l-6-8H68Z" fill="${l}"/>
+<circle cx="80" cy="54" r="32" fill="#D9E2F2"/><g fill="none" stroke="#9AA9C6" stroke-width="1.4"><path d="M48 54h64M52 38h56M52 70h56M60 26h40M60 82h40"/><path d="M80 22 64 38 80 54 64 70 80 86M80 22 96 38 80 54 96 70 80 86M64 38 52 54 64 70M96 38 108 54 96 70M64 38 64 70M96 38 96 70"/></g>
+<path d="M58 34a32 32 0 0 1 18-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+"Hollywood Studios":(c,l,d)=>`<path d="M20 120L52 40 70 120Z" fill="${l}" opacity=".55"/><path d="M140 120L104 36 90 120Z" fill="${l}" opacity=".55"/>
+${paSpark(30,22,1.1,PA_SUN)}${paSpark(132,18,.9,PA_CREAM)}${paSpark(80,14,.7,PA_SUN)}
+<path d="M0 120V104H160V120Z" fill="${d}"/>
+<g transform="translate(46 54) rotate(-4)"><rect x="0" y="16" width="70" height="40" rx="4" fill="${PA_INK}"/><g transform="rotate(-14 0 16)"><rect x="0" y="4" width="70" height="12" rx="3" fill="${PA_INK}"/><g fill="${PA_CREAM}"><path d="M8 4h8l-6 12H2Z"/><path d="M26 4h8l-6 12h-8Z"/><path d="M44 4h8l-6 12h-8Z"/><path d="M62 4h6l-6 12h-6Z"/></g></g>
+<g fill="${PA_CREAM}"><rect x="8" y="24" width="54" height="3" rx="1.5"/><rect x="8" y="32" width="36" height="3" rx="1.5"/><rect x="8" y="40" width="44" height="3" rx="1.5"/></g><path d="M50 30l2.4 5 5.4.6-4 3.6 1.1 5.3L50 42l-4.9 2.5 1.1-5.3-4-3.6 5.4-.6Z" fill="${PA_SUN}"/></g>`,
+"Animal Kingdom":(c,l,d)=>`<circle cx="130" cy="26" r="14" fill="${PA_SUN}"/>${paCloud(20,24,.9,l)}
+<path d="M0 120V96C40 88 120 88 160 96V120Z" fill="${d}"/>
+<path d="M44 98C46 80 46 66 42 56M44 98C48 84 54 74 60 68" fill="none" stroke="#8A5A2B" stroke-width="6" stroke-linecap="round"/>
+<path d="M10 56C14 42 34 36 44 42 52 32 74 34 80 46 92 46 96 58 84 62 70 66 22 66 10 56Z" fill="${PA_LEAF}"/><path d="M18 58C30 62 60 63 82 59" fill="none" stroke="${PA_LEAF2}" stroke-width="3" stroke-linecap="round"/>
+<g transform="translate(108 40)"><path d="M6 60V30L2 6" fill="none" stroke="${PA_SUN}" stroke-width="9" stroke-linecap="round"/><path d="M16 60V34" stroke="${PA_SUN}" stroke-width="7" stroke-linecap="round"/><ellipse cx="12" cy="40" rx="13" ry="9" fill="${PA_SUN}"/>
+<ellipse cx="0" cy="2" rx="8" ry="5.5" fill="${PA_SUN}" transform="rotate(-20 0 2)"/><g fill="#B8741A"><circle cx="8" cy="38" r="2.4"/><circle cx="15" cy="44" r="2"/><circle cx="4" cy="20" r="1.8"/><circle cx="18" cy="36" r="1.8"/></g><circle cx="1" cy="0" r="1.3" fill="${PA_INK}"/><path d="M-1-4l-1-5M3-4l1-5" stroke="#B8741A" stroke-width="2" stroke-linecap="round"/></g>`,
+"Universal Studios":(c,l,d)=>`${paSpark(130,18,1,PA_SUN)}${paCloud(14,20,.9,l)}
+<g fill="${l}"><rect x="8" y="64" width="18" height="40"/><rect x="28" y="50" width="14" height="54"/><rect x="118" y="56" width="16" height="48"/><rect x="136" y="70" width="18" height="34"/></g>
+<path d="M0 120V102H160V120Z" fill="${d}"/>
+<g transform="translate(80 62)"><circle r="30" fill="${PA_INK}"/><circle r="7" fill="${PA_CREAM}"/><g fill="${PA_CREAM}"><circle cx="0" cy="-18" r="7"/><circle cx="0" cy="18" r="7"/><circle cx="-18" cy="0" r="7"/><circle cx="18" cy="0" r="7"/></g><circle r="3" fill="${PA_INK}"/></g>
+<path d="M104 80C124 84 132 96 150 96" fill="none" stroke="${PA_INK}" stroke-width="9"/><g fill="${PA_CREAM}"><rect x="114" y="80" width="4" height="4" rx="1" transform="rotate(14 116 82)"/><rect x="126" y="86" width="4" height="4" rx="1" transform="rotate(28 128 88)"/><rect x="138" y="91" width="4" height="4" rx="1"/></g>`,
+"Islands of Adventure":(c,l,d)=>`${paCloud(16,22,1,l)}${paSpark(140,16,.9,PA_SUN)}
+<path d="M0 120V100C20 96 30 104 50 100 70 96 80 104 100 100 120 96 130 104 160 100V120Z" fill="${PA_WATER}"/><path d="M0 120V108C20 104 30 112 50 108 70 104 80 112 100 108 120 104 130 112 160 108V120Z" fill="#3BB2E0"/>
+<path d="M58 102C64 88 104 88 112 102Z" fill="#F2C77A"/>
+<g transform="translate(84 32)"><path d="M-8 66L-5 16H5L8 66Z" fill="${PA_CREAM}"/><g fill="${c==="#B9500B"?"#D8462E":PA_LAVA}"><path d="M-7.2 52H7.2L7.7 60H-7.7Z"/><path d="M-6.2 34H6.2L6.7 42H-6.7Z"/></g><rect x="-8" y="6" width="16" height="11" rx="2" fill="${PA_SUN}"/><path d="M-9 6L0-4 9 6Z" fill="${PA_INK}"/><path d="M8 11L40 2V20Z" fill="${PA_SUN}" opacity=".55"/></g>
+${paPalm(118,98,.6)}`,
+"Epic Universe":(c,l,d)=>`${paSpark(20,18,1,PA_CREAM)}${paSpark(146,96,.8,PA_SUN)}${paSpark(30,94,.6,PA_CREAM)}${paSpark(142,20,.6,PA_CREAM)}<g fill="${PA_CREAM}"><circle cx="54" cy="16" r="1.5"/><circle cx="118" cy="12" r="1.5"/><circle cx="12" cy="60" r="1.2"/><circle cx="150" cy="60" r="1.2"/></g>
+<circle cx="80" cy="60" r="34" fill="none" stroke="${PA_SUN}" stroke-width="6"/><circle cx="80" cy="60" r="27" fill="${l}"/>
+<circle cx="80" cy="60" r="14" fill="${PA_WATER}"/><path d="M71 56a10 10 0 0 1 8-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="80" cy="60" rx="24" ry="6" fill="none" stroke="${PA_CREAM}" stroke-width="3" transform="rotate(-18 80 60)"/>
+<circle cx="126" cy="44" r="9" fill="${PA_LAVA}"/><circle cx="36" cy="80" r="6" fill="${PA_LEAF}"/>`,
+"Volcano Bay":(c,l,d)=>`${paCloud(14,18,.9,l)}${paCloud(126,30,.7,l)}
+<g fill="${PA_LAVA}"><circle cx="80" cy="20" r="6"/><circle cx="70" cy="12" r="4"/><circle cx="90" cy="10" r="4.5"/></g><g fill="#FFB347"><circle cx="80" cy="12" r="3"/></g>
+<path d="M30 104L66 30H94L130 104Z" fill="#6B4A3A"/><path d="M66 30H94L98 38C90 44 84 36 80 42 76 36 70 44 62 38Z" fill="${PA_LAVA}"/>
+<path d="M78 40C76 60 74 80 74 104H86C86 80 84 60 82 40Z" fill="${PA_WATER}"/><path d="M80 44C79 64 78 84 78 104" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+<path d="M0 120V102C20 98 30 106 50 102 70 98 90 106 110 102 130 98 145 104 160 102V120Z" fill="${PA_WATER}"/><path d="M0 120V110C20 106 30 114 50 110 70 106 90 114 110 110 130 106 145 112 160 110V120Z" fill="#3BB2E0"/>
+<g fill="#fff"><circle cx="70" cy="102" r="3"/><circle cx="90" cy="102" r="3"/><circle cx="80" cy="100" r="3.5"/></g>${paPalm(16,104,.7)}${paPalm(134,104,.62)}`,
+"SeaWorld":(c,l,d)=>`${paCloud(110,20,.9,l)}${paSpark(26,20,1,PA_SUN)}
+<path d="M0 120V96C20 90 30 100 50 96 70 92 90 100 110 96 130 92 145 98 160 96V120Z" fill="${PA_WATER}"/><path d="M0 120V106C20 102 30 110 50 106 70 102 90 110 110 106 130 102 145 108 160 106V120Z" fill="#3BB2E0"/>
+<g transform="translate(78 62) rotate(-28)"><path d="M-36 6C-30-14 6-22 30-8 38-3 40 4 34 8 20 16-20 18-36 6Z" fill="${PA_INK}"/><path d="M-30 8C-14 16 18 14 32 6 24 14-10 18-30 8Z" fill="#fff"/><ellipse cx="18" cy="-6" rx="6" ry="3" fill="#fff" transform="rotate(-10 18 -6)"/>
+<path d="M-4-12L0-28 8-10Z" fill="${PA_INK}"/><path d="M-36 6L-50-6-46 8-52 18Z" fill="${PA_INK}"/><path d="M8 10L4 22 16 12Z" fill="${PA_INK}"/></g>
+<g fill="#fff"><circle cx="40" cy="92" r="3"/><circle cx="46" cy="86" r="2"/><circle cx="118" cy="90" r="2.5"/></g>`,
+"Aquatica":(c,l,d)=>`<circle cx="132" cy="24" r="12" fill="${PA_SUN}"/>${paCloud(14,20,.9,l)}
+<rect x="22" y="30" width="8" height="74" fill="${l}"/><rect x="18" y="26" width="22" height="8" rx="3" fill="${PA_CREAM}"/>
+<path d="M34 32C70 32 70 56 44 60 18 64 24 86 62 86S110 88 124 104" fill="none" stroke="${PA_SUN}" stroke-width="12" stroke-linecap="round"/><path d="M34 32C70 32 70 56 44 60 18 64 24 86 62 86S110 88 124 104" fill="none" stroke="${PA_LAVA}" stroke-width="12" stroke-linecap="round" stroke-dasharray="8 10"/>
+<path d="M0 120V104C20 100 30 108 50 104 70 100 90 108 110 104 130 100 145 106 160 104V120Z" fill="${PA_WATER}"/><g fill="#fff"><circle cx="124" cy="100" r="4"/><circle cx="132" cy="96" r="3"/><circle cx="116" cy="96" r="2.5"/></g>`,
+"LEGOLAND":(c,l,d)=>{const B=(x,y,w,f)=>`<g transform="translate(${x} ${y})"><rect width="${w}" height="16" rx="2" fill="${f}"/>${Array.from({length:w/10},(_,i)=>`<rect x="${i*10+2}" y="-4" width="6" height="5" rx="1.5" fill="${f}"/>`).join("")}<rect x="2" y="2" width="${w-4}" height="3" rx="1.5" fill="#fff" opacity=".35"/></g>`;
+ return`${paCloud(18,22,.9,l)}${paSpark(138,20,1,PA_SUN)}<path d="M0 120V104H160V120Z" fill="${d}"/>${B(40,88,40,"#E8423A")}${B(80,88,40,PA_SUN)}${B(50,68,40,"#3D7BF2")}${B(90,68,20,PA_LEAF)}${B(60,48,30,PA_CREAM)}${B(66,28,20,"#E8423A")}`},
+"Pool & rest day":(c,l,d)=>`<circle cx="62" cy="28" r="13" fill="${PA_SUN}"/>${paCloud(124,20,.8,l)}
+<rect x="0" y="78" width="160" height="42" fill="${PA_WATER}"/><path d="M8 92h40M70 100h40M100 88h40" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+<g transform="translate(62 92)"><circle r="17" fill="none" stroke="#FF6F91" stroke-width="10"/><g fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="8 18.7"><circle r="17"/></g></g>
+<g transform="translate(112 74)"><path d="M0 0V-44" stroke="${PA_CREAM}" stroke-width="3"/><path d="M-30-36C-24-54 24-54 30-36Z" fill="${PA_SUN}"/><path d="M-10-36C-8-50 8-50 10-36Z" fill="${PA_LAVA}"/></g>`,
+"Travel day":(c,l,d)=>`${paCloud(14,30,1,l)}${paCloud(118,52,.8,l)}
+<path d="M36 34C70 20 110 22 140 36" fill="none" stroke="${PA_CREAM}" stroke-width="2.5" stroke-dasharray="3 6" stroke-linecap="round"/>
+<g transform="translate(126 26) rotate(12)" fill="${PA_CREAM}"><path d="M-16 0C-16-3 14-4 18 0 14 4-16 3-16 0Z"/><path d="M-2-1L-10-14H-5L6-1Z"/><path d="M-2 1L-10 14H-5L6 1Z"/><path d="M-14-1L-18-7H-15L-10-1Z"/></g>
+<path d="M0 120V104H160V120Z" fill="${d}"/>
+<g transform="translate(58 58)"><rect x="12" y="-8" width="20" height="10" rx="4" fill="none" stroke="${PA_INK}" stroke-width="4"/><rect width="44" height="48" rx="7" fill="${PA_SUN}"/><path d="M14 4v40M30 4v40" stroke="#E0A400" stroke-width="3"/><circle cx="8" cy="50" r="3.5" fill="${PA_INK}"/><circle cx="36" cy="50" r="3.5" fill="${PA_INK}"/><circle cx="34" cy="14" r="5" fill="#FF6F91"/></g>`};
+PART["SeaWorld Orlando"]=PART.SeaWorld;
+function parkArt(park,cls=""){const P=PARKS[park];const f=PART[park];if(!P||!f)return"";const c=P.c,l=paMix(c,"#ffffff",.3),d=paMix(c,"#000000",.22);
+ return`<svg class="part ${cls}" viewBox="0 0 160 120" aria-hidden="true" focusable="false">${f(c,l,d)}</svg>`}
+/* ===================== v21: park art as navigation + Live waits goes to the right park ===================== */
+const paThumb=(park,cls="")=>{const P=PARKS[park];return P&&PART[park]?`<span class="pth ${cls}" style="background:${P.c}">${parkArt(park)}</span>`:`<i class="pdot" style="background:${P?.c||"var(--ink3)"}"></i>`};
+
+/* Today card: painted in the park's colour with its scene; Live waits opens THAT park */
+renderToday=function(){const td=Object.values(S.days).find(d=>d.date===today());const box=$("todayBox");if(!td){box.innerHTML="";return}
+ const P=PARKS[td.park]||{c:"#5E5B66"};const now=new Date(),nm=now.getHours()*60+now.getMinutes(),mins=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
+ const up=td.items.filter(x=>x.time&&!x.d&&mins(x.time)>=nm-15).sort((a,b)=>a.time.localeCompare(b.time)).slice(0,2);
+ const rel=t=>{const d=mins(t)-nm;return d<=0?"now":d<60?`in ${d} min`:`in ${Math.floor(d/60)}h${d%60?" "+d%60+"m":""}`};
+ if(WT_PARKS[td.park])loadHours(td.park);const hrs=hoursFor(td.park,td.date),live=!!WT_PARKS[td.park];
+ box.innerHTML=`<div class="tcard" style="--pc:${P.c}"><div class="tart">${parkArt(td.park)}</div><div class="tin"><small>Today</small><h2>${esc(td.park)}</h2>${hrs?`<div class="thrs">${esc(hrs)}</div>`:""}</div>
+ <div class="tlist">${up.length?up.map(x=>`<div class="tnx"><b>${fmtTime(x.time)}<small> ${ampm(x.time)}</small></b><span><em>${esc(x.t)}</em>${x.ll?' <span class="ll">LL</span>':""}<i>${rel(x.time)}</i></span></div>`).join(""):`<p class="tnone">No more timed plans today.${live?" See what's short right now.":""}</p>`}</div>
+ <div class="tbtns">${live?`<button class="tb1" data-hub="${esc(td.park)}" data-hubmode="live">Live waits</button>`:""}<button class="tb2" data-go="plans">Today's plan</button></div></div>`};
+
+/* Parks list: each park is identified by its scene, not a coloured stripe */
+{const _rd=renderDash;renderDash=function(){_rd.apply(this,arguments);document.querySelectorAll("#wDash .pcard[data-hub]").forEach(b=>{const pc=b.querySelector(".pc");if(pc)pc.outerHTML=paThumb(b.dataset.hub,"lg")})}}
+
+/* Park page: a scene banner, and the park switcher shows each park's scene */
+{const _rw=renderWaits;renderWaits=function(){_rw.apply(this,arguments);if(!W.hub){$("wHero")?.remove();return}
+ document.querySelectorAll("#wParks .pchip[data-wpark]").forEach(b=>{const i=b.querySelector("i");if(i)i.outerHTML=paThumb(b.dataset.wpark,"sm")});
+ let h=$("wHero");if(!h){h=document.createElement("div");h.id="wHero";$("wParks").before(h)}
+ const P=PARKS[W.park]||{c:"#5E5B66"},hrs=hoursFor(W.park,today()),L=W.live[W.park]||[],open=L.filter(x=>x.status==="OPERATING").length,lc=liveCrowd(W.park);
+ h.className="whero";h.style.setProperty("--pc",P.c);h.innerHTML=`<div class="tart">${parkArt(W.park)}</div><div class="tin"><small>${esc(hrs||"Today")}</small><b>${L.length?(open?`${open} open${lc?` · avg ${lc.avg} min`:""}`:"Closed now"):"Loading waits…"}</b></div>`;
+ requestAnimationFrame(()=>document.querySelector('#wParks .pchip[aria-pressed="true"]')?.scrollIntoView({inline:"center",block:"nearest"}))}}
+
+/* Plans: day chips and the day header carry the park's scene */
+{const _rp=renderPlans;renderPlans=function(){_rp.apply(this,arguments);
+ document.querySelectorAll("#chips .dchip[data-id]").forEach(b=>{const d=S.days[b.dataset.id];const i=b.querySelector("i");if(d&&i)i.outerHTML=paThumb(d.park,"xs")});
+ const dh=document.querySelector("#dayView .dayhead");const d=S.days[sel];if(dh&&d&&PART[d.park]&&!dh.querySelector(".dhart")){const a=document.createElement("div");a.className="dhart";a.innerHTML=parkArt(d.park);dh.prepend(a)}}}
+/* the countdown says "Today" or a tick instead of a number: size it as a word so the trip name keeps its room */
+{const _rh=renderHome;renderHome=function(){_rh.apply(this,arguments);const n=$("cdNum");if(n)n.classList.toggle("word",!/^\d+$/.test(n.textContent.trim()))}}
+/* the first paint happened before these overrides existed: redraw what's on screen */
+try{renderHome();renderToday();if(view==="plans")renderPlans();if(view==="waits")renderWaits()}catch(e){}
 }
 </script>
 </body>
