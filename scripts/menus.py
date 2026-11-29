@@ -73,37 +73,53 @@ def disney(fid, park):
     if not periods: return None
     return {"park": park, "src": "Walt Disney World", "url": url, "cuisine": seo.get("servesCuisine") or "", "price": seo.get("priceRange") or "",
             "style": clean((j.get("mealPeriods") or [{}])[0].get("serviceStyle")), "periods": periods}
+def walk(o):
+    """Yield every menu section dict ({Subheading, DishDetails}) anywhere in Universal's CMS export."""
+    if isinstance(o, dict):
+        if "DishDetails" in o: yield o
+        for v in o.values(): yield from walk(v)
+    elif isinstance(o, list):
+        for v in o: yield from walk(v)
+def uni_sections(j):
+    secs, seen = [], set()
+    for sec in walk(j):
+        sname = clean(((sec.get("Subheading") or {}).get("Values") or [""])[0])
+        items = []
+        for it in (sec.get("DishDetails") or {}).get("EmbeddedValues") or []:
+            t = clean(((it.get("Title") or {}).get("Values") or [""])[0])
+            if not t: continue
+            row = {"n": t}
+            d = clean(((it.get("Description") or {}).get("Values") or [""])[0])
+            if d: row["d"] = d
+            p = price(((it.get("Price") or {}).get("Values") or [""])[0])
+            if p: row["p"] = p
+            tags = [clean(k.get("Description") or k.get("Title")) for k in (it.get("HealthAttribute") or {}).get("KeywordValues") or []]
+            if tags: row["ut"] = tags
+            items.append(row)
+        key = sname + "|" + "|".join(i["n"] for i in items)
+        if items and key not in seen: seen.add(key); secs.append({"n": sname or "Menu", "a": 0, "i": items})
+    return secs
 def universal(ext, name, park):
     slug = re.sub(r"^uo[r]?\.(?:[a-z]+\.)?dining\.", "", ext or "").replace("_", "-").replace(".", "-").strip("-")
-    cands = [slug, re.sub(r"-(restaurant|cafe|grille?|bar)$", "", slug), re.sub(r"[^a-z0-9]+", "-", name.lower().replace("™", "").replace("®", "").replace("'", "")).strip("-")]
+    byname = re.sub(r"[^a-z0-9]+", "-", re.sub(r"[™®’']", "", name.lower())).strip("-")
+    cands = []
+    for s in [slug, byname]:
+        cands += [s, re.sub(r"^the-", "", s), re.sub(r"-(restaurant|cafe|grille?|bar|pickup)$", "", s)]
+    B = "https://www.universalorlando.com/contentdata/uor/en/us/things-to-do/dining/"
     for s in dict.fromkeys(c for c in cands if c):
+        b = get(B + s + "/menu.html", tries=2); time.sleep(.8)
+        if not b or not b.lstrip().startswith("{"): continue
         out = {"park": park, "src": "Universal Orlando", "url": f"https://www.universalorlando.com/web/en/us/things-to-do/dining/{s}", "periods": []}
-        for page, label in [("menu", "Menu"), ("pick-up-menu", "Pick-up menu"), ("breakfast-menu", "Breakfast"), ("lunch-and-dinner-menu", "Lunch & dinner")]:
-            b = get(f"https://www.universalorlando.com/contentdata/uor/en/us/things-to-do/dining/{s}/{page}.html", tries=1)
-            if not b or not b.lstrip().startswith("{"): continue
-            try: j = json.loads(b)
-            except Exception: continue
-            secs = []
-            for cp in j.get("ComponentPresentations") or []:
-                f = (cp.get("Component") or {}).get("Fields") or {}
-                for sec in (f.get("MenuDetails") or {}).get("EmbeddedValues") or []:
-                    sname = clean(((sec.get("Subheading") or {}).get("Values") or [""])[0])
-                    items = []
-                    for it in (sec.get("DishDetails") or {}).get("EmbeddedValues") or []:
-                        t = clean(((it.get("Title") or {}).get("Values") or [""])[0])
-                        if not t: continue
-                        row = {"n": t}
-                        d = clean(((it.get("Description") or {}).get("Values") or [""])[0])
-                        if d: row["d"] = d
-                        p = price(((it.get("Price") or {}).get("Values") or [""])[0])
-                        if p: row["p"] = p
-                        ha = it.get("HealthAttribute") or {}
-                        tags = [clean(k.get("Description") or k.get("Title")) for k in ha.get("KeywordValues") or []]
-                        if tags: row["ut"] = tags
-                        items.append(row)
-                    if items: secs.append({"n": sname or "Menu", "a": 0, "i": items})
-            if secs: out["periods"].append({"n": label, "s": secs})
-        if out["periods"]: return out
+        try: secs = uni_sections(json.loads(b))
+        except Exception: secs = []
+        if secs: out["periods"].append({"n": "Menu", "s": secs})
+        for page, label in [("pick-up-menu", "Mobile order"), ("breakfast-menu", "Breakfast")]:
+            b2 = get(B + s + "/" + page + ".html", tries=1); time.sleep(.6)
+            if b2 and b2.lstrip().startswith("{"):
+                try: s2 = uni_sections(json.loads(b2))
+                except Exception: s2 = []
+                if s2 and json.dumps(s2) != json.dumps(secs): out["periods"].append({"n": label, "s": s2})
+        return out if out["periods"] else None
     return None
 def main():
     d = json.loads(get(W + "/destinations"))
