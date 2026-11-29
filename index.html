@@ -1553,7 +1553,7 @@ renderDining=function(){const park=W.park;const q=nk($("dSearch").value);
  for(const [n,r] of Object.entries(MENU.r))if(r.park===park&&!names.has(menuNameKey(n)))names.set(menuNameKey(n),n);
  for(const n of [...(PARKS[park]?.d||[]),...(PARKS[park]?.f||[])])if(![...names.keys()].some(k=>k===menuNameKey(n)))names.set(menuNameKey(n),n);
  const mine=new Set(Object.values(S.days).filter(d=>d.park===park).flatMap(d=>d.items.map(i=>nk(i.t))));
- const rows=[...names.values()].filter(n=>!q||nk(n).includes(q)).sort((a,b)=>a.localeCompare(b)).map(n=>{const m=menuFor(n,park);const r=m?.[1];
+ const rows=[...names.values()].filter(n=>menuFor(n,park)||!/premium seating|cabana|private dining|rental|locker|reserved seating|lounge chairs?|vip/i.test(n)).filter(n=>!q||nk(n).includes(q)).sort((a,b)=>a.localeCompare(b)).map(n=>{const m=menuFor(n,park);const r=m?.[1];
   const items=r?r.periods.flatMap(p=>p.s.flatMap(s=>s.i)):[];const fit=MALG.length?items.filter(i=>itemFits(i,MALG)).length:0;const hasAF=items.some(i=>i.af||i.ut);
   const sub=[r?.style,r?.cuisine,r?.price?.split(" ")[0]].filter(Boolean).join(" · ");
   return`<div class="drow"><button class="dmain" ${r?`data-menu="${esc(m[0])}"`:""} ${r?"":"disabled"}><span class="dn">${esc(n)}</span><span class="ds">${r?esc(sub||"Menu"):"No menu published"}</span>${r?`<span class="dbadges">${MALG.length?`<span class="tag ${fit?"ok":""}">${fit} for ${MALG.length>1?"your allergies":esc(MALG[0])}</span>`:hasAF?`<span class="tag">Allergy menu</span>`:""}</span>`:""}</button>${mine.has(nk(n))?'<span class="mine">In plans</span>':`<button class="addsq nf" data-act="wAdd" data-type="dining" data-name="${esc(n)}" aria-label="Add ${esc(n)} to my plan">+</button>`}</div>`});

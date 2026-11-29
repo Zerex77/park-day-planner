@@ -753,10 +753,13 @@ const TOOLS={
    const consider=(n,t)=>{if(/pick ?up$/i.test(n.replace(/[™®]/g,"").trim()))return;const k=nk(n.normalize("NFD").replace(/[\u0300-\u036f]/g,""));if(seen.has(k))return;seen.add(k);const m=menuInfo(n,day.park);rows.push({n,t,m})};
    catalogFor(day.park).filter(c=>c.t==="dining"||c.t==="snack").forEach(c=>consider(c.n,c.t));
    for(const [n,r] of Object.entries(MENUS?.r||{}))if(r.park===day.park)consider(n,/quick|counter|table|buffet|family|prix|character/i.test(r.style||"")||!r.style?"dining":"snack");
-   let list=rows.filter(x=>!q||nk(x.n).includes(q)||nk(x.m?.cuisine).includes(q)||(x.m&&x.m.text.includes(q)));
+   /* one entry per place: drop treat names that aren't places, and short duplicates of a fuller name */
+   const keyOf=x=>nk(x.n.replace(/[™®]/g,""));for(const x of rows)x.k=keyOf(x);
+   const dedup=rows.filter(x=>!(x.t==="snack"&&!x.m&&(PARKS[day.park]?.f||[]).some(f=>nk(f)===x.k))).filter((x,_,A)=>!A.some(y=>y!==x&&y.k!==x.k&&y.k.startsWith(x.k)&&(!!y.m>=!!x.m))&&!A.some(y=>y!==x&&x.k.startsWith(y.k)&&x.k!==y.k&&!!y.m&&!x.m));
+   let list=dedup.filter(x=>x.m||!/premium seating|cabana|private dining|rental|locker|reserved seating|lounge chairs?|vip/i.test(x.n)).filter(x=>!q||nk(x.n).includes(q)||nk(x.m?.cuisine).includes(q)||(x.m&&x.m.text.includes(q)));
    if(meal)list=list.filter(x=>!x.m||x.m.meals.some(p=>p.includes(meal)||/all|menu|mobile/.test(p))||/quick/i.test(x.m.style));
    list.sort((x,y)=>(!!y.m-!!x.m)||(meal?(!!y.m?.meals.some(p=>p.includes(meal)))-(!!x.m?.meals.some(p=>p.includes(meal))):0)||(y.t==="dining")-(x.t==="dining")||x.n.localeCompare(y.n));list=list.slice(0,8);
-   const sub=x=>x.m?x.m.label:TYPE_LABEL[x.t]||"Dining";
+   const sub=x=>x.m?x.m.label:`${TYPE_LABEL[x.t]||"Dining"} · no menu online`;
    return{text:list.length?list.map(x=>`${x.n} (${sub(x)})`).join(", "):"No matches.",cards:list.length?[{type:"picks",items:list.map(x=>({n:x.n,t:x.t==="snack"?"snack":"dining",sub:sub(x)}))}]:[]}}},
  virtual_queues:{d:"Virtual queues (Disney boarding groups, Universal Virtual Lines): scheduled opening times and any ride seen using one in the last two days.",p:{},
   run:async(day)=>{const [s,l]=await Promise.all([fetch("../data/vq.json").then(r=>r.ok?r.json():null).catch(()=>null),fetch("../data/vq_live.json").then(r=>r.ok?r.json():null).catch(()=>null)]);
@@ -1002,7 +1005,7 @@ function cardHTML(day,c,i){const st=`style="--i:${i}"`;
  if(c.type==="crowd"){if(!day.date||!PARKADJ.hasOwnProperty(day.park))return"";const cc=crowd(day.date,day.park),[bi,bn]=cband(cc.lvl);
   return`<div class="crowd glass" ${st}><div class="row"><span><b>${cc.lvl}</b><span class="of"> / 10</span></span><span class="tag">${bn}</span></div><div class="meter" style="--c:${CCOL[bi]}">${Array.from({length:10},(_,k)=>`<i class="${k<cc.lvl?"on":""}" style="--i:${k}"></i>`).join("")}</div></div>`}
  if(c.type==="choices")return`<div class="choices" ${st}>${c.opts.map((o,k)=>o.day?`<button class="choice glass press" data-go="${daysSorted().findIndex(d=>d.id===o.day)}">${esc(o.label)} →</button>`:`<button class="choice glass press ${k===0?"pri":""}" data-ask="${esc(o.ask)}">${esc(o.label)}</button>`).join("")}</div>`;
- if(c.type==="picks")return`<div class="picks" ${st}>${c.items.map(p=>{const has=day.items.some(x=>nk(x.t)===nk(p.n));const mm=(p.t==="dining"||p.t==="snack")&&MENUS&&menuRecord(p.n,p.park||day.park);return`<div class="pk glass ${has?"added":""} ${mm?"press":""}" ${mm?`data-menu="${esc(p.n)}" data-focus="${esc(p.f||"")}" role="button" tabindex="0" aria-label="${esc(p.n)} menu"`:""}>${artHTML(p.n,p.t,day.park,"",p.sub||"")}<div class="t">${esc(p.n)}</div><div class="sub">${esc(p.sub||TYPE_LABEL[p.t]||"")}</div>${mm?`<div class="mview">Menu ›</div>`:""}${p.park&&p.park!==day.park?"":`<button class="plus glass" data-add="${esc(p.n)}" data-t="${p.t}" aria-label="Add">${has?"✓":"+"}</button>`}</div>`}).join("")}</div>`;
+ if(c.type==="picks")return`<div class="picks" ${st}>${c.items.map(p=>{const has=day.items.some(x=>nk(x.t)===nk(p.n));const mm=(p.t==="dining"||p.t==="snack")&&MENUS&&menuRecord(p.n,p.park||day.park);return`<div class="pk glass ${has?"added":""} ${mm?"press":"nomenu"}" ${mm?`data-menu="${esc(p.n)}" data-focus="${esc(p.f||"")}" role="button" tabindex="0" aria-label="${esc(p.n)} menu"`:(p.t==="dining"||p.t==="snack")?`data-nomenu="${esc(p.n)}"`:""}>${artHTML(p.n,p.t,day.park,"",p.sub||"")}<div class="t">${esc(p.n)}</div><div class="sub">${esc(p.sub||TYPE_LABEL[p.t]||"")}</div>${mm?`<div class="mview">Menu ›</div>`:""}${p.park&&p.park!==day.park?"":`<button class="plus glass" data-add="${esc(p.n)}" data-t="${p.t}" aria-label="Add">${has?"✓":"+"}</button>`}</div>`}).join("")}</div>`;
  return""}
 
 /* ---------- the conversation ---------- */
@@ -1157,11 +1160,12 @@ function init(){$("catBtn").innerHTML=ICON.grid;$("send").innerHTML=ICON.up;$("c
  $("msg").addEventListener("input",updSend);$("composer").onsubmit=e=>{e.preventDefault();send($("msg").value)};
  $("catBtn").onclick=openCatalog;$("catClose").onclick=()=>closeCatalog();$("tripBtn").onclick=menuSheet;$("scrim").onclick=closeSheet;
  document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches?.(".pk[data-menu]")){e.preventDefault();e.target.click()}});
- document.addEventListener("click",e=>{const t=e.target.closest("[data-ask],[data-item],[data-act],[data-go],[data-add],[data-jump],[data-menu]");if(!t)return;
+ document.addEventListener("click",e=>{const t=e.target.closest("[data-ask],[data-item],[data-act],[data-go],[data-add],[data-jump],[data-menu],[data-nomenu]");if(!t)return;
   if(t.closest("#catalog")){if(t.dataset.jump!=null)closeCatalog(+t.dataset.jump,t);return}
   const day=activeDay();
   if(t.dataset.add!=null&&day){const r=TOOLS.add_to_plan.run(day,{name:t.dataset.add,type:t.dataset.t});const pk=t.closest(".pk");pk?.classList.add("added");t.textContent="✓";haptic();toast(r.text);
    const g=pk?.querySelector(".art");if(g)revealArt(g);sunnyDo(t.closest(".msg")?.querySelector(".sun"),"cheer");pending=true;setTimeout(()=>{if(!busy){pending=false;renderDay(day.id,true)}},1300);return}
+  if(t.dataset.nomenu!=null){toast(`${esc(t.dataset.nomenu)} hasn't published a menu online. You can still add it with +.`);return}
   if(t.dataset.menu!=null&&day){haptic();return foodMenuSheet(day,t.dataset.menu,t.dataset.focus||"")}
   if(t.dataset.ask!=null){const m=t.closest(".msg");if(t.closest(".choices")&&m&&m.nextElementSibling)return;return send(t.dataset.ask)}
   if(t.dataset.go!=null)return goTo(+t.dataset.go);
