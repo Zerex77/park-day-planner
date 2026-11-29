@@ -417,7 +417,7 @@ function menuInfo(name,park){const R=MENUS?.r;if(!R)return null;const k=nk(name)
   const rank=(L,pool)=>L.map(([n,re])=>[n,pool.filter(i=>re.test(i.n)).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
   const rk=rank(SERVES,mains.length?mains:items);let top=rk.filter((x,i)=>i===0||x[1]>=Math.max(2,(mains.length||items.length)*.12)).slice(0,2).map(x=>x[0]);
   if(!top.length)top=rank(TREATS,items).slice(0,1).map(x=>x[0]);
-  serves=top.length===2?`${top[0]} & ${/^(Italian|Mexican|BBQ|Asian)$/.test(top[1])?top[1]:top[1].toLowerCase()}`:top[0]||"";label=[style,serves,price].filter(Boolean).join(" · ")||"Menu available"}
+  serves=top.length===2?`${top[0]} & ${/^(Italian|Mexican|BBQ|Asian)$/.test(top[1])?top[1]:top[1].toLowerCase()}`:top[0]||"";label=[style,serves,price].filter(Boolean).join(" · ")||(/\bbar\b|tavern|pub\b|lounge|brewery/i.test(hit[0])?"Drinks & snacks":"Menu available")}
  return r._info={label,style,cuisine,meals:r.periods.map(p=>p.n.toLowerCase()),text:nk(items.map(i=>i.n).join(" ")+" "+cuisine+" "+serves)}}
 
 const PARKS={
