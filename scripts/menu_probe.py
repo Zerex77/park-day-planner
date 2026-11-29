@@ -3,7 +3,7 @@ H = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Apple
 j = json.loads(urllib.request.urlopen(urllib.request.Request("https://www.universalorlando.com/contentdata/uor/en/us/things-to-do/dining/das-stakehaus/menu.html", headers=H), timeout=40).read().decode())
 def find(o, path=""):
     if isinstance(o, dict):
-        if "sections" in o: print("SECTIONS AT", path, "keys", list(o)[:20]); print("SAMPLE", json.dumps(o["sections"][:1])[:2500]); return True
+        if "sections" in o: print("SECTIONS AT", path, "keys", list(o)[:20]); print("SAMPLE", json.dumps(o["sections"])[:3000]); return True
         return any(find(v, path + "/" + k) for k, v in o.items())
     if isinstance(o, list): return any(find(v, path + "[]") for v in o)
 find(j)
