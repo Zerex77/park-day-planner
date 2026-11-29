@@ -80,6 +80,41 @@ def walk(o):
         for v in o.values(): yield from walk(v)
     elif isinstance(o, list):
         for v in o: yield from walk(v)
+def fv(d, key):
+    v = d.get(key) or {}
+    return clean((v.get("Values") or [""])[0]) if isinstance(v, dict) else ""
+def walk_new(o):
+    """Newer Universal format (Epic Universe and others): Fields.sections -> items, each with heading/description/price."""
+    if isinstance(o, dict):
+        if o.get("Name") == "sections" and isinstance(o.get("EmbeddedValues"), list): yield o["EmbeddedValues"]
+        for v in o.values(): yield from walk_new(v)
+    elif isinstance(o, list):
+        for v in o: yield from walk_new(v)
+def uni_new(j):
+    secs, seen = [], set()
+    for group in walk_new(j):
+        for sec in group:
+            sname = fv(sec, "heading"); items = []
+            for it in ((sec.get("items") or {}).get("EmbeddedValues") or []):
+                t = fv(it, "heading")
+                if not t: continue
+                d = fv(it, "description")
+                if re.search(r"allerg", t, re.I): items.append({"n": d or t, "note": 1}); continue
+                row = {"n": t}
+                if d: row["d"] = d
+                for k, v in it.items():
+                    if isinstance(v, dict) and re.search(r"price", k, re.I):
+                        p = price((v.get("Values") or [""])[0])
+                        if p: row["p"] = p; break
+                tags = []
+                for k, v in it.items():
+                    if isinstance(v, dict) and re.search(r"health|diet|allerg", k, re.I):
+                        tags += [clean(x.get("Description") or x.get("Title")) for x in v.get("KeywordValues") or [] if (x.get("Description") or x.get("Title"))]
+                if tags: row["ut"] = tags
+                items.append(row)
+            key = sname + "|" + "|".join(i["n"] for i in items)
+            if items and key not in seen: seen.add(key); secs.append({"n": sname or "Menu", "a": 0, "i": items})
+    return secs
 def uni_sections(j):
     secs, seen = [], set()
     for sec in walk(j):
@@ -104,19 +139,19 @@ def universal(ext, name, park):
     byname = re.sub(r"[^a-z0-9]+", "-", re.sub(r"[™®’']", "", name.lower())).strip("-")
     cands = []
     for s in [slug, byname]:
-        cands += [s, re.sub(r"^the-", "", s), re.sub(r"-(restaurant|cafe|grille?|bar|pickup)$", "", s)]
+        cands += [s, re.sub(r"^the-", "", s), s.replace("-and-", "-"), re.sub(r"-(restaurant|cafe|grille?|bar|pickup|pick-up)$", "", s)]
     B = "https://www.universalorlando.com/contentdata/uor/en/us/things-to-do/dining/"
     for s in dict.fromkeys(c for c in cands if c):
         b = get(B + s + "/menu.html", tries=2); time.sleep(.8)
         if not b or not b.lstrip().startswith("{"): continue
         out = {"park": park, "src": "Universal Orlando", "url": f"https://www.universalorlando.com/web/en/us/things-to-do/dining/{s}", "periods": []}
-        try: secs = uni_sections(json.loads(b))
+        try: jj = json.loads(b); secs = uni_sections(jj) or uni_new(jj)
         except Exception: secs = []
         if secs: out["periods"].append({"n": "Menu", "s": secs})
         for page, label in [("pick-up-menu", "Mobile order"), ("breakfast-menu", "Breakfast")]:
             b2 = get(B + s + "/" + page + ".html", tries=1); time.sleep(.6)
             if b2 and b2.lstrip().startswith("{"):
-                try: s2 = uni_sections(json.loads(b2))
+                try: jj2 = json.loads(b2); s2 = uni_sections(jj2) or uni_new(jj2)
                 except Exception: s2 = []
                 if s2 and json.dumps(s2) != json.dumps(secs): out["periods"].append({"n": label, "s": s2})
         return out if out["periods"] else None
