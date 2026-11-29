@@ -181,6 +181,8 @@ nav button[aria-current=true]{color:var(--coralD)}
 .calbtn{display:inline-block;margin-top:6px;margin-left:6px;font-size:12px;font-weight:800;color:var(--coralD);text-decoration:none}
 .offl{font-size:13px;font-weight:800;color:var(--coralD);margin:-4px 0 10px}
 .conf{display:block;font-size:12px;font-weight:800;color:var(--teal)}
+.downnote{font-size:12px;color:var(--soft);font-weight:700;margin-top:3px;line-height:1.35}
+.wt.dn{background:#5b4a63;color:#fff;font-size:12px;line-height:1.1}
 .note{font-size:13px;color:var(--soft);text-align:center;margin:18px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -516,11 +518,11 @@ return W.ids=ids}
 async function loadLive(park,force){if(!WT_PARKS[park]||W.busy[park])return;if(!force&&W.at[park]&&Date.now()-W.at[park]<4*60e3)return;
 W.busy[park]=true;delete W.err[park];if(view==="waits")renderWaits();
 try{const ids=await wtIds();if(!ids[park])throw new Error("none");const r=await fetch(`${WT_API}/entity/${ids[park]}/live`);if(!r.ok)throw 0;const j=await r.json();
-W.live[park]=(j.liveData||[]).filter(x=>x.entityType==="ATTRACTION").map(x=>({name:x.name,status:x.status,wait:x.queue?.STANDBY?.waitTime??null,k:nk(x.name)}));W.at[park]=Date.now();saveWaits();checkWatch(park)}
+W.live[park]=(j.liveData||[]).filter(x=>x.entityType==="ATTRACTION").map(x=>({name:x.name,status:x.status,wait:x.queue?.STANDBY?.waitTime??null,k:nk(x.name),since:x.status==="DOWN"&&x.lastUpdated?Date.parse(x.lastUpdated):null}));W.at[park]=Date.now();saveWaits();logDowntime(park,W.live[park]);checkWatch(park)}
 catch(e){W.err[park]=!W.live[park];W.stale=W.stale||{};W.stale[park]=true}if(W.at[park]&&Date.now()-W.at[park]<60e3&&W.stale)delete W.stale[park];W.busy[park]=false;if(view==="waits")renderWaits();if(view==="plans")renderPlans()}
-const waitFor=(name,park)=>{const L=W.live[park];if(!L)return null;const k=nk(name);if(k.length<3)return null;return L.find(x=>x.k===k)||L.find(x=>x.k.length>4&&(x.k.includes(k)||k.includes(x.k)))||null};
+const waitFor=(name,park)=>{const L=W.live[park];if(!L)return null;const k=nk(name);if(k.length<3)return null;const r=L.find(x=>x.k===k)||L.find(x=>x.k.length>4&&(x.k.includes(k)||k.includes(x.k)))||null;return r?{...r,park}:null};
 const wcls=w=>w==null?"w-x":w<20?"w-lo":w<45?"w-md":"w-hi";
-const wBadge=x=>{if(!x)return"";if(x.status!=="OPERATING")return`<span class="wb" style="background:var(--soft)">${x.status==="DOWN"?"Down now":"Closed now"}</span>`;return x.wait==null?"":`<span class="wb ${wcls(x.wait)}">${x.wait} min now</span>`};
+const wBadge=x=>{if(!x)return"";if(x.status==="DOWN"){const e=downEst(x.park||"",x);return`<span class="wb" style="background:#5b4a63">${esc(e.short)}</span>`}if(x.status!=="OPERATING")return`<span class="wb" style="background:var(--soft)">Closed now</span>`;return x.wait==null?"":`<span class="wb ${wcls(x.wait)}">${x.wait} min now</span>`};
 function renderWaits(){const parks=Object.keys(WT_PARKS);if(!W.park)W.park=WT_PARKS[S.days[sel]?.park]?S.days[sel].park:"Magic Kingdom";
 $("wParks").innerHTML=parks.map(p=>`<button class="pchip" data-wpark="${esc(p)}" aria-pressed="${p===W.park}"><i style="background:${PARKS[p].c}"></i>${esc(p)}</button>`).join("");
 document.querySelectorAll("#wSort button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sort===W.sort));$("wMine").checked=W.mine;
@@ -538,7 +540,7 @@ let rows=L.filter(x=>(!W.mine||isMine(x))&&(!W.q||x.k.includes(nk(W.q)))&&(!W.fi
 rows.sort((a,b)=>W.sort==="az"?a.name.localeCompare(b.name):(a.status==="OPERATING"?0:1)-(b.status==="OPERATING"?0:1)||(a.wait??999)-(b.wait??999)||a.name.localeCompare(b.name));
 const target=S.days[sel]?.park===p?S.days[sel]:daysSorted().find(d=>d.park===p);
 $("wList").innerHTML=rows.length?rows.map(x=>{const open=x.status==="OPERATING",m=isMine(x);
-return`<div class="wrow"><div class="wt ${open?wcls(x.wait):"w-x"}">${open?(x.wait??"–")+"<small>min</small>":x.status==="DOWN"?"Down":"Closed"}</div><span>${esc(x.name)}${m?'<span class="mine">In plans</span>':""}${hBadge(x.name)?`<div class="badges">${hBadge(x.name)}</div>`:""}</span> <button class="bell" data-act="watch" data-name="${esc(x.name)}" aria-pressed="${!!WATCH[wkey(p,x.name)]}" aria-label="Alert me when ${esc(x.name)} is short"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0"/></svg></button>${target&&!m?`<button class="ghost nf" data-act="wAdd" data-name="${esc(x.name)}" style="min-height:38px;padding:0 12px;font-size:14px">+ Plan</button>`:""}</div>`}).join(""):`<div class="empty"><b>No rides match</b>${W.mine?"Add rides to a "+esc(p)+" day in Plans to see them here.":"Try a different search."}</div>`}
+return`<div class="wrow">${x.status==="DOWN"?(()=>{const e=downEst(p,x);return`<div class="wt dn">Down<small>${Math.round(e.el)}m</small></div>`})():`<div class="wt ${open?wcls(x.wait):"w-x"}">${open?(x.wait??"–")+"<small>min</small>":"Closed"}</div>`}<span>${esc(x.name)}${x.status==="DOWN"?(()=>{const e=downEst(p,x);return`<div class="downnote">${esc(e.short)}</div><div class="downnote" style="font-weight:600">${esc(e.note)}</div>`})():""}${m?'<span class="mine">In plans</span>':""}${hBadge(x.name)?`<div class="badges">${hBadge(x.name)}</div>`:""}</span> <button class="bell" data-act="watch" data-name="${esc(x.name)}" aria-pressed="${!!WATCH[wkey(p,x.name)]}" aria-label="Alert me when ${esc(x.name)} is short"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0"/></svg></button>${target&&!m?`<button class="ghost nf" data-act="wAdd" data-name="${esc(x.name)}" style="min-height:38px;padding:0 12px;font-size:14px">+ Plan</button>`:""}</div>`}).join(""):`<div class="empty"><b>No rides match</b>${W.mine?"Add rides to a "+esc(p)+" day in Plans to see them here.":"Try a different search."}</div>`}
 setInterval(()=>{if(document.hidden)return;if(view==="waits")loadLive(W.park);if(view==="plans"&&S.days[sel])loadLive(S.days[sel].park)},5*60e3);
 
 
@@ -630,9 +632,9 @@ let WMAX=+(ls.get("pdp.watchMax")||30);
 const saveWatch=()=>ls.set("pdp.watch",JSON.stringify(WATCH));
 const wkey=(park,name)=>park+"|"+name;
 function checkWatch(park){const L=W.live[park];if(!L)return;const hits=[];
-for(const x of L){const k=wkey(park,x.name),w=WATCH[k];if(!w)continue;const ok=x.status==="OPERATING"&&x.wait!=null&&x.wait<=WMAX;
-if(ok&&!w.fired){w.fired=true;hits.push(x)}else if(!ok&&w.fired)w.fired=false}
-saveWatch();if(hits.length){toast(`<b>Go now!</b> ${hits.map(x=>`${esc(x.name)} is ${x.wait} min`).join(", ")}`);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}}
+for(const x of L){const k=wkey(park,x.name),w=WATCH[k];if(!w)continue;const ok=x.status==="OPERATING"&&(w.reopen||x.wait!=null&&x.wait<=WMAX);
+if(ok&&!w.fired){w.fired=true;hits.push(x);if(w.reopen){delete WATCH[k]}}else if(!ok&&w.fired)w.fired=false}
+saveWatch();if(hits.length){toast(`<b>Go now!</b> ${hits.map(x=>`${esc(x.name)} is ${x.wait==null?"back up":x.wait+" min"}`).join(", ")}`);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}}
 const watchedParks=()=>[...new Set(Object.keys(WATCH).map(k=>k.split("|")[0]))];
 setInterval(()=>{if(document.hidden)return;for(const p of watchedParks())loadLive(p)},5*60e3);
 
@@ -648,6 +650,37 @@ if(!tips.length)return"";return`<div class="card check"><b>Laid-back check</b>${
 function icsFor(r){const d=r.date.replace(/-/g,""),hh=r.k.startsWith("ll")?"07":"06";
 const body=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Park Day Planner//EN","BEGIN:VEVENT",`UID:${r.k}-${d}@parkdayplanner`,`DTSTART;TZID=America/New_York:${d}T${hh}0000`,`DTEND;TZID=America/New_York:${d}T${hh}3000`,`SUMMARY:${r.t}`,`DESCRIPTION:${r.s}`,"BEGIN:VALARM","TRIGGER:-PT15M","ACTION:DISPLAY","DESCRIPTION:Booking opens soon","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
 return URL.createObjectURL(new Blob([body],{type:"text/calendar"}))}
+
+
+/* ===== downtime estimator =====
+   Every phone logs how long breakdowns last into Firebase (/dt/<ride>/<downSince> = minutes),
+   and estimates come from that shared history. */
+const rk=(park,name)=>(nk(park)+"_"+nk(name)).slice(0,120);
+let PREV={};try{PREV=JSON.parse(ls.get("pdp.prev")||"{}")}catch(e){}
+const DT={};// rk -> {at, list:[minutes]}
+function logDowntime(park,L){const prev=PREV[park]||{},next={};
+for(const x of L){const was=prev[x.k];
+if(x.status==="DOWN")next[x.k]={s:"DOWN",since:Math.min(was?.s==="DOWN"?was.since:Infinity,x.since||Date.now())};
+else if(was?.s==="DOWN"&&x.status==="OPERATING"&&DB_URL){const end=Math.min(Date.now(),x.since&&x.since>was.since?x.since:Date.now());const mins=Math.round((end-was.since)/60e3);
+if(mins>=2&&mins<600){fetch(`${DB_URL}/dt/${rk(park,x.name)}/${Math.round(was.since/1000)}.json`,{method:"PUT",body:String(mins)}).catch(()=>{});delete DT[rk(park,x.name)]}}}
+PREV[park]=next;ls.set("pdp.prev",JSON.stringify(PREV))}
+async function loadDT(park,name){const k=rk(park,name);if(!DB_URL||DT[k]&&Date.now()-DT[k].at<30*60e3)return DT[k];DT[k]={at:Date.now(),list:[],busy:true};
+try{const j=await fetch(`${DB_URL}/dt/${k}.json?orderBy=${encodeURIComponent('"$key"')}&limitToLast=80`).then(r=>r.json());DT[k]={at:Date.now(),list:Object.values(j||{}).filter(v=>typeof v==="number")}}catch(e){DT[k]={at:Date.now(),list:[]}}
+if(view==="waits")renderWaits();if(view==="plans")renderPlans();return DT[k]}
+const med=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const mm=m=>m<60?`${Math.round(m)} min`:`${Math.floor(m/60)} hr${m%60>=10?` ${Math.round(m%60)} min`:""}`;
+function downEst(park,x){const el=Math.max(0,(Date.now()-(x.since||Date.now()))/60e3),L=W.live[park]||[];
+const k=rk(park,x.name);if(!DT[k])loadDT(park,x.name);const hist=DT[k]?.list||[];
+const nDown=L.filter(r=>r.status==="DOWN").length;
+const longer=hist.filter(d=>d>el);let est=null,soon=null;
+if(hist.length>=5&&longer.length>=3){est=Math.max(5,med(longer)-el);soon=Math.round(longer.filter(d=>d<=el+30).length/longer.length*100)}
+const parts=[`Down ${mm(el)}`];
+if(est!=null)parts.push(`usually back in ~${mm(Math.round(est/5)*5||5)}`);
+let note=est!=null?`${soon}% of past breakdowns that lasted this long were fixed within 30 more minutes (from ${hist.length} logged).`
+:hist.length?`Only ${hist.length} past breakdown${hist.length>1?"s":""} logged for this ride so far. Estimates get sharper as more families use the app.`
+:"No breakdown history for this ride yet. Estimates appear once a few have been logged.";
+if(nDown>=4)note=`${nDown} rides are down in this park at once, which usually means weather or a park-wide issue. They often reopen together once it clears. `+note;
+return{el,est,soon,short:parts.join(" · "),note}}
 
 /* ===== rendering ===== */
 function renderHome(){const t=S.trip;if(document.activeElement!==$("tName"))$("tName").value=t.name;$("tDate").value=t.date;
@@ -754,7 +787,7 @@ const ws=e.target.closest("[data-sort]");if(ws){W.sort=ws.dataset.sort;renderWai
 const b=e.target.closest("[data-act]");if(!b||b.matches("input"))return;const a=b.dataset.act,id=b.dataset.id;
 if(a==="sel"){sel=id;ls.set(SKEY,sel);renderPlans()}
 if(a==="addDay")addDay();
-if(a==="watch"){const k=wkey(W.park,b.dataset.name);if(WATCH[k])delete WATCH[k];else{WATCH[k]={fired:false};toast(`We'll let you know when ${esc(b.dataset.name)} drops under ${WMAX} min. Keep this app open.`)}saveWatch();renderWaits()}
+if(a==="watch"){const k=wkey(W.park,b.dataset.name);if(WATCH[k])delete WATCH[k];else{const isDown=(W.live[W.park]||[]).find(x=>x.name===b.dataset.name)?.status==="DOWN";WATCH[k]={fired:false,reopen:isDown};toast(isDown?`We'll let you know the moment ${esc(b.dataset.name)} is back up. Keep this app open.`:`We'll let you know when ${esc(b.dataset.name)} drops under ${WMAX} min. Keep this app open.`)}saveWatch();renderWaits()}
 if(a==="addBreak"){const d=S.days[sel];d.items.push(it("Nap / rest at hotel","brk",{time:"13:00"}));persist("days/"+d.id);renderPlans()}
 if(a==="wAdd"){const d=S.days[sel]?.park===W.park?S.days[sel]:daysSorted().find(x=>x.park===W.park);if(d){d.items.push(it(b.dataset.name,"ride"));persist("days/"+d.id);renderWaits();renderHome();flash(b,"Added")}}
 if(a==="edit"){const x=S.days[sel]?.items.find(i=>i.id===id);if(x)openSheet(x)}
