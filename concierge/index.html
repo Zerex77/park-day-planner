@@ -313,6 +313,23 @@ body:not(.cat) #dock{transition:opacity .2s linear .16s,transform .5s var(--spri
 .mmo-o+.mmo-a{margin-top:12px}.mmo>.mmo-a:first-child{margin-top:0}
 .mmo p{margin:8px 2px 0;font:500 12.5px/1.45 var(--text);color:var(--ink2)}
 .tag.mo{background:light-dark(#E8F1FF,#1D2A44);color:light-dark(#1F4FB0,#9DBBFF)}
+
+/* order builder in Sunny's menus */
+.oadd{flex:none;width:40px;height:40px;border-radius:999px;background:var(--fill);color:var(--ink);font:600 20px/1 var(--display);display:grid;place-items:center;margin-left:10px}
+.oqty{flex:none;display:inline-flex;align-items:center;height:40px;margin-left:10px;border-radius:999px;background:var(--sun);color:#1B1A1F}
+.oqty button{width:40px;height:40px;border-radius:999px;background:none;color:#1B1A1F;font:700 18px/1 var(--display)}
+.oqty b{min-width:16px;text-align:center;font:800 15px var(--display);color:#1B1A1F!important;font-variant-numeric:tabular-nums}
+.mrow{align-items:center}
+.mmo-h{display:block;font:700 16px var(--text);color:var(--ink);margin-bottom:4px}
+.mmo-i{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--hair)}
+.mmo-i>span{flex:1;min-width:0;font:650 15px/1.3 var(--text);color:var(--ink)}.mmo-i small{display:block;font:500 12.5px var(--text);color:var(--ink2)}
+.mmo-i .oqty{margin-left:0}.mmo-i>b{flex:none;min-width:58px;text-align:right;font:800 15px var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.mmo-t{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 4px;font:650 15px var(--text);color:var(--ink)}.mmo-t b{font:800 19px var(--display)}
+.mmo-c{display:block;margin:10px auto 0;min-height:40px;padding:0 14px;border-radius:999px;background:none;color:light-dark(#B4233E,#FF8A9A);font:600 14px var(--text)}
+.mobar{position:sticky;bottom:calc(var(--safe-b) + 92px);z-index:3;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:12px;padding:8px 16px;border-radius:18px;background:var(--sun);color:#1B1A1F;text-align:left;box-shadow:0 8px 20px -10px rgba(150,100,0,.6)}
+.mobar[hidden]{display:none}.mobar span:first-child{flex:1;display:flex;flex-direction:column}.mobar b{font:800 16px var(--display)}.mobar small{font:600 13px var(--text);color:rgba(27,26,31,.8)}.mobar .mog{font:700 15px var(--text)}
+
+.ordvis .mobar{opacity:0;pointer-events:none;transform:translateY(8px)}.mobar{transition:opacity .2s,transform .25s}
 /* ===== Sunny the mascot ===== */
 .sun{display:inline-block;position:relative;flex:none;width:40px;height:40px;cursor:pointer}
 .sun svg{width:100%;height:100%;overflow:visible;display:block;animation:sunbob 3.2s ease-in-out infinite;transform-origin:50% 80%}
@@ -833,6 +850,21 @@ if(PARKNAMES.length&&/(switch|change|move|go|going|we'?re at|make (it|this)|inst
 if(/(plan|build|order|optimi[sz]e|map out|sort).{0,20}(day|route|morning|rides|it)|best order|best route/.test(s)){const r=await call("plan_route");out.text=r.text.startsWith("Add")?`I need at least two rides to work with. Try “add Space Mountain and Haunted Mansion.”`:`${r.text} Headliners go early while lines are short, and I worked around your reservations.`;return out}
 if(/\b(remove|delete|drop|cancel|scratch|skip)\b/.test(s.replace(/rope\s*drop/g,""))){const it=findItem(day,text);if(it){await call("remove_from_plan",{name:it.t});out.text=`${pick(["Gone","Done","Scratched it"])} — ${it.t} is off the plan.`}else out.text="Which one should I take off? Say the name like it shows on your plan.";return out}
 if(/\b(move|change|reschedule|push|switch)\b/.test(s)&&time){const it=findItem(day,text);if(it){await call("set_time",{name:it.t,time});out.text=`Moved ${it.t} to ${fmtTime(time)}.`;return out}}
+{const NUM={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6};
+ const om=s.match(/^(?:please )?(?:add|order|get|put)(?: me| us)? (\d+|a|an|one|two|three|four|five|six)? ?(.+?) (?:to|in|on|into) (?:our|my|the) (?:mobile )?order[.!]?$/)||s.match(/^(?:we(?:'ll| will)? want|i(?:'ll| will)? (?:have|take)|can (?:we|i) (?:get|have)) (\d+|a|an|one|two|three|four|five|six)? ?(.+?)(?: (?:please|from (.+)))?[?.!]?$/);
+ if(om&&/order/.test(s)||om&&/^(we|i|can)/.test(s)&&/(pizza|burger|fries|nugget|dog|taco|salad|sandwich|wrap|bowl|drink|soda|icee|water|cookie|churro|ice cream|whip|coffee|beer|pretzel|chicken|fish|platter)/.test(om[2]||"")){
+  await loadMenus();const q=(NUM[om[1]]||+om[1]||1),dish=om[2].replace(/^(some|the) /,"").trim();
+  const r=await call("find_food",{query:dish});const c=out.cards[0];const L=(c&&c.items)||[];const pick=L.find(x=>oCount(x.n)&&(!x.park||x.park===day.park))||L.find(x=>x.park===day.park)||L[0];
+  if(!pick){out.cards.length=0;out.text=`I couldn't find ${dish} on the ${day.park} menus. Try another name for it, or ask where to get it.`;return out}
+  const rec=menuRecord(pick.n,pick.park||day.park);const all=rec?rec[1].periods.flatMap(p=>p.s.flatMap(s=>s.i)).filter(i=>i.p):[];const it=all.find(i=>i.n===pick.f)||all[0];
+  if(!it){out.text=`${pick.n} has ${dish}, but I couldn't read its prices. Tap it to see the menu.`;return out}
+  for(let k=0;k<q;k++)oSet(pick.n,rec[1].park,it.n,it.p,1);
+  const n=oCount(pick.n),app=mobileOrder(pick.n);out.cards=[{type:"picks",items:[{...pick,sub:`Our order: ${n} item${n>1?"s":""} · ${mMoney(oTotal(pick.n))}`}]}];
+  out.text=`Added ${q} × ${it.n} (${mMoney(it.p)}${q>1?" each":""}) from ${pick.n} to your order${pick.park&&pick.park!==day.park?` — that's at ${pick.park}`:""}. Tap it to review${app?` and place it in the ${MO_APP[app].short}`:""}.`;return out}}
+if(/^(what'?s|show|see|review|check)( me)? (in )?(our|my|the) (mobile )?order|^(our|my) order\??$/.test(s)){const O=Object.entries(S.orders||{});
+ if(!O.length){out.text="No orders yet. Tap a restaurant for its menu and use + to build one, or tell me something like “add 2 pizzas to our order”.";return out}
+ out.text=O.map(([n,o])=>`${n}: ${o.items.map(i=>`${i.q} × ${i.n}`).join(", ")} (${mMoney(o.items.reduce((a,i)=>a+i.q*i.p,0))})`).join(". ")+". Tap one to review it.";
+ out.cards=[{type:"picks",items:O.map(([n,o])=>({n,t:"dining",park:o.park,sub:(n=>`Our order: ${n} item${n>1?"s":""}`)(o.items.reduce((a,i)=>a+i.q,0))}))}];return out}
 if(/mobile ?order|order ahead|order (food )?(on|from|in) (my|the) (phone|app)|skip the (food )?line/.test(s)){await loadMenus();const r=await call("find_dining",{query:""});
  for(const c of out.cards)if(c.items){const mo=c.items.filter(x=>mobileOrder(x.n));c.items=mo.slice(0,8)}out.cards=out.cards.filter(c=>!c.items||c.items.length);
  const uni=/Universal|Islands|Epic|Volcano/.test(day.park);
@@ -918,6 +950,17 @@ function mobileOrder(name){if(!MENUS)return null;const k=moKey(name);const hit=m
  if(Object.keys(MENUS.r).some(n=>/pick ?up$/i.test(n)&&moKey(n)===k))return"universal";return null}
 
 
+/* the family's order — same saved order as the planner's menus */
+const oKey=n=>String(n||"").replace(/\s+pick ?up$/i,"").replace(/[™®]/g,"").trim();
+function oGet(n){S.orders=S.orders||{};return S.orders[oKey(n)]}
+const oCount=n=>(oGet(n)?.items||[]).reduce((a,i)=>a+i.q,0);
+const oTotal=n=>(oGet(n)?.items||[]).reduce((a,i)=>a+i.q*(+i.p||0),0);
+function oSet(n,park,item,price,dq){S.orders=S.orders||{};const k=oKey(n);const o=S.orders[k]||(S.orders[k]={items:[],park});
+ let it=o.items.find(i=>i.n===item);if(!it){if(dq<=0)return;it={n:item,p:+price||0,q:0};o.items.push(it)}
+ it.q=Math.max(0,Math.min(20,it.q+dq));o.items=o.items.filter(i=>i.q>0);o.at=new Date().toISOString();if(!o.items.length)delete S.orders[k];persist("orders")}
+const oQty=(n,item,price)=>{const q=(oGet(n)?.items||[]).find(i=>i.n===item)?.q||0;
+ return q?`<span class="oqty" data-oi="${esc(item)}" data-op="${+price||0}"><button class="press" data-od="-1" aria-label="One fewer ${esc(item)}">−</button><b>${q}</b><button class="press" data-od="1" aria-label="One more ${esc(item)}">+</button></span>`
+  :`<button class="oadd press" data-oi="${esc(item)}" data-op="${+price||0}" data-od="1" aria-label="Add ${esc(item)} to our order">+</button>`};
 const mMoney=p=>p==null||p===""?"":"$"+(+p).toFixed(2).replace(/\.00$/,"");
 const mNoteItem=i=>i.note||(!i.p&&/allergen note|allergy|please note|notice/i.test(i.n));
 function foodMenuSheet(day,name,focus){loadMenus().then(()=>{const hit=menuRecord(name,day.park);
@@ -925,24 +968,36 @@ function foodMenuSheet(day,name,focus){loadMenus().then(()=>{const hit=menuRecor
  const [rn,r]=hit,here=r.park===day.park,label=menuInfo(rn,r.park)?.label||"";let per=0;
  if(focus){const f=nk(focus);const pi=r.periods.findIndex(p=>p.s.some(s=>s.i.some(i=>nk(i.n)===f)));if(pi>0)per=pi}
  const added=()=>day.items.some(x=>nk(x.t)===nk(name));
- const body=()=>{const P=r.periods[per];let shown=0;
+ const orderBox=()=>{const app=mobileOrder(rn),A=app&&MO_APP[app],o=oGet(rn),n=oCount(rn);
+  if(!n)return app?`<div class="mmo"><b class="mmo-h">Mobile order here</b><p>Tap + next to dishes to build your family's order, then place it in the ${esc(A.short)}.</p></div>`:"";
+  return`<div class="mmo"><b class="mmo-h">Our order · ${n} item${n>1?"s":""}</b>${o.items.map(i=>`<div class="mmo-i"><span>${esc(i.n)}<small>${mMoney(i.p)} each</small></span>${oQty(rn,i.n,i.p)}<b>${mMoney(i.p*i.q)}</b></div>`).join("")}
+   <div class="mmo-t"><span>Total before tax</span><b>${mMoney(oTotal(rn))}</b></div>
+   ${app?`<a class="mmo-a press" href="${moUrl(app)}" target="_blank" rel="noopener">Place it in the ${esc(A.short)} ↗</a><p>${app==="universal"?`Once you're inside ${esc(r.park)}, choose Order Food & Drinks, pick ${esc(rn)} and add these. Tap Prepare My Order when you're ready.`:`Choose Order Food, pick ${esc(rn)} and an arrival time, and add these. Most quick-service spots take mobile orders; if it isn't in the app today, order at the counter.`}${M_SEL.length?` Add ${esc(M_SEL.join(", "))} in the order notes too.`:""}</p>`:`<p>We don't have this spot listed for mobile ordering. Show this list at the counter.</p>`}
+   <button class="mmo-c press" data-oclear="1">Clear order</button></div>`};
+  const body=()=>{const P=r.periods[per];let shown=0;
   const secs=P.s.map(s=>{const its=s.i.filter(i=>mNoteItem(i)?!M_SEL.length:mFits(i,M_SEL));if(!its.length)return"";
    return`<section class="msec"><h4>${esc(s.n)}</h4>${its.map(i=>{if(mNoteItem(i))return`<div class="mnote">${esc(i.d||i.n)}</div>`;shown++;
     const tags=i.af?`<span class="maf">Allergy-friendly: ${i.af.map(esc).join(", ")}</span>`:"";
-    return`<div class="mitem ${focus&&nk(i.n)===nk(focus)?"focus":""}"><div class="mrow"><b>${esc(i.n)}</b>${i.p?`<span class="mp">${mMoney(i.p)}</span>`:""}</div>${i.d?`<p>${esc(i.d)}</p>`:""}${tags}</div>`}).join("")}</section>`}).join("");
+    return`<div class="mitem ${focus&&nk(i.n)===nk(focus)?"focus":""}"><div class="mrow"><b>${esc(i.n)}</b>${i.p?`<span class="mp">${mMoney(i.p)}</span>${oQty(rn,i.n,i.p)}`:""}</div>${i.d?`<p>${esc(i.d)}</p>`:""}${tags}</div>`}).join("")}</section>`}).join("");
   return(M_SEL.length?`<div class="mfil">${shown} item${shown===1?"":"s"} the ${esc(r.src||"park")} menu ${r.af!==undefined||r.src==="Walt Disney World"?"lists as allergy-friendly":"marks"} for ${esc(M_SEL.join(", "))}. Always tell your server, every time.</div>`:"")
    +(secs||`<div class="mempty"><b>Nothing here is listed for ${esc(M_SEL.join(", "))}</b>Chefs can often adapt a dish. Ask a cast or team member.</div>`)};
  openSheet(`<div class="sh-title">${esc(rn.replace(/\s+pick ?up$/i,""))}</div><div class="sh-sub">${label?`<span class="tag">${esc(label)}</span>`:""}${mobileOrder(rn)?`<span class="tag mo">Mobile order</span>`:""}<span>${esc(r.park)}</span></div>
- ${(()=>{const app=mobileOrder(rn);const o=(S.orders||{})[rn.replace(/\s+pick ?up$/i,"").replace(/[™®]/g,"").trim()];const n=o?o.items.reduce((s,i)=>s+i.q,0):0;const tot=o?o.items.reduce((s,i)=>s+i.q*(+i.p||0),0):0;
-  return app||n?`<div class="mmo">${n?`<div class="mmo-o"><b>Your order · ${n} item${n>1?"s":""}</b><span>${o.items.map(i=>`${i.q} × ${esc(i.n)}`).join(", ")} · ${mMoney(tot)} + tax</span></div>`:""}${app?`<a class="mmo-a press" href="${moUrl(app)}" target="_blank" rel="noopener">${n?"Place it":"Mobile order"} in the ${esc(MO_APP[app].short)} ↗</a><p>${app==="universal"?"Order once you're inside the park, then tap Prepare My Order when you're ready.":"Pick an arrival time in the app; most quick-service spots take mobile orders."}</p>`:""}</div>`:""})()}
+ <div id="mOrdBox">${orderBox()}</div>
  ${r.periods.length>1?`<div class="mseg" role="tablist">${r.periods.map((p,k)=>`<button class="press" data-mper="${k}" aria-pressed="${k===per}">${esc(p.n)}</button>`).join("")}</div>`:""}
  <div class="malg"><span>Allergies</span>${M_ALGS.map(a=>`<button class="press" data-malg="${esc(a)}" aria-pressed="${M_SEL.includes(a)}">${esc(a)}</button>`).join("")}</div>
  <div id="mBody">${body()}</div>
  <p class="msrc">From the official ${esc(r.src||"park")} menu${MENUS.updated?`, checked ${new Date(MENUS.updated).toLocaleDateString(undefined,{month:"short",day:"numeric"})}`:""}. Menus and recipes change, so confirm allergies when you order.</p>
  
+ <button class="mobar press" id="mOBar" hidden></button>
  <div class="mfoot">${r.url?`<a class="tog press mlink" href="${esc(r.url)}" target="_blank" rel="noopener">Official menu ↗</a>`:""}${here?`<button class="tog press madd ${added()?"on":""}" id="mAdd">${added()?"In your plan ✓":"Add to plan"}</button>`:`<span class="mother">At ${esc(r.park)}</span>`}</div>`,sh=>{
   const re=()=>{sh.querySelector("#mBody").innerHTML=body()};
-  sh.onclick=e=>{const pb=e.target.closest("[data-mper]");if(pb){per=+pb.dataset.mper;sh.querySelectorAll("[data-mper]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.mper===per));re();haptic();return}
+  const mBar=()=>{const b=sh.querySelector("#mOBar");const n=oCount(rn);b.hidden=!n;if(n)b.innerHTML=`<span><b>Our order</b><small>${n} item${n>1?"s":""} · ${mMoney(oTotal(rn))} + tax</small></span><span class="mog">View ›</span>`};mBar();
+  try{const ob=sh.querySelector("#mOrdBox");new IntersectionObserver(es=>{for(const x of es)sh.classList.toggle("ordvis",x.isIntersecting&&oCount(rn)>0)},{threshold:.35}).observe(ob)}catch(x){}
+  sh.onclick=e=>{const od=e.target.closest("[data-od]");if(od){const h=od.closest("[data-oi]");oSet(rn,r.park,h.dataset.oi,h.dataset.op,+od.dataset.od);haptic();
+   sh.querySelectorAll(`#mBody [data-oi="${CSS.escape(h.dataset.oi)}"]`).forEach(x=>x.outerHTML=oQty(rn,h.dataset.oi,h.dataset.op));sh.querySelector("#mOrdBox").innerHTML=orderBox();mBar();return}
+   if(e.target.closest("[data-oclear]")){delete S.orders[oKey(rn)];persist("orders");sh.querySelector("#mOrdBox").innerHTML=orderBox();re();mBar();toast("Order cleared");return}
+   if(e.target.closest("#mOBar")){sh.querySelector("#mOrdBox")?.scrollIntoView({behavior:"smooth",block:"start"});return}
+   const pb=e.target.closest("[data-mper]");if(pb){per=+pb.dataset.mper;sh.querySelectorAll("[data-mper]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.mper===per));re();haptic();return}
    const ab=e.target.closest("[data-malg]");if(ab){const a=ab.dataset.malg;M_SEL=M_SEL.includes(a)?M_SEL.filter(x=>x!==a):[...M_SEL,a];mSaveAlg();ab.setAttribute("aria-pressed",M_SEL.includes(a));re();haptic();return}
    if(e.target.closest("#mAdd")&&here&&!added()){const res=TOOLS.add_to_plan.run(day,{name:rn.replace(/\s+pick ?up$/i,""),type:/quick|counter|table|buffet|family|prix|character/i.test(r.style||"")?"dining":"snack"});const b=e.target.closest("#mAdd");b.classList.add("on");b.textContent="In your plan ✓";haptic();toast(res.text);
     document.querySelectorAll(`.pk[data-menu="${CSS.escape(name)}"]`).forEach(pk=>{pk.classList.add("added");const pl=pk.querySelector(".plus");if(pl)pl.textContent="✓"});pending=true;setTimeout(()=>{if(!busy){pending=false;renderDay(day.id,true)}},900)}};
