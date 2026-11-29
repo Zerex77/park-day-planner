@@ -140,6 +140,11 @@ def universal(ext, name, park):
     cands = []
     for s in [slug, byname]:
         cands += [s, re.sub(r"^the-", "", s), s.replace("-and-", "-"), re.sub(r"-(restaurant|cafe|grille?|bar|pickup|pick-up)$", "", s)]
+    # Universal often trims the last word or two of a long name (kohola-reef-restaurant-social-club -> kohola-reef-restaurant-social)
+    for s in [slug, byname, byname.replace("-and-", "-")]:
+        w = [x for x in s.split("-") if x]
+        for k in (1, 2):
+            if len(w) - k >= 2: cands.append("-".join(w[:-k]))
     B = "https://www.universalorlando.com/contentdata/uor/en/us/things-to-do/dining/"
     for s in dict.fromkeys(c for c in cands if c):
         b = get(B + s + "/menu.html", tries=2); time.sleep(.8)
