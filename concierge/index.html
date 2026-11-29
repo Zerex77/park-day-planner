@@ -265,6 +265,14 @@ body.cat-measure #catalog{transition:none!important}
 .art svg{inset:6%;width:88%;height:88%}
 body:not(.cat) #app{transition:transform .6s var(--spring-soft),opacity .2s linear .15s}
 body:not(.cat) #dock{transition:opacity .2s linear .16s,transform .5s var(--spring-soft) .1s}
+
+/* quick-reply choices under a Sunny message */
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.choice{min-height:44px;padding:0 16px;border-radius:999px;font:650 15px var(--text);color:var(--ink);background:var(--surface);box-shadow:var(--shadow-1),inset 0 0 0 1px var(--hair)}
+.choice.pri{background:var(--sun);color:#1B1A1F;box-shadow:0 6px 14px -6px rgba(180,130,0,.55)}
+/* once the conversation has moved on, old choices are settled */
+.msg:has(~ .msg) .choice[data-ask]{opacity:.45;pointer-events:none;box-shadow:none}
+.msg:has(~ .msg) .choice.pri[data-ask]{background:var(--fill,rgba(27,26,31,.06));color:var(--ink)}
 /* ===== Sunny the mascot ===== */
 .sun{display:inline-block;position:relative;flex:none;width:40px;height:40px;cursor:pointer}
 .sun svg{width:100%;height:100%;overflow:visible;display:block;animation:sunbob 3.2s ease-in-out infinite;transform-origin:50% 80%}
@@ -652,6 +660,11 @@ else{const cw=c.n.toLowerCase().replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter
 if(hit.length)score=hit.length*20+(hit.length===cw.length?15:0)+hit.join("").length/4}
 if(score>(best?.score||0))best={...c,score}}
 return best&&best.score>=20?best:null}
+/* a ride or show the guest named that lives at a different park; parks already in the trip win ties */
+function resolveElsewhere(park,text){let best=null;const inTrip=new Set(Object.values(S.days||{}).map(d=>d.park));
+ for(const p of Object.keys(PARKS)){if(p===park)continue;const r=resolveName(p,text);if(!r)continue;
+  const ok=(r.t==="ride"||r.t==="show")?r.score>=40:r.score>=100;if(!ok)continue;const sc=r.score+(inTrip.has(p)?5:0);if(sc>(best?.sc||0))best={...r,park:p,sc}}return best}
+const fdShort=d=>d?new Date(d+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}):"";
 function parseTime(text){const s=text.toLowerCase();
 if(/rope\s*drop|park open|first thing|opening/.test(s))return"09:00";if(/\bnoon\b/.test(s))return"12:00";if(/breakfast/.test(s))return"08:30";if(/\blunch\b/.test(s))return"12:00";if(/\bdinner\b/.test(s))return"18:00";if(/fireworks|tonight/.test(s)&&!/\d/.test(s))return"21:00";
 const m=s.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?\b/);if(!m||(+m[1]>12&&!m[2]&&!m[3]))return null;let h=+m[1],mi=+(m[2]||0);const ap=m[3]?m[3][0]:null;
@@ -751,6 +764,25 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 async function localBrain(day,text){const s=text.toLowerCase().trim(),out={steps:[],cards:[],text:""};
 const call=async(n,a={})=>{out.steps.push(n);const r=await TOOLS[n].run(day,a);out.cards.push(...(r.cards||[]));if(r.repaint)out.repaint=true;return r};
 const ent=resolveName(day.park,text),time=parseTime(text),hi=me?`, ${me}`:"";
+{const sw=text.match(/^switch this day to (.+?)(?: and add (.+?))?[.!]?$/i);const P0=sw&&Object.keys(PARKS).find(p=>p.toLowerCase()===sw[1].toLowerCase());
+ if(P0){const was=day.park;await call("set_park",{park:P0});let added="";if(sw[2]){const r=await call("add_to_plan",{name:sw[2]});if(r.text.startsWith("Added"))added=sw[2]}
+  out.text=`Done! This is now a ${P0} day${added?`, and ${added} is on it`:""}.${day.items.length>(added?1:0)?` Your other plans came along, so check they still make sense at ${P0}.`:""}`;out.repaint=true;return out}}
+{const ad=text.match(/^add (.+) to my (.+?) day on (.+?)[.!]?$/i);if(ad){const tgt=Object.values(S.days).find(d=>d.park.toLowerCase()===ad[2].toLowerCase()&&fdShort(d.date)===ad[3]);
+ if(tgt&&tgt!==day){const r=TOOLS.add_to_plan.run(tgt,{name:ad[1]});out.steps.push("add_to_plan");const i=daysSorted().findIndex(d=>d.id===tgt.id);
+  out.text=r.text.startsWith("Added")?`Added ${ad[1]} to your ${tgt.park} day on ${ad[3]}.`:r.text;out.cards.push({type:"choices",opts:[{label:`Go to ${ad[3]}`,day:tgt.id}]});return out}}}
+if(/^keep (this day at |it at )?(.+?)[.!]?$/i.test(text)&&PARKS[text.replace(/^keep (this day at |it at )?/i,"").replace(/[.!]$/,"")]){out.text=pick([`Sounds good, staying at ${day.park}.`,`${day.park} it is.`])+` Want my picks for what to do here?`;return out}
+if(!ent){const xe=resolveElsewhere(day.park,text);
+ if(xe&&!/\b(menu|eat|food|snack|drink)\b/.test(s)){const other=daysSorted().filter(d=>d.park===xe.park&&d.id!==day.id);const shadow={...day,park:xe.park,items:[]};
+  if(/(wait|how long|line|right now)/.test(s)){out.steps.push("live_waits");const r=await TOOLS.live_waits.run(shadow,{ride:xe.n});out.text=`${xe.n} is at ${xe.park}. ${r.text.replace(/^Live waits aren't available right now\./,"Live waits for it aren't loading right now.")}`;out.cards.push(...(r.cards||[]).filter(c=>c.type!=="wait"))}
+  else if(/(how tall|height|tall enough|too short)/.test(s)){out.steps.push("ride_height_check");out.text=`${(await TOOLS.ride_height_check.run(shadow,{ride:xe.n})).text} (It's at ${xe.park}.)`}
+  else if(/(best time|when should|least busy)/.test(s)){out.steps.push("best_time");const r=await TOOLS.best_time.run(shadow,{ride:xe.n});out.text=`${xe.n} is at ${xe.park}. ${r.text}`}
+  else{const nice=fdShort(other[0]?.date);
+   out.text=`${xe.n} is at ${xe.park}, not ${day.park}.`+(other.length?` You have ${xe.park} on ${nice||"another day"}. Want it there?`:` Want me to make this a ${xe.park} day?`)+(day.items.length&&!other.length?` Your ${day.items.length} plan${day.items.length>1?"s":""} here would move with it.`:"");
+   const opts=[];if(other.length)opts.push({label:`Add it to ${nice||xe.park+" day"}`,ask:`Add ${xe.n} to my ${xe.park} day on ${nice}`});
+   opts.push({label:`Switch this day to ${xe.park}`,ask:`Switch this day to ${xe.park} and add ${xe.n}`});if(!other.length)opts.push({label:`Keep ${day.park}`,ask:`Keep ${day.park}`});
+   out.cards.push({type:"choices",opts})}
+  return out}}
+
 const PARKNAMES=Object.keys(PARKS).filter(p=>s.includes(p.toLowerCase())||(p==="LEGOLAND"&&/lego/.test(s))||(p==="Islands of Adventure"&&/\bioa\b|islands/.test(s))||(p==="Universal Studios"&&/\busf\b|universal studios/.test(s))||(p==="Hollywood Studios"&&/hollywood|\bhs\b/.test(s))||(p==="Animal Kingdom"&&/animal kingdom|\bak\b/.test(s))||(p==="Magic Kingdom"&&/magic kingdom|\bmk\b/.test(s))||(p==="Epic Universe"&&/\bepic\b/.test(s)));
 if(/^(thanks|thank you|thx|ty|ok(ay)?|cool|great|perfect|awesome|got it|sounds good)\b/.test(s)&&s.length<30){out.text=pick([`Anytime${hi}! Ask me where to find a snack or what's short whenever you need.`,`You got it${hi}. Have the best ${day.park} day!`]);return out}
 if(/^(hi|hey|hello|yo|howdy|good (morning|afternoon|evening))\b/.test(s)&&s.length<30){out.text=pick([`Hey${hi}! Ready to plan ${day.park}? Tell me a ride you can't miss, or ask what's short right now.`,`Hi${hi}! Want me to sketch out the day at ${day.park}, or start with your must-dos?`]);return out}
@@ -900,6 +932,7 @@ function cardHTML(day,c,i){const st=`style="--i:${i}"`;
   return`<div class="spark glass" ${st}><div class="hd"><span>${esc(c.name)}</span><span>typical wait</span></div><div class="bars">${hs.map((h,k)=>`<i style="--h:${Math.max(4,(b.c[h]||0)/mx*100)};--i:${k}" class="${h===b.b?"best":h===b.w?"worst":""}"></i>`).join("")}</div><div class="axis"><span>8a</span><span>noon</span><span>4p</span><span>10p</span></div></div>`}
  if(c.type==="crowd"){if(!day.date||!PARKADJ.hasOwnProperty(day.park))return"";const cc=crowd(day.date,day.park),[bi,bn]=cband(cc.lvl);
   return`<div class="crowd glass" ${st}><div class="row"><span><b>${cc.lvl}</b><span class="of"> / 10</span></span><span class="tag">${bn}</span></div><div class="meter" style="--c:${CCOL[bi]}">${Array.from({length:10},(_,k)=>`<i class="${k<cc.lvl?"on":""}" style="--i:${k}"></i>`).join("")}</div></div>`}
+ if(c.type==="choices")return`<div class="choices" ${st}>${c.opts.map((o,k)=>o.day?`<button class="choice glass press" data-go="${daysSorted().findIndex(d=>d.id===o.day)}">${esc(o.label)} →</button>`:`<button class="choice glass press ${k===0?"pri":""}" data-ask="${esc(o.ask)}">${esc(o.label)}</button>`).join("")}</div>`;
  if(c.type==="picks")return`<div class="picks" ${st}>${c.items.map(p=>{const has=day.items.some(x=>nk(x.t)===nk(p.n));return`<div class="pk glass ${has?"added":""}">${artHTML(p.n,p.t,day.park,"",p.sub||"")}<div class="t">${esc(p.n)}</div><div class="sub">${esc(p.sub||TYPE_LABEL[p.t]||"")}</div>${p.park&&p.park!==day.park?"":`<button class="plus glass" data-add="${esc(p.n)}" data-t="${p.t}" aria-label="Add">${has?"✓":"+"}</button>`}</div>`}).join("")}</div>`;
  return""}
 
@@ -1058,7 +1091,7 @@ function init(){$("catBtn").innerHTML=ICON.grid;$("send").innerHTML=ICON.up;$("c
   const day=activeDay();
   if(t.dataset.add!=null&&day){const r=TOOLS.add_to_plan.run(day,{name:t.dataset.add,type:t.dataset.t});const pk=t.closest(".pk");pk?.classList.add("added");t.textContent="✓";haptic();toast(r.text);
    const g=pk?.querySelector(".art");if(g)revealArt(g);sunnyDo(t.closest(".msg")?.querySelector(".sun"),"cheer");pending=true;setTimeout(()=>{if(!busy){pending=false;renderDay(day.id,true)}},1300);return}
-  if(t.dataset.ask!=null)return send(t.dataset.ask);
+  if(t.dataset.ask!=null){const m=t.closest(".msg");if(t.closest(".choices")&&m&&m.nextElementSibling)return;return send(t.dataset.ask)}
   if(t.dataset.go!=null)return goTo(+t.dataset.go);
   if(t.dataset.item&&day)return itemSheet(day,t.dataset.item);
   if(t.dataset.act==="park"&&day)return parkSheet(day);if(t.dataset.act==="date"&&day)return dateSheet(day)});
