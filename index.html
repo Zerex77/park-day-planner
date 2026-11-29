@@ -521,6 +521,118 @@ button.x{width:40px;min-width:40px;height:40px;min-height:40px}
 @keyframes sunjump{0%{transform:scale(1)}30%{transform:translateY(-22%) scale(1.12) rotate(-6deg)}60%{transform:translateY(0) scale(.94,1.06)}100%{transform:none}}
 @keyframes sunspark{from{transform:scale(.3);transform-origin:50px 50px}to{transform:scale(1.15)}}
 @media(prefers-reduced-motion:reduce){.sun svg,.sun .rays,.sun .eyes{animation:none!important}}
+
+/* ===================== v19: search everything + official menus ===================== */
+/* tab bar makes room for a separate search button (the iOS 26 pattern) */
+nav{right:calc(16px + 64px + 8px)!important;left:16px!important;max-width:none!important;margin:0!important}
+@media (min-width:560px){nav{left:calc(50% - 246px)!important;right:auto!important;width:420px!important}}
+.srchbtn{position:fixed;z-index:6;right:16px;width:64px;height:64px;min-height:64px;padding:0;border-radius:32px;display:grid;place-items:center;color:var(--ink)!important;
+ background:light-dark(rgba(255,255,255,.78),rgba(30,30,36,.78))!important;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+ box-shadow:0 1px 1px rgba(0,0,0,.04),0 16px 36px -14px light-dark(rgba(27,26,31,.32),rgba(0,0,0,.9)),inset 0 0 0 .5px var(--hair)!important;bottom:calc(10px + env(safe-area-inset-bottom))}
+@supports (height:100dvh){.srchbtn{bottom:auto;top:calc(100dvh - 76px - max(10px,env(safe-area-inset-bottom)))}}
+@media (min-width:560px){.srchbtn{right:auto;left:calc(50% + 182px)}}
+.srchbtn svg{width:24px;height:24px}
+body.sopen .srchbtn,body.mopen .srchbtn,body.open .srchbtn{opacity:0;pointer-events:none;transform:scale(.8)}
+/* ---------- search screen ---------- */
+.srch{position:fixed;inset:0;z-index:30;background:var(--paper);display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .18s linear,transform .45s var(--spring-soft)}
+body.sopen .srch{opacity:1;pointer-events:auto;transform:none}
+body.sopen{overflow:hidden}
+.sbar{display:flex;align-items:center;gap:6px;padding:calc(12px + env(safe-area-inset-top)) 12px 8px 16px;max-width:680px;width:100%;margin:0 auto}
+.sfield{flex:1;display:flex;align-items:center;gap:8px;height:48px;padding:0 6px 0 14px;border-radius:24px;background:var(--surface);box-shadow:var(--shadow-1),inset 0 0 0 .5px var(--hair)}
+.sfield svg{width:19px;height:19px;color:var(--ink2);flex:none}
+.sfield input{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;padding:0;min-height:0;height:100%;font:500 17px var(--text);outline:0}
+.sfield input::-webkit-search-cancel-button{display:none}
+.sclr{width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;background:var(--fill);color:var(--ink2);font:500 18px/1 var(--text);flex:none}
+.sclr[hidden]{display:none}
+#sCancel{min-height:44px;padding:0 8px;font:600 16px var(--text);color:var(--ink)}
+.salg{max-width:680px;width:100%;margin:0 auto;padding:0 0 4px}
+.achips{display:flex;gap:6px;overflow-x:auto;padding:4px 16px 8px;scrollbar-width:none;align-items:center}
+.achips::-webkit-scrollbar{display:none}
+.alab{flex:none;font:650 11.5px var(--text);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-right:2px}
+.achip{flex:none;min-height:36px;height:36px;padding:0 12px;border-radius:18px;background:var(--surface);color:var(--ink);font:600 13.5px var(--text);box-shadow:inset 0 0 0 1px var(--hair)}
+.achip[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:none}
+.sres{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 calc(40px + env(safe-area-inset-bottom));max-width:680px;width:100%;margin:0 auto}
+.sgrp{margin:6px 16px 14px;background:var(--surface);border-radius:20px;box-shadow:var(--shadow-1),inset 0 0 0 .5px var(--hair);padding:4px 0;overflow:hidden}
+.sgh{display:flex;justify-content:space-between;align-items:baseline;padding:12px 16px 6px;font:650 12px var(--text);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+.sct{font-variant-numeric:tabular-nums;letter-spacing:0}
+.srow2{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 16px;border-radius:0;background:none!important;color:var(--ink);text-align:left;font:inherit}
+.srow2+.srow2{box-shadow:inset 60px .5px 0 -59.5px transparent,0 -.5px 0 var(--hair)}
+.srow2:active{background:var(--fill)!important;transform:none}
+.sic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--ic,var(--ink2)) 14%,transparent);color:var(--ic,var(--ink2))}
+.sic svg{width:19px;height:19px}
+.stx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.st{font:600 15.5px/1.3 var(--text);letter-spacing:-.01em;color:var(--ink)}
+.st mark{background:none;color:inherit;box-shadow:inset 0 -.42em 0 light-dark(rgba(255,201,60,.55),rgba(255,201,60,.35));border-radius:2px}
+.ss{font:500 13px/1.3 var(--text);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saf{font:500 12px/1.35 var(--text);color:var(--good)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .saf,:root:not([data-theme=light]) .maf{color:#5FD3A0}}
+:root[data-theme=dark] .saf,:root[data-theme=dark] .maf{color:#5FD3A0}
+.sp{flex:none;font:800 15px var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.smore{display:block;width:calc(100% - 24px);margin:4px 12px 8px;min-height:44px;border-radius:14px;background:var(--fill)!important;color:var(--ink)!important;font:600 14px var(--text)}
+.sfilter{margin:4px 16px 8px;padding:12px 14px;border-radius:16px;background:light-dark(#EAF4EE,#14241C);color:var(--ink);font:500 13.5px/1.4 var(--text)}
+.sempty{padding:8px 16px}.sempty .sgh{padding:14px 0 8px}
+.sugg{display:flex;flex-wrap:wrap;gap:8px}
+.sugg button{min-height:40px;height:40px;padding:0 14px;border-radius:20px;background:var(--surface);color:var(--ink);font:600 14px var(--text);box-shadow:var(--shadow-1),inset 0 0 0 .5px var(--hair)}
+.shint{font:500 14px/1.5 var(--text);color:var(--ink2);margin:20px 2px}
+/* ---------- dining list ---------- */
+.algbar{margin:-6px -18px 6px}
+.algbar .achips{padding:4px 18px 10px}
+.drow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:.5px solid var(--hair)}.drow:last-child{border:0}
+.dmain{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;padding:0;border-radius:0;background:none!important;color:var(--ink)!important;text-align:left;font:inherit}
+.dmain:disabled{cursor:default;opacity:1}.dmain:active{transform:none}
+.dn{font:600 15.5px/1.3 var(--text);letter-spacing:-.01em}
+.ds{font:500 13px var(--text);color:var(--ink2)}
+.dbadges{display:flex;gap:6px;margin-top:3px}.dbadges .tag{font:600 11.5px/1.7 var(--text);padding:0 7px}
+.dbadges .tag.ok{background:light-dark(#E4F2EA,#16301F);color:light-dark(#1E7550,#5FD3A0)}
+.mine{flex:none;font:650 12px var(--text);color:var(--ink2);background:var(--fill);border-radius:8px;padding:4px 8px}
+/* ---------- menu sheet ---------- */
+.mwrap{position:fixed;inset:0;z-index:25;pointer-events:none}
+.mscrim{position:absolute;inset:0;background:rgba(10,10,14,.32);opacity:0;transition:opacity .3s var(--ease-out)}
+.msheet{position:absolute;left:8px;right:8px;bottom:8px;top:calc(env(safe-area-inset-top) + 36px);max-width:640px;margin:0 auto;border-radius:32px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+ background:light-dark(rgba(249,248,245,.97),rgba(26,26,31,.97));-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 30px 60px -20px rgba(0,0,0,.45),inset 0 0 0 .5px var(--hair);
+ transform:translateY(calc(100% + 60px));transition:transform .5s var(--spring-soft);padding:0 0 calc(16px + env(safe-area-inset-bottom))}
+body.mopen .mwrap{pointer-events:auto}body.mopen .mscrim{opacity:1}body.mopen .msheet{transform:none}
+.mhead{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;gap:12px;padding:20px 16px 12px 20px;background:light-dark(rgba(249,248,245,.92),rgba(26,26,31,.92));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.mht{flex:1;min-width:0}.mht small{display:block;font:650 12px/1.3 var(--text);letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);margin-bottom:4px}
+.mht h2{font:800 26px/1.08 var(--display);letter-spacing:-.03em}
+#mPer{margin:0 16px 6px}#mPer[hidden]{display:none}
+#mAlg .achips{padding:6px 16px 8px}
+.mdisc{margin:2px 16px 10px;padding:12px 14px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 .5px var(--hair);font:500 13px/1.45 var(--text);color:var(--ink2)}
+.mdisc b{display:block;color:var(--ink);font:650 14px/1.35 var(--text);margin-bottom:3px}
+.msec{margin:0 16px 12px;padding:4px 16px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow-1),inset 0 0 0 .5px var(--hair)}
+.msec h3{font:650 12px var(--text)!important;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);padding:12px 0 4px;margin:0}
+.msec.allergy h3{color:var(--good)}
+.mi{padding:12px 0;border-top:.5px solid var(--hair);border-radius:8px;transition:background-color .6s}
+.msec h3+.mi,.msec .mnote+.mi{border-top:0}
+.mit{display:flex;align-items:baseline;gap:12px}.mit b{flex:1;font:600 16px/1.3 var(--text);letter-spacing:-.012em;color:var(--ink)}
+.mp{flex:none;font:800 16px var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.mi p{margin:3px 0 0;font:400 14px/1.45 var(--text);color:var(--ink2)}
+.maf{margin-top:6px;font:600 12.5px/1.4 var(--text);color:var(--good)}.maf span{font-weight:500;opacity:.85}
+.mnote{margin:6px 0 8px;padding:10px 12px;border-radius:12px;background:light-dark(#FFF6DA,#2A2312);color:var(--ink);font:600 13.5px/1.4 var(--text)}
+.mfoot{display:flex;gap:8px;padding:6px 16px 4px;position:sticky;bottom:0}
+.mfoot>*{flex:1;min-height:52px;display:inline-flex;align-items:center;justify-content:center;border-radius:26px;font:650 16px var(--text);text-decoration:none}
+.mfoot .ghost{background:var(--surface)!important;color:var(--ink)!important;box-shadow:var(--shadow-1),inset 0 0 0 .5px var(--hair)}
+.mfoot .ghost[hidden]{display:none}
+#mPlan{background:var(--sun)!important;color:var(--sun-ink)!important}
+/* ---------- arrive-from-search highlight ---------- */
+.flash{animation:flash 1.8s var(--ease-out)}
+@keyframes flash{0%,35%{box-shadow:0 0 0 3px var(--sun),var(--shadow-1);background-color:light-dark(#FFF6DA,#2A2312)}}
+.achip{min-height:40px;height:40px;border-radius:20px;padding:0 14px}
+.sclr{width:40px;height:40px;min-height:40px}
+.ss{white-space:normal;overflow:visible}
+.mfoot{background:light-dark(rgba(249,248,245,.94),rgba(26,26,31,.94));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding:10px 16px calc(8px + env(safe-area-inset-bottom));margin-top:4px;box-shadow:0 -.5px 0 var(--hair)}
+.msheet{padding-bottom:0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .msec.allergy h3{color:#5FD3A0}}
+:root[data-theme=dark] .msec.allergy h3{color:#5FD3A0}
+/* search grows out of its button: always opaque, no double exposure */
+.srch{opacity:1!important;transform:none!important;clip-path:circle(0px at calc(100% - 48px) calc(100% - 48px - env(safe-area-inset-bottom)));transition:clip-path .42s var(--ease-out),visibility 0s .42s;visibility:hidden}
+body.sopen .srch{clip-path:circle(150% at calc(100% - 48px) calc(100% - 48px - env(safe-area-inset-bottom)));transition:clip-path .5s var(--ease-out);visibility:visible}
+.srch>*{opacity:0;transition:opacity .12s linear}
+body.sopen .srch>*{opacity:1;transition:opacity .2s linear .1s}
+/* search: a solid panel that slides up (no transparency at any frame) */
+.srch{clip-path:none!important;transform:translateY(100%)!important;transition:transform .5s var(--spring-soft),visibility 0s .5s!important;visibility:hidden}
+body.sopen .srch{transform:none!important;transition:transform .5s var(--spring-soft)!important;visibility:visible}
+.srch>*{opacity:1!important;transition:none!important}
 </style>
 </head>
 <body data-view="home" data-dir="fwd" data-scene="default">
@@ -1311,7 +1423,6 @@ $("wStart").onclick=()=>{S=norm(blank());sel="";ls.set(KEY,JSON.stringify(S));re
 // joining someone's link: load their trip first, then listen for changes
 if(tripId){ls.set(TKEY,tripId);setStatus("connecting");fetch(tripUrl("")).then(r=>r.json()).then(data=>{if(data){S=norm(data);ls.set(KEY,JSON.stringify(S));renderAll()}else persistAll();connect()}).catch(()=>setStatus("offline"))}
 else setStatus("local");
-}
 /* ===== Sunny, the mascot: a little sun who blinks, waves, thinks and cheers ===== */
 let SUNNY_N=0;
 function sunnySVG(){return`<svg viewBox="0 0 100 100" aria-hidden="true">
@@ -1340,6 +1451,144 @@ document.addEventListener("click",e=>{const s=e.target.closest(".sun");if(s)sunn
  document.addEventListener("change",e=>{if(e.target.matches?.("#dayView .chk")&&e.target.checked)sunnyDo(btn(),"cheer")});
  const sl=()=>{let id=new URLSearchParams(location.search).get("trip");try{id=id||localStorage.getItem("parkDayPlanner.tripId")}catch(e){}if(id)for(const a of ["sunnyLink","sunnyLink2"])document.getElementById(a).href="concierge/?trip="+id};sl();
  const tc=()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.body).backgroundColor};tc();matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",tc)})();
+
+/* ===================== v19: official menus (with allergy menus) + search everything ===================== */
+let MENU=null,MENU_P=null;
+function loadMenus(){if(MENU)return Promise.resolve(MENU);if(MENU_P)return MENU_P;
+ MENU_P=fetch("data/menus.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{MENU=j||{r:{}};SX=null;return MENU}).catch(()=>{MENU={r:{}};return MENU});return MENU_P}
+const ALGS=["Gluten/Wheat","Milk","Egg","Peanut","Tree Nut","Fish","Shellfish","Soy","Sesame"];
+const UTAG={"Gluten/Wheat":/gluten/i,"Milk":/dairy|milk/i,"Egg":/\begg/i,"Peanut":/peanut/i,"Tree Nut":/tree ?nut/i,"Fish":/^fish/i,"Shellfish":/shellfish/i,"Soy":/\bsoy/i,"Sesame":/sesame/i};
+let MALG=[];try{MALG=JSON.parse(ls.get("pdp.alg")||"[]").filter(a=>ALGS.includes(a))}catch(e){}
+const saveAlg=()=>ls.set("pdp.alg",JSON.stringify(MALG));
+/* An item passes an allergen filter only when the park's own menu says so: on Disney's allergy-friendly menus, or tagged by Universal. */
+function itemFits(it,algs){if(!algs.length)return true;if(it.af)return algs.every(a=>it.af.includes(a));if(it.ut)return algs.every(a=>it.ut.some(t=>UTAG[a].test(t)));return false}
+const menuNameKey=n=>nk(String(n).replace(/[™®]/g,""));
+function menuFor(name,park){const R=MENU?.r||{};const k=menuNameKey(name);let best=null;
+ for(const [n,r] of Object.entries(R)){const kk=menuNameKey(n);if(kk===k&&(!park||r.park===park))return[n,r];if(!best&&kk.length>4&&k.length>4&&(kk.includes(k)||k.includes(kk))&&(!park||r.park===park))best=[n,r]}return best}
+const money2=v=>v==null?"":"$"+(Math.round(v*100)/100).toFixed(2).replace(/\.00$/,"");
+const hl=(s,toks)=>{let h=esc(s);for(const t of toks.filter(t=>t.length>1).sort((a,b)=>b.length-a.length)){h=h.replace(new RegExp("("+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"),"<mark>$1</mark>")}return h};
+const ago2=iso=>{if(!iso)return"";const d=new Date(iso);return d.toLocaleDateString(undefined,{month:"short",day:"numeric"})};
+
+/* ---------- Dining list: every restaurant, with menu + allergy badges ---------- */
+renderDining=function(){const park=W.park;const q=nk($("dSearch").value);
+ if(!MENU){$("dList").innerHTML=`<div class="empty"><b>Loading menus…</b></div>`;loadMenus().then(()=>{if(view==="waits")renderDining()});return}
+ const names=new Map();for(const [n,v] of Object.entries(LOCS?.[park]?.rides||{}))if(v[2]==="R")names.set(menuNameKey(n),n);
+ for(const [n,r] of Object.entries(MENU.r))if(r.park===park&&!names.has(menuNameKey(n)))names.set(menuNameKey(n),n);
+ for(const n of [...(PARKS[park]?.d||[]),...(PARKS[park]?.f||[])])if(![...names.keys()].some(k=>k===menuNameKey(n)))names.set(menuNameKey(n),n);
+ const mine=new Set(Object.values(S.days).filter(d=>d.park===park).flatMap(d=>d.items.map(i=>nk(i.t))));
+ const rows=[...names.values()].filter(n=>!q||nk(n).includes(q)).sort((a,b)=>a.localeCompare(b)).map(n=>{const m=menuFor(n,park);const r=m?.[1];
+  const items=r?r.periods.flatMap(p=>p.s.flatMap(s=>s.i)):[];const fit=MALG.length?items.filter(i=>itemFits(i,MALG)).length:0;const hasAF=items.some(i=>i.af||i.ut);
+  const sub=[r?.style,r?.cuisine,r?.price?.split(" ")[0]].filter(Boolean).join(" · ");
+  return`<div class="drow"><button class="dmain" ${r?`data-menu="${esc(m[0])}"`:""} ${r?"":"disabled"}><span class="dn">${esc(n)}</span><span class="ds">${r?esc(sub||"Menu"):"No menu published"}</span>${r?`<span class="dbadges">${MALG.length?`<span class="tag ${fit?"ok":""}">${fit} for ${MALG.length>1?"your allergies":esc(MALG[0])}</span>`:hasAF?`<span class="tag">Allergy menu</span>`:""}</span>`:""}</button>${mine.has(nk(n))?'<span class="mine">In plans</span>':`<button class="addsq nf" data-act="wAdd" data-type="dining" data-name="${esc(n)}" aria-label="Add ${esc(n)} to my plan">+</button>`}</div>`});
+ $("dList").innerHTML=`<div class="algbar">${algChips("d")}</div>`+(rows.join("")||'<div class="empty"><b>Nothing found</b>Try another word.</div>')};
+function algChips(scope){return`<div class="achips" data-scope="${scope}"><span class="alab">Allergies</span>${ALGS.map(a=>`<button class="achip nf" data-alg="${esc(a)}" aria-pressed="${MALG.includes(a)}">${esc(a)}</button>`).join("")}</div>`}
+
+/* ---------- Menu sheet ---------- */
+let MS={name:"",per:0,focus:""};
+function openMenu(name,focus){loadMenus().then(()=>{const r=MENU.r[name]||menuFor(name)?.[1];if(!r){toast("No published menu for "+esc(name));return}
+ MS={name:MENU.r[name]?name:menuFor(name)[0],per:0,focus:focus||""};
+ if(focus){const k=r.periods.findIndex(p=>p.s.some(s=>s.i.some(i=>i.n===focus)));if(k>=0)MS.per=k}
+ renderMenu();document.body.classList.add("mopen");$("mSheet").scrollTop=0;
+ if(focus)setTimeout(()=>{const el=$("mBody").querySelector(`[data-mi="${CSS.escape(focus)}"]`);if(el){el.scrollIntoView({block:"center"});el.classList.add("flash")}},420)})}
+function closeMenu(){document.body.classList.remove("mopen")}
+function renderMenu(){const r=MENU.r[MS.name];if(!r)return;const per=r.periods[MS.per]||r.periods[0];
+ $("mTitle").textContent=MS.name;$("mMeta").textContent=[r.park,r.style,r.cuisine].filter(Boolean).join(" · ");
+ $("mPer").innerHTML=r.periods.length>1?r.periods.map((p,i)=>`<button class="nf" data-mper="${i}" aria-pressed="${i===MS.per}">${esc(p.n)}</button>`).join(""):"";$("mPer").hidden=r.periods.length<2;
+ $("mAlg").innerHTML=algChips("m");
+ const fil=MALG.length;let shown=0;
+ const secs=per.s.map(s=>{const items=s.i.filter(i=>i.note?(fil||s.a):itemFits(i,MALG));const real=items.filter(i=>!i.note);shown+=real.length;if(!real.length&&fil)return"";if(!items.length)return"";
+  return`<section class="msec ${s.a?"allergy":""}"><h3>${esc(s.n)}</h3>${items.map(i=>i.note?`<div class="mnote">${esc(i.n)}</div>`:`<div class="mi" data-mi="${esc(i.n)}"><div class="mit"><b>${esc(i.n)}</b>${i.p?`<span class="mp">${money2(i.p)}</span>`:""}</div>${i.d?`<p>${esc(i.d.replace(/\s*\((for [^)]*allergies)\)\s*$/i,""))}</p>`:""}${i.af?`<div class="maf"><span>Allergy-friendly for</span> ${i.af.map(esc).join(", ")}</div>`:""}${i.ut?`<div class="maf uni">${i.ut.map(t=>esc(t.replace(/^Notes items that are /i,"").replace(/^./,c=>c.toUpperCase()))).join(" · ")}</div>`:""}</div>`).join("")}</section>`}).join("");
+ const src=r.src==="Universal Orlando"?"Universal":"Disney";
+ $("mNote").innerHTML=`<div class="mdisc"><b>${fil?`${shown} item${shown===1?"":"s"} ${src} ${src==="Disney"?"lists as allergy-friendly":"marks"} for ${esc(MALG.join(", "))}`:`Official ${esc(r.src)} menu`}</b><span>Checked ${esc(ago2(MENU.updated))}. Menus and recipes change. If anyone has a food allergy, tell your server or the cast member when you order, every time. Kitchens are shared.</span></div>`;
+ $("mBody").innerHTML=secs||`<div class="empty"><b>Nothing on this menu is listed for ${esc(MALG.join(", "))}</b>${src==="Disney"?"Disney chefs can often adapt a dish. Ask to speak with a chef or cast member.":"Ask a team member; many dishes can be modified."}</div>`;
+ $("mLink").href=r.url||"#";$("mLink").hidden=!r.url;$("mPlan").dataset.name=MS.name;$("mPlan").dataset.park=r.park}
+
+/* ---------- Search everything ---------- */
+let SX=null,SQ="",SOPEN={};
+const TYPES_ICON={plan:"cal",ride:"ride",show:"star",rest:"fork",item:"dish",list:"check",budget:"coin",park:"pin"};
+const ICO={cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',ride:'<path d="M3 18c3 0 4-11 8-11s4 7 7 7 3-3 3-3"/><path d="M6 18v2M12 9v11M18 14v6"/>',star:'<path d="m12 4 2.4 5 5.3.6-4 3.6 1.1 5.3L12 16l-4.8 2.5 1.1-5.3-4-3.6L9.6 9z"/>',fork:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 2-3 6s1 4 3 4v8"/>',dish:'<path d="M4 15h16M6 15a6 6 0 0 1 12 0M12 7v2M3 18h18"/>',check:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',coin:'<circle cx="12" cy="12" r="8"/><path d="M14.5 9.5c-.5-1-1.4-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1.2 0-2.1-.5-2.6-1.5M12 6.5v1.5M12 16v1.5"/>',pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/>'};
+const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
+const snorm=s=>" "+String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[™®©’']/g,"").replace(/[^a-z0-9$.]+/g," ").trim()+" ";
+function buildIndex(){const E=[];const add=(g,t,s,extra,go,meta)=>E.push({g,t,s,q:snorm(t+" "+(extra||"")),tq:snorm(t),go,...(meta||{})});
+ for(const d of daysSorted())for(const it of d.items)add("plan",it.t,`${d.date?fmtDate(d.date,{weekday:"short",month:"short",day:"numeric"}):"Day"} · ${d.park}${it.time?" · "+fmtTime(it.time)+" "+ampm(it.time):""}`,d.park,{k:"plan",day:d.id,t:it.t});
+ for(const p of Object.keys(PARKS)){add("park",p,"Park",p,{k:"park",park:p},{c:PARKS[p].c});
+  const P=PARKS[p];for(const n of P.r||[])add("ride",n,`${p} · Ride`,p,{k:"ride",park:p,n},{c:P.c});for(const n of P.s||[])add("ride",n,`${p} · Show`,p,{k:"ride",park:p,n},{c:P.c,ic:"star"})}
+ const seenR=new Set();
+ for(const [n,r] of Object.entries(MENU?.r||{})){seenR.add(menuNameKey(n));add("rest",n,[r.park,r.style,r.cuisine].filter(Boolean).join(" · "),r.park+" "+r.cuisine,{k:"menu",n},{c:PARKS[r.park]?.c});
+  for(const per of r.periods)for(const s of per.s)for(const i of s.i){if(i.note)continue;add("item",i.n,`${n} · ${r.park}`,(i.d||"")+" "+s.n+" "+n,{k:"menu",n,focus:i.n},{p:i.p,af:i.af,ut:i.ut,ip:i})}}
+ for(const p of Object.keys(PARKS))for(const n of [...(PARKS[p].d||[]),...(PARKS[p].f||[])])if(!seenR.has(menuNameKey(n))){seenR.add(menuNameKey(n));add("rest",n,`${p} · Dining`,p,{k:"dining",park:p,n},{c:PARKS[p].c})}
+ for(const [cat,items] of Object.entries(S.pack))for(const x of items)add("list",x.t,`Lists · ${cat}${x.d?" · checked":""}`,cat,{k:"list",t:x.t});
+ for(const e of S.budget.exp)add("budget",e.n,`Budget · ${e.c} · ${money(+e.a||0)}`,e.c,{k:"budget"});
+ return E}
+const SGROUPS=[["plan","Your plans"],["park","Parks"],["ride","Rides & shows"],["rest","Restaurants"],["item","On the menu"],["list","Lists"],["budget","Budget"]];
+const ALG_WORDS=[["Gluten/Wheat",/\b(gluten|wheat|celiac|coeliac)\b/],["Milk",/\b(milk|dairy|lactose)\b/],["Egg",/\beggs?\b/],["Peanut",/\bpeanuts?\b/],["Tree Nut",/\b(tree ?nuts?|nuts?)\b/],["Fish",/\bfish\b/],["Shellfish",/\b(shellfish|shrimp|crab|lobster)\b/],["Soy",/\bsoy\b/],["Sesame",/\bsesame\b/]];
+function parseQ(raw){let s=" "+raw.toLowerCase()+" ";const algs=[];
+ if(/\b(free|friendly|allerg\w*|safe|sensitive|without|no|intoleran\w*)\b/.test(s)){for(const [a,re] of ALG_WORDS)if(re.test(s)){algs.push(a);s=s.replace(re," ")}s=s.replace(/\b(free|friendly|allerg\w*|safe|sensitive|without|no|intoleran\w*|menu|options?|food|for|and|or|with)\b/g," ")}
+ const toks=snorm(s).trim().split(" ").filter(Boolean);return{algs,toks}}
+function searchRun(){const raw=$("sq").value.trim();SQ=raw;const box=$("sRes");$("sClear").hidden=!raw;
+ if(!raw&&!MALG.length){const rec=(()=>{try{return JSON.parse(ls.get("pdp.recent")||"[]")}catch(e){return[]}})();
+  box.innerHTML=`<div class="sempty">${rec.length?`<div class="sgh">Recent</div><div class="sugg">${rec.map(r=>`<button class="nf" data-sugg="${esc(r)}">${esc(r)}</button>`).join("")}</div>`:""}<div class="sgh">Try</div><div class="sugg">${["Dole Whip","gluten free","Haunted Mansion","Butterbeer","dairy free ice cream","Be Our Guest","sunscreen"].map(r=>`<button class="nf" data-sugg="${esc(r)}">${esc(r)}</button>`).join("")}</div><p class="shint">Search rides, shows, restaurants, every menu item, your plans, lists and budget. Add "gluten free", "no dairy" and so on to see allergy-friendly dishes.</p></div>`;return}
+ if(!MENU){box.innerHTML=`<div class="sempty"><p class="shint">Loading menus…</p></div>`;loadMenus().then(()=>{SX=null;searchRun()});return}
+ if(!SX)SX=buildIndex();const {algs:qa,toks}=parseQ(raw);const algs=[...new Set([...qa,...MALG])];
+ const hits={};for(const e of SX){if(algs.length&&e.g==="item"&&!itemFits(e.ip,algs))continue;if(algs.length&&!toks.length&&e.g!=="item")continue;
+  if(toks.length&&!toks.every(t=>e.q.includes(" "+t)))continue;if(!toks.length&&!algs.length)continue;
+  let sc=0;const tj=" "+toks.join(" ");if(e.tq.startsWith(tj+" ")||e.tq===tj+" ")sc+=120;else if(e.tq.startsWith(tj))sc+=90;if(toks.every(t=>e.tq.includes(" "+t)))sc+=50;sc-=e.t.length*.15;if(e.g==="plan")sc+=15;
+  (hits[e.g]=hits[e.g]||[]).push([sc,e])}
+ let html=algs.length?`<div class="sfilter">Showing dishes the parks list as allergy-friendly for <b>${esc(algs.join(", "))}</b>. Always confirm with your server.</div>`:"";let any=false;
+ for(const [g,label] of SGROUPS){const L=(hits[g]||[]).sort((a,b)=>b[0]-a[0]);if(!L.length)continue;any=true;const lim=SOPEN[g]?60:(g==="item"?6:4);
+  html+=`<section class="sgrp"><div class="sgh"><span>${label}</span><span class="sct">${L.length>999?"999+":L.length}</span></div>${L.slice(0,lim).map(([,e])=>srow(e,toks)).join("")}${L.length>lim?`<button class="smore nf" data-more="${g}">Show ${Math.min(60,L.length)-lim>0?"more":"all"} (${L.length})</button>`:""}</section>`}
+ box.innerHTML=any?html:`${html}<div class="sempty"><p class="shint"><b>No matches for “${esc(raw)}”</b><br>Try fewer words, or check the spelling.</p></div>`}
+function srow(e,toks){const k=e.ic||TYPES_ICON[e.g];const right=e.g==="item"&&e.p?`<span class="sp">${money2(e.p)}</span>`:"";
+ const al=e.af?`<span class="saf">Allergy-friendly: ${e.af.map(esc).join(", ")}</span>`:e.ut?`<span class="saf">${e.ut.map(t=>esc(t.replace(/^Notes items that are /i,""))).join(" · ")}</span>`:"";
+ return`<button class="srow2 nf" data-go='${esc(JSON.stringify(e.go))}'><span class="sic" style="${e.c?`--ic:${e.c}`:""}">${icon(k)}</span><span class="stx"><span class="st">${hl(e.t,toks)}</span><span class="ss">${esc(e.s)}</span>${al}</span>${right}</button>`}
+function openSearch(){document.body.classList.add("sopen");SOPEN={};searchRun();loadMenus().then(()=>{if(document.body.classList.contains("sopen"))searchRun()});setTimeout(()=>$("sq").focus(),60)}
+function closeSearch(){document.body.classList.remove("sopen");$("sq").blur()}
+function remember(q){q=q.trim();if(q.length<2)return;let r=[];try{r=JSON.parse(ls.get("pdp.recent")||"[]")}catch(e){}r=[q,...r.filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,6);ls.set("pdp.recent",JSON.stringify(r))}
+function flashIn(root,text){setTimeout(()=>{const el=[...root.querySelectorAll(".ev,.list li,.srow,.wrow,li")].find(x=>x.textContent.includes(text));if(el){el.scrollIntoView({block:"center"});el.classList.add("flash")}},380)}
+function sGo(g){closeSearch();remember(SQ);
+ if(g.k==="plan"){sel=g.day;show("plans");flashIn($("dayView"),g.t)}
+ else if(g.k==="park"){W.hub=true;W.park=g.park;W.mode="live";show("waits")}
+ else if(g.k==="ride"){W.hub=true;W.park=g.park;W.mode="live";W.q="";show("waits");setTimeout(()=>{const s=$("wSearch");if(s){s.value=g.n;s.dispatchEvent(new Event("input",{bubbles:true}))}flashIn($("wList"),g.n)},120)}
+ else if(g.k==="menu")openMenu(g.n,g.focus)
+ else if(g.k==="dining"){W.hub=true;W.park=g.park;W.mode="dining";show("waits");setTimeout(()=>{$("dSearch").value=g.n;renderDining()},100)}
+ else if(g.k==="list"){show("lists");flashIn($("packList"),g.t)}
+ else if(g.k==="budget")show("budget")}
+
+/* ---------- wiring ---------- */
+(function(){const b=document.body;
+ b.insertAdjacentHTML("beforeend",`
+<button id="srchBtn" class="srchbtn" aria-label="Search everything"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+<div id="srch" class="srch" role="dialog" aria-modal="true" aria-label="Search">
+ <div class="sbar"><label class="sfield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="sq" type="search" placeholder="Rides, food, allergy menus, plans…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search everything"><button id="sClear" class="sclr nf" aria-label="Clear search" hidden>×</button></label><button id="sCancel" class="link nf">Cancel</button></div>
+ <div class="salg">${algChips("s")}</div>
+ <div id="sRes" class="sres"></div>
+</div>
+<div id="mWrap" class="mwrap"><div class="mscrim" data-mclose></div><div class="msheet" id="mSheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+ <div class="mhead"><div class="mht"><small id="mMeta"></small><h2 id="mTitle"></h2></div><button class="x nf" data-mclose aria-label="Close menu">×</button></div>
+ <div class="seg" id="mPer"></div><div id="mAlg"></div><div id="mNote"></div><div id="mBody"></div>
+ <div class="mfoot"><a id="mLink" class="ghost" target="_blank" rel="noopener">Official menu ↗</a><button id="mPlan" class="nf">Add to a day</button></div>
+</div></div>`);
+ $("srchBtn").onclick=openSearch;$("sCancel").onclick=closeSearch;
+ let t;$("sq").addEventListener("input",()=>{clearTimeout(t);SOPEN={};t=setTimeout(searchRun,70)});
+ $("sq").addEventListener("keydown",e=>{if(e.key==="Enter"){remember($("sq").value);$("sq").blur()}if(e.key==="Escape")closeSearch()});
+ $("sClear").onclick=()=>{$("sq").value="";searchRun();$("sq").focus()};
+ document.addEventListener("click",e=>{const a=e.target.closest("[data-alg]");if(a){const v=a.dataset.alg;MALG=MALG.includes(v)?MALG.filter(x=>x!==v):[...MALG,v];saveAlg();
+   document.querySelectorAll(`[data-alg]`).forEach(x=>x.setAttribute("aria-pressed",MALG.includes(x.dataset.alg)));
+   if(b.classList.contains("mopen"))renderMenu();if(b.classList.contains("sopen"))searchRun();if(view==="waits"&&W.mode==="dining")renderDining();return}
+  const m=e.target.closest("[data-menu]");if(m){openMenu(m.dataset.menu);return}
+  if(e.target.closest("[data-mclose]")){closeMenu();return}
+  const mp=e.target.closest("[data-mper]");if(mp){MS.per=+mp.dataset.mper;renderMenu();$("mSheet").scrollTop=0;return}
+  const g=e.target.closest("[data-go]");if(g&&b.classList.contains("sopen")){sGo(JSON.parse(g.dataset.go));return}
+  const sg=e.target.closest("[data-sugg]");if(sg){$("sq").value=sg.dataset.sugg;searchRun();return}
+  const mo=e.target.closest("[data-more]");if(mo){SOPEN[mo.dataset.more]=1;searchRun();return}});
+ $("mPlan").onclick=()=>{const n=$("mPlan").dataset.name,p=$("mPlan").dataset.park;closeMenu();const d=daysSorted().find(x=>x.park===p);if(d){sel=d.id;show("plans")}else show("plans");setTimeout(()=>{openSheet();sh.type="dining";document.querySelector('#shTypes [data-type="dining"]')?.click();const pk=$("shPick");if([...pk.options].some(o=>o.value===n))pk.value=n;else $("shText").value=n},200)};
+ addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openSearch()}if(e.key==="Escape"&&b.classList.contains("mopen"))closeMenu()});
+ /* the search keeps itself current as plans, lists and budget change */
+ const _p=persist;persist=function(){SX=null;return _p.apply(this,arguments)};
+ const _w=$("wMode");_w&&_w.addEventListener("click",e=>{if(e.target.closest('[data-mode="dining"]'))loadMenus().then(()=>{if(W.mode==="dining")renderDining()})});
+ if(location.hash==="#search")setTimeout(openSearch,300);
+})();
+}
 </script>
 </body>
 </html>

@@ -2,7 +2,7 @@ name: Menus
 on:
   workflow_dispatch:
     inputs:
-      mode: {description: "probe or collect", default: "collect"}
+      mode: {description: "collect", default: "collect"}
   schedule:
     - cron: "23 8 * * *"
 permissions: {contents: write}
@@ -13,8 +13,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - if: github.event.inputs.mode == 'probe'
-        run: python scripts/menu_probe.py
       - if: github.event.inputs.mode != 'probe'
         run: python scripts/menus.py
       - if: github.event.inputs.mode != 'probe'
