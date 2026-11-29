@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Sunny">
 <meta name="theme-color" content="#F4F2ED" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0E0E11" media="(prefers-color-scheme: dark)">
+<script>try{var _t=localStorage.getItem("pdp.theme");if(_t==="light"||_t==="dark")document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Sunny · Park Day Concierge</title>
 <link rel="apple-touch-icon" href="../icon-180.png"><link rel="icon" href="../icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -213,7 +214,8 @@ body.cat #catClose{opacity:1;transform:none;pointer-events:auto}
 #dots{flex:1}
 #dots button{width:40px;height:44px}#dots button.on{width:44px}
 .danger{color:light-dark(#B4233E,#FF8A9A)}
-@media (prefers-color-scheme:dark){.spread .num{color:color-mix(in srgb,var(--pc) 50%,#fff)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .spread .num{color:color-mix(in srgb,var(--pc) 50%,#fff)}}
+:root[data-theme=dark] .spread .num{color:color-mix(in srgb,var(--pc) 50%,#fff)}
 /* ---- visual review: content fades out under the floating bars (iOS scroll-edge effect) ---- */
 .thread{-webkit-mask:linear-gradient(to bottom,transparent calc(var(--safe-t) + 62px),#000 calc(var(--safe-t) + 86px),#000 calc(100% - 132px),transparent calc(100% - 72px));mask:linear-gradient(to bottom,transparent calc(var(--safe-t) + 62px),#000 calc(var(--safe-t) + 86px),#000 calc(100% - 132px),transparent calc(100% - 72px))}
 .day.newday .thread{-webkit-mask:linear-gradient(to bottom,transparent calc(var(--safe-t) + 62px),#000 calc(var(--safe-t) + 86px));mask:linear-gradient(to bottom,transparent calc(var(--safe-t) + 62px),#000 calc(var(--safe-t) + 86px))}
@@ -231,7 +233,8 @@ body.cat #dock{transition:opacity .11s linear,transform .3s var(--ease-out)}
 .pk .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
 /* ===================== v20: cutout art on tinted tiles · image-centric grid · flying tiles ===================== */
 .art{background:var(--tile,var(--fill))}
-@media (prefers-color-scheme:dark){.art{background:var(--tile-d,var(--fill))}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .art{background:var(--tile-d,var(--fill))}}
+:root[data-theme=dark] .art{background:var(--tile-d,var(--fill))}
 .art::after{box-shadow:inset 0 0 0 .5px rgba(0,0,0,.05)}
 .art svg{padding:6%}
 /* grid */
@@ -277,7 +280,8 @@ body:not(.cat) #dock{transition:opacity .2s linear .16s,transform .5s var(--spri
 /* tappable restaurant cards → menu */
 .pk[data-menu]{cursor:pointer}
 .pk .mview{margin:6px 6px 0;padding:0;font:650 13px var(--text);color:var(--sun-deep,#8A5A00)}
-@media (prefers-color-scheme:dark){.pk .mview{color:#FFC93C}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pk .mview{color:#FFC93C}}
+:root[data-theme=dark] .pk .mview{color:#FFC93C}
 /* menu sheet */
 .mseg{display:flex;gap:2px;background:var(--fill);border-radius:14px;padding:3px;margin:16px 0 4px}
 .mseg button{flex:1;min-height:38px;border-radius:11px;font:600 14px var(--text);color:var(--ink2);background:none}
@@ -300,6 +304,8 @@ body:not(.cat) #dock{transition:opacity .2s linear .16s,transform .5s var(--spri
 .mfoot .tog{flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .madd{background:var(--sun)!important;color:#1B1A1F!important}.madd.on{background:var(--fill)!important;color:var(--ink)!important}
 .mother{flex:1;align-self:center;text-align:center;font:600 14px var(--text);color:var(--ink2)}
+
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* ===== Sunny the mascot ===== */
 .sun{display:inline-block;position:relative;flex:none;width:40px;height:40px;cursor:pointer}
 .sun svg{width:100%;height:100%;overflow:visible;display:block;animation:sunbob 3.2s ease-in-out infinite;transform-origin:50% 80%}

@@ -9,6 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
+<script>try{var _t=localStorage.getItem("pdp.theme");if(_t==="light"||_t==="dark")document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Park Day Planner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -709,6 +710,61 @@ body.sopen .srch{transform:none!important;transition:transform .5s var(--spring-
 @media (max-width:360px){.tcard .tart{width:140px;height:105px}.tcard .tin{max-width:calc(100% - 118px)}}
 
 #cdNum.word{font-size:46px!important;letter-spacing:-.03em}
+/* ===================== v22: 4-tab bar, Plans switcher, Menu ===================== */
+#navInd{width:calc((100% - 12px)/4)!important}
+.pgwrap{padding-top:0;padding-bottom:2px}
+.pgseg{margin:0 0 14px}
+.pgseg button{flex:1;min-height:40px;font:650 14px var(--text)}
+/* Menu */
+#v-more .bar h1{transition:opacity .2s}
+.mstack{position:relative}
+.mpane{display:none}.mpane.on{display:block;animation:mIn .42s var(--spring-soft,ease) both}
+body.msub #mPage.on{animation-name:mInR}
+@keyframes mIn{from{opacity:.4;transform:translateX(-14px)}}
+@keyframes mInR{from{opacity:.4;transform:translateX(22px)}}
+.mhero{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:12px 16px 12px 12px;margin:0 0 18px;border-radius:24px;background:var(--sun)!important;color:#1B1A1F!important;text-align:left;box-shadow:0 1px 2px rgba(120,80,0,.12),0 16px 30px -18px rgba(150,100,0,.55)!important}
+.mhero .mhs .sun{width:52px;height:52px}
+.mhero .mtx b{font:800 19px/1.15 var(--display);letter-spacing:-.015em;color:#1B1A1F}.mhero .mtx small{color:rgba(27,26,31,.78)}
+.mhero .mchev{color:#1B1A1F}
+.mgroup{background:var(--surface);border-radius:20px;box-shadow:var(--shadow-1);margin:0 0 18px;overflow:hidden}
+.mgroup h3{margin:0;padding:14px 16px 4px;font:650 11.5px/1 var(--text);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.mrow{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:8px 14px 8px 12px;background:none!important;color:var(--ink)!important;text-align:left;border-radius:0;box-shadow:none!important;text-decoration:none;font:inherit}
+.mrow+.mrow{box-shadow:inset 62px .5px 0 -61.5px var(--hair)!important}
+.mrow:not(.static):active{background:var(--fill)!important;transform:none}
+.mic{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--fill);color:var(--ink)}
+.mic svg{width:20px;height:20px}
+.mic.sun{background:var(--sun);color:#1B1A1F}
+.mtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mtx b{font:600 16px/1.25 var(--text);color:var(--ink)}
+.mtx small{font:500 13px/1.3 var(--text);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mchev{flex:none;color:var(--ink3);font-style:normal;font:600 15px var(--text);display:grid;place-items:center}.mchev svg{width:18px;height:18px}
+.mseg2{flex:none;display:flex;gap:2px;width:auto!important;margin:0!important}
+.mseg2 button{min-height:34px;padding:0 10px;font:600 13px var(--text)}
+.mver{text-align:center;font:500 12.5px var(--text);color:var(--ink2);margin:4px 0 24px}
+.mback{display:inline-flex;align-items:center;min-height:40px;margin:-4px 0 0 -2px;color:var(--ink)!important;font:600 16px var(--text);background:none!important;box-shadow:none!important;padding:0}
+#mPageTitle{margin:6px 0 14px;font:800 28px/1.1 var(--display);letter-spacing:-.025em}
+#mPageBody .sec h2{display:none}
+#mPageBody .sec{margin:0 4px 8px;justify-content:flex-end}
+#mPageBody .sec:has(> .lab:empty, > span:empty){display:none}
+#mPageBody details.tips{padding-top:6px}
+.mp{margin:0 0 4px;font:400 15.5px/1.5 var(--text);color:var(--ink)}
+.mnote2{margin-top:12px;color:var(--ink2);font-size:13.5px}
+.mdanger{width:100%;margin-top:4px;color:var(--bad)!important}
+.mchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mchips button{min-height:40px;padding:0 16px;border-radius:999px;background:var(--fill);color:var(--ink);font:600 14px var(--text);box-shadow:none}
+.mchips button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#mWmax{margin-top:12px}#mWmax button{flex:1}
+.msteps{margin:0 0 12px;padding-left:22px;font:400 15.5px/1.6 var(--text)}
+.mhelp h3{margin:14px 0 2px;font:650 16px var(--text)}.mhelp h3:first-child{margin-top:0}
+.mhelp p{margin:0;font:400 15px/1.5 var(--text);color:var(--ink2)}
+.ticket{cursor:pointer}
+nav#nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+nav#nav button{font-size:11.5px}
+.mhero .mtx small{white-space:normal;line-height:1.3}
+#v-more .bar .mback{display:none}
+body.msub #v-more .bar .mback{display:inline-flex}
+body.msub #v-more .bar small{display:none}
+#mPageTitle{display:none}
 </style>
 </head>
 <body data-view="home" data-dir="fwd" data-scene="default">
@@ -1836,6 +1892,91 @@ renderToday=function(){const td=Object.values(S.days).find(d=>d.date===today());
 {const _rh=renderHome;renderHome=function(){_rh.apply(this,arguments);const n=$("cdNum");if(n)n.classList.toggle("word",!/^\d+$/.test(n.textContent.trim()))}}
 /* the first paint happened before these overrides existed: redraw what's on screen */
 try{renderHome();renderToday();if(view==="plans")renderPlans();if(view==="waits")renderWaits()}catch(e){}
+/* ===================== v22: Plans · Lists · Budget in one tab, and a Menu tab for everything else ===================== */
+VIEWS.splice(0,VIEWS.length,"home","plans","lists","budget","waits","more");
+const PGROUP=["plans","lists","budget"],NAVPOS={home:0,plans:1,lists:1,budget:1,waits:2,more:3};
+const mi=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const MI={trip:'<path d="M3 8a2 2 0 0 0 0 8v3h18v-3a2 2 0 0 1 0-8V5H3z"/><path d="M14 5v14" stroke-dasharray="2 3"/>',crew:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 4.8"/>',book:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 14v3l2 1"/>',vq:'<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/><path d="M18 14.5V16l1 .8"/>',
+ sunny:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',dining:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2.5 0-4 2.5-4 7h4"/>',crowd:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',tips:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',
+ theme:'<path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/>',alg:'<path d="M12 3c4 3 6 6 6 9a6 6 0 0 1-12 0c0-3 2-6 6-9Z"/><path d="M9 14l2 2 4-4"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>',data:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',reset:'<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5"/>'};
+const chev=`<i class="mchev">${mi('<path d="m9 6 6 6-6 6"/>')}</i>`;
+
+/* ---------- tab bar: Trip · Plans · Parks · Menu ---------- */
+{const nav=$("nav");nav.querySelectorAll('button[data-v="lists"],button[data-v="budget"]').forEach(b=>b.remove());
+ if(!nav.querySelector('[data-v="more"]'))nav.insertAdjacentHTML("beforeend",`<button data-v="more">${mi('<path d="M4 7h16M4 12h16M4 17h16"/>')}Menu</button>`)}
+{const _s=show;show=function(v){_s.apply(this,arguments);const p=NAVPOS[v]??0;$("nav").style.setProperty("--i",p);
+ document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v||(b.dataset.v==="plans"&&PGROUP.includes(v))));
+ document.querySelectorAll(".pgseg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pg===v));if(v==="more")mBack(true)}}
+
+/* ---------- one Plans tab with a Schedule / Lists / Budget switcher ---------- */
+for(const v of PGROUP){const sec=$("v-"+v),bar=sec.querySelector(".bar");if(!bar||sec.querySelector(".pgseg"))continue;
+ bar.insertAdjacentHTML("afterend",`<div class="wrap pgwrap"><div class="seg pgseg" role="tablist" aria-label="Plans">${[["plans","Schedule"],["lists","Lists"],["budget","Budget"]].map(([k,l])=>`<button class="nf" role="tab" data-pg="${k}" aria-pressed="${k===v}">${l}</button>`).join("")}</div></div>`);
+ const h=bar.querySelector("h1");if(h)h.textContent="My plans"}
+{const bs=$("v-budget").querySelector(".bar");if(bs&&!bs.querySelector(".row")){const sm=bs.querySelector("small"),h=bs.querySelector("h1");const r=document.createElement("div");r.className="row";const d=document.createElement("div");if(sm)d.append(sm);if(h)d.append(h);r.append(d);bs.prepend(r)}}
+document.addEventListener("click",e=>{const b=e.target.closest(".pgseg [data-pg]");if(b){show(b.dataset.pg);if(typeof haptic==="function")haptic()}});
+
+/* ---------- the Menu tab ---------- */
+let THEME="system";try{THEME=localStorage.getItem("pdp.theme")||"system"}catch(e){}
+const applyTheme=()=>{if(THEME==="system")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=THEME};applyTheme();
+const homeWrap=$("v-home").querySelector(".wrap");
+const takeSec=(title)=>{const h=[...homeWrap.querySelectorAll(".sec h2")].find(x=>x.textContent.trim()===title);if(!h)return null;const sec=h.closest(".sec"),card=sec.nextElementSibling;const f=document.createDocumentFragment();f.append(sec);if(card)f.append(card);return f};
+const parts={book:takeSec("Booking dates"),crew:takeSec("Your crew"),trip:takeSec("Trip details"),tips:homeWrap.querySelector("details.tips"),reset:$("resetBtn"),note:homeWrap.querySelector("p.note"),install:$("installCard")};
+if(parts.tips){parts.tips.open=true;parts.tips.querySelector("summary")?.remove()}
+const row=(k,icon,label,sub,extra="")=>`<button class="mrow nf" data-mp="${k}"><span class="mic">${mi(MI[icon])}</span><span class="mtx"><b>${label}</b>${sub?`<small id="ms-${k}">${sub}</small>`:""}</span>${extra||chev}</button>`;
+const sec=document.createElement("section");sec.className="view";sec.id="v-more";
+sec.innerHTML=`<div class="bar"><div class="row"><div><button class="link mback nf" id="mBackBtn">‹ Menu</button><small id="mTrip"></small><h1 id="mTitle">Menu</h1></div></div></div>
+<div class="wrap"><div class="mstack">
+<div class="mpane on" id="mMain">
+ <button class="mhero nf" data-mp="trip"><span class="mhs">${typeof sunnyHTML==="function"?sunnyHTML("mhsun"):""}</span><span class="mtx"><b id="mHeroName"></b><small id="mHeroSub"></small></span>${chev}</button>
+ <div class="mgroup"><h3>Your trip</h3>${row("trip","trip","Trip details","Name and first day")}${row("crew","crew","Your crew","Who's going, heights, plan together")}${row("book","book","Booking dates","Dining and Lightning Lane windows")}${row("vq","vq","Virtual queues","Opening times and alarms")}</div>
+ <div class="mgroup"><h3>Plan and explore</h3><a class="mrow" href="concierge/"><span class="mic sun">${mi(MI.sunny)}</span><span class="mtx"><b>Ask Sunny</b><small>Plan a day by chatting</small></span>${chev}</a>${row("search","search","Search everything","Rides, dishes, allergy menus")}${row("dining","dining","Dining and menus","Official menus with allergy info")}${row("crowd","crowd","Crowd calendar","Best days for each park")}${row("tips","tips","Mom tips","Little things that save the day")}</div>
+ <div class="mgroup"><h3>Settings</h3>
+  <div class="mrow static"><span class="mic">${mi(MI.theme)}</span><span class="mtx"><b>Appearance</b></span><span class="seg mseg2" id="mTheme">${["system","light","dark"].map(k=>`<button class="nf" data-theme-set="${k}" aria-pressed="${THEME===k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join("")}</span></div>
+  ${row("alg","alg","Allergies","")}${row("alerts","bell","Wait alerts","")}${row("home","phone","Add to Home Screen","Open it like an app")}</div>
+ <div class="mgroup"><h3>Help and info</h3>${row("help","help","How to use Park Day","")}${row("data","data","Where our info comes from","")}<a class="mrow" href="https://www.tiktok.com/@homemakingtriptaking" target="_blank" rel="noopener"><span class="mic">${mi(MI.chat)}</span><span class="mtx"><b>Say hi and send feedback</b><small>@homemakingtriptaking on TikTok</small></span><i class="mchev">↗</i></a>${row("about","info","About","")}</div>
+ <p class="mver">Park Day Planner · made by Home Making Trip Taking</p>
+</div>
+<div class="mpane" id="mPage"><h2 id="mPageTitle"></h2><div id="mPageBody"></div></div>
+</div></div>`;
+$("v-waits").after(sec);
+const PAGES={trip:"Trip details",crew:"Your crew",book:"Booking dates",tips:"Mom tips",alg:"Allergies",alerts:"Wait alerts",home:"Add to Home Screen",help:"How to use Park Day",data:"Where our info comes from",about:"About"};
+const store=document.createElement("div");store.hidden=true;store.id="mStore";document.body.append(store);
+if(parts.install)store.append(parts.install);
+for(const k of ["trip","crew","book","tips"]){const d=document.createElement("div");d.dataset.page=k;if(parts[k])d.append(parts[k]);store.append(d)}
+{const d=document.createElement("div");d.dataset.page="about";d.innerHTML=`<div class="card"><p class="mp">Park Day is a free planner for Orlando's theme parks, made for families by Home Making Trip Taking.</p>${parts.note?parts.note.outerHTML.replace('class="note"','class="mp mnote2"'):""}</div>`;parts.note?.remove();if(parts.reset){parts.reset.classList.add("mdanger");d.append(parts.reset)}store.append(d)}
+const staticPage=k=>({
+ alg:`<div class="card"><p class="mp">Pick any allergies in your group. Menus and search will show only dishes the parks' official menus list as allergy-friendly, everywhere in the app and in Sunny.</p><div class="mchips" id="mAlgs">${ALGS.map(a=>`<button class="nf" data-alg-set="${esc(a)}" aria-pressed="${MALG.includes(a)}">${esc(a)}</button>`).join("")}</div><p class="note" style="text-align:left;padding:12px 0 0">Kitchens are shared and recipes change. Always tell your server about allergies, every time you order.</p></div>`,
+ alerts:`<div class="card"><p class="mp">Tap the bell on any ride in Parks and we'll alert you when its wait drops under:</p><div class="seg" id="mWmax">${[15,20,30,45].map(n=>`<button class="nf" data-wmax="${n}" aria-pressed="${WMAX===n}">${n} min</button>`).join("")}</div><p class="note" style="text-align:left;padding:12px 0 0">Alerts work while the planner is open. Keep it on your Home Screen for the best results.</p></div>`,
+ home:`<div class="card"><ol class="msteps"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol><p class="mp">Park Day then opens full screen like an app, and your plans stay on your phone even with weak park Wi-Fi.</p></div>`,
+ help:`<div class="card mhelp"><h3>Trip</h3><p>Your countdown, today's plan, live virtual queues and the next booking date to remember.</p><h3>Plans</h3><p>Build each park day in <b>Schedule</b>, pack with <b>Lists</b>, and track spending in <b>Budget</b>. Switch between them at the top.</p><h3>Parks</h3><p>Live waits, shows, dining menus, the map and the crowd calendar for every Orlando park. Tap a park to dive in.</p><h3>Search</h3><p>The magnifying glass finds anything: rides, restaurants, single dishes and allergy-friendly food. Try “gluten free pizza”.</p><h3>Sunny</h3><p>Chat to plan a day: “where can I get a Dole Whip?”, “what's short right now?”, “plan my day”.</p><h3>Plan together</h3><p>In <b>Your crew</b>, invite everyone going so your plans stay in sync on every phone.</p></div>`,
+ data:`<div class="card mhelp"><h3>Live waits and hours</h3><p>From ThemeParks.wiki, refreshed while you use the app, with hourly history for best-time tips.</p><h3>Menus and allergy info</h3><p>Official Walt Disney World and Universal Orlando menus, collected every night${typeof MENU!=="undefined"&&MENU?.updated?` (last checked ${esc(ago2(MENU.updated))})`:""}. Allergy-friendly labels are the parks' own; we never guess.</p><h3>Virtual queues</h3><p>Checked every hour from live park data, plus published opening times.</p><h3>Heights, rides and booking rules</h3><p>Checked November 2026. Always confirm in the park's official app.</p></div>`})[k];
+let mCur="";
+function mOpen(k){const body=$("mPageBody");$("mPageTitle").textContent=PAGES[k]||"";$("mTitle").textContent=PAGES[k]||"Menu";
+ const back=$("mStore");if(mCur){const old=body.firstElementChild;if(old&&old.dataset.page)back.append(old)}body.innerHTML="";
+ const kept=back.querySelector(`[data-page="${k}"]`);if(kept)body.append(kept);else body.innerHTML=staticPage(k)||"";
+ mCur=kept?k:"";$("mMain").classList.remove("on");$("mPage").classList.add("on");document.body.classList.add("msub");scrollTo({top:0});
+ if(k==="crew"||k==="trip"||k==="book")renderHome()}
+function mBack(instant){const body=$("mPageBody");const old=body.firstElementChild;if(old&&old.dataset.page)$("mStore").append(old);mCur="";body.innerHTML="";
+ $("mPage").classList.remove("on");$("mMain").classList.add("on");document.body.classList.remove("msub");$("mTitle").textContent="Menu";if(!instant)scrollTo({top:0});renderMore()}
+function renderMore(){const t=S.trip,n=Object.keys(S.days||{}).length;$("mTrip").textContent=t.name||"Our trip";$("mHeroName").textContent=t.name||"Our trip";
+ const du=t.date?daysUntil(t.date):null;$("mHeroSub").textContent=[t.date?fmtDate(t.date,{month:"short",day:"numeric",year:"numeric"}):"Set your first day",n?`${n} park day${n===1?"":"s"}`:"",du>0?`${du} day${du===1?"":"s"} to go`:du===0?"Today!":""].filter(Boolean).join(" · ");
+ const a=$("ms-alg");if(a)a.textContent=MALG.length?MALG.join(", "):"None set";const w=$("ms-alerts");if(w)w.textContent=`Under ${WMAX} min`;
+ const c=$("ms-crew");if(c)c.textContent=(t.party||[]).length?`${t.party.length} going: ${t.party.slice(0,3).join(", ")}${t.party.length>3?"…":""}`:"Who's going, heights, plan together"}
+{const aRow=sec.querySelector('[data-mp="alg"] .mtx');if(aRow&&!$("ms-alg"))aRow.insertAdjacentHTML("beforeend",`<small id="ms-alg"></small>`);const wRow=sec.querySelector('[data-mp="alerts"] .mtx');if(wRow&&!$("ms-alerts"))wRow.insertAdjacentHTML("beforeend",`<small id="ms-alerts"></small>`)}
+sec.addEventListener("click",e=>{const r=e.target.closest("[data-mp]");if(r){const k=r.dataset.mp;
+  if(k==="vq"){show("home");setTimeout(()=>$("vqBox")?.scrollIntoView({behavior:"smooth",block:"start"}),250);return}
+  if(k==="search"){openSearch();return}
+  if(k==="dining"||k==="crowd"){const td=Object.values(S.days).find(d=>d.date===today())||daysSorted().find(d=>WT_PARKS[d.park]);W.hub=true;W.park=td&&WT_PARKS[td.park]?td.park:"Magic Kingdom";W.mode=k==="dining"?"dining":"cal";show("waits");return}
+  mOpen(k);return}
+ if(e.target.closest("#mBackBtn")){mBack();return}
+ const th=e.target.closest("[data-theme-set]");if(th){THEME=th.dataset.themeSet;try{localStorage.setItem("pdp.theme",THEME)}catch(x){}applyTheme();sec.querySelectorAll("[data-theme-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeSet===THEME));return}
+ const al=e.target.closest("[data-alg-set]");if(al){const a=al.dataset.algSet;MALG=MALG.includes(a)?MALG.filter(x=>x!==a):[...MALG,a];saveAlg();al.setAttribute("aria-pressed",MALG.includes(a));renderMore();return}
+ const wm=e.target.closest("[data-wmax]");if(wm){WMAX=+wm.dataset.wmax;ls.set("pdp.watchMax",WMAX);for(const w of Object.values(WATCH))w.fired=false;saveWatch();const s=$("wMax");if(s)s.value=String(WMAX);sec.querySelectorAll("[data-wmax]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.wmax===WMAX));renderMore();return}});
+/* the ticket's "Next:" line opens the full booking list */
+$("tkNext")?.closest(".ticket")?.addEventListener("click",()=>{show("more");mOpen("book")});
+{const _rh=renderHome;renderHome=function(){_rh.apply(this,arguments);if($("v-more"))renderMore()}}
+renderMore();{const h=location.hash.slice(1);if(VIEWS.includes(h))show(h);else show(view)}
 }
 </script>
 </body>
