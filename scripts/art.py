@@ -10,13 +10,13 @@ if not KEY:
     print("No GEMINI_API_KEY secret set; nothing to do."); sys.exit(0)
 cat = json.load(open("art/catalog.json"))
 idx = json.load(open("art/index.json")) if os.path.exists("art/index.json") else {}
-SUBJECT = {"ride": "a small, iconic sculptural miniature that evokes the theme park attraction \"{n}\" ({p}) without logos, characters or text",
-           "show": "a small sculptural miniature that evokes the theme park show \"{n}\" ({p}): a tiny stage, lights or fireworks, no characters, no text",
-           "dining": "an appetizing signature dish you would order at \"{n}\" ({p}), plated beautifully",
-           "snack": "the signature treat \"{n}\" from {p}, beautifully presented"}
-STYLE = ("Studio product photograph. Single centered subject on a seamless soft warm-cream paper sweep that fills the entire frame edge to edge (no visible backdrop edges, stands, lights or studio equipment), "
+SUBJECT = {"ride": "ONE single iconic object or prop that instantly says what the theme park ride \"{n}\" ({p}) is about, the way an emoji would (for example: a mine cart spilling gems, a glowing futuristic lightcycle, a pirate treasure chest, a ghostly candelabra). Not a model of the ride, track, building or scenery",
+           "show": "ONE single iconic object that sums up the theme park show \"{n}\" ({p}), the way an emoji would (for example: a firework burst on a stick, a microphone, a tiny spotlight, a parade drum). No stage, no scenery",
+           "dining": "ONE signature dish you would order at \"{n}\" ({p}), plated simply",
+           "snack": "the signature treat \"{n}\" from {p}, on its own"}
+STYLE = ("Studio product photograph. A single small object centered with plenty of empty space around it on a seamless soft warm-cream paper sweep that fills the entire frame edge to edge (no visible backdrop edges, stands, lights or studio equipment), "
          "one large soft key light from the upper left, gentle contact shadow, shallow depth of field, "
-         "subtle film grain, editorial magazine still life, muted pastel palette, square composition. "
+         "subtle film grain, editorial magazine still life, muted pastel palette, simple and minimal, square composition. "
          "No text, no logos, no people, no trademarked characters.")
 made = 0
 for it in cat:
