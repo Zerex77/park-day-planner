@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Sunny">
+<meta name="theme-color" content="#f8f6f2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)">
+<title>Sunny · Park Day Concierge</title>
+<link rel="apple-touch-icon" href="../icon-180.png"><link rel="icon" href="../icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>:root{--ink:#141419;--ink2:rgba(20,20,25,.58);--ink3:rgba(20,20,25,.34);--hair:rgba(20,20,25,.08);
+--glass:rgba(255,255,255,.52);--glass2:rgba(255,255,255,.72);--rim:rgba(255,255,255,.85);--shadow:0 12px 40px -12px rgba(30,30,60,.22),0 2px 6px rgba(30,30,60,.05);
+--accent:#ef6f5e;--paper:#f8f6f2;--serif:"Instrument Serif","Times New Roman",serif;--sans:"Inter",-apple-system,system-ui,sans-serif;
+--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1);
+--spring-soft:linear(0,.06 4%,.24 9%,.53 16%,.82 25%,.96 33%,1.02 41%,1.03 49%,1.01 62%,1);
+--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root{--ink:#f4f2ee;--ink2:rgba(244,242,238,.6);--ink3:rgba(244,242,238,.34);--hair:rgba(255,255,255,.09);--glass:rgba(40,40,48,.46);--glass2:rgba(52,52,60,.72);--rim:rgba(255,255,255,.14);--shadow:0 16px 40px -12px rgba(0,0,0,.6);--paper:#0b0b0f}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font:15px/1.45 var(--sans);font-feature-settings:"cv11","ss01","ss03";-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+body.nogl{background:radial-gradient(120% 80% at 20% 0%,#fde6dc,transparent 60%),radial-gradient(100% 70% at 100% 30%,#e3e4fb,transparent 60%),var(--paper)}
+.serif{font-family:var(--serif);font-weight:400;letter-spacing:-.01em}
+/* ---------- liquid glass ---------- */
+.glass{position:relative;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);box-shadow:var(--shadow),inset 0 1px 0 var(--rim),inset 0 0 0 .5px var(--rim)}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(120px 60px at var(--gx,30%) var(--gy,0%),rgba(255,255,255,.55),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.18),transparent 40%);mix-blend-mode:soft-light;opacity:.9}
+@media (prefers-color-scheme:dark){.glass::after{opacity:.35}}
+.press{transition:transform .5s var(--spring)}.press:active{transform:scale(.94);transition-duration:.12s}
+/* ---------- top bar ---------- */
+#app{position:fixed;inset:0;z-index:1;transform-origin:50% 40%;transition:transform .7s var(--spring),filter .5s,opacity .5s}
+#top{position:fixed;z-index:5;left:12px;right:12px;top:calc(var(--safe-t) + 10px);height:48px;border-radius:24px;display:flex;align-items:center;gap:8px;padding:0 6px 0 16px}
+#tripBtn{font-weight:600;font-size:14px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34%;text-align:left}
+#dots{flex:1;display:flex;justify-content:center;align-items:center;gap:5px;overflow:hidden}
+#dots button{width:7px;height:7px;border-radius:9px;background:var(--c,var(--ink3));opacity:.45;transition:width .55s var(--spring),opacity .3s;flex:none}
+#dots button.on{width:22px;opacity:1}#dots button.add{background:none;box-shadow:inset 0 0 0 1.4px var(--ink3)}
+.ib{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;color:var(--ink)}.ib svg{width:19px;height:19px}
+.ib:hover{background:var(--hair)}
+/* ---------- day pager ---------- */
+#pager{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#pager::-webkit-scrollbar{display:none}
+.day{flex:none;width:100vw;height:100%;scroll-snap-align:center;scroll-snap-stop:always;position:relative}
+.thread{height:100%;overflow-y:auto;overflow-x:hidden;padding:calc(var(--safe-t) + 84px) 0 calc(var(--safe-b) + 170px);scrollbar-width:none;-webkit-mask:linear-gradient(transparent calc(var(--safe-t) + 58px),#000 calc(var(--safe-t) + 96px),#000 calc(100% - 150px),transparent calc(100% - 60px))}
+.thread::-webkit-scrollbar{display:none}
+.col{max-width:620px;margin:0 auto;padding:0 20px}
+.hero{transform:translateX(calc(var(--d,0) * -70px));opacity:calc(1 - var(--ad,0) * .8);padding:8px 0 14px}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);display:flex;gap:8px;align-items:center}
+.kicker .cd{padding:2px 8px;border-radius:9px;background:var(--hair);letter-spacing:.02em;text-transform:none;font-weight:600}
+.hero h1{font:400 clamp(44px,13vw,68px)/.92 var(--serif);letter-spacing:-.025em;margin:10px 0 14px;cursor:pointer}
+.hero h1 em{font-style:italic;color:var(--ink2)}
+.parkbtn{display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:16px;padding:7px 14px 7px 8px;border-radius:22px}
+.parkbtn i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--pc) 45%,color-mix(in srgb,var(--pc),#000 30%));box-shadow:0 2px 6px color-mix(in srgb,var(--pc),transparent 50%)}
+.parkbtn svg{width:12px;opacity:.5}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--ink2);padding:5px 11px;border-radius:14px;background:var(--hair)}
+.pill[hidden]{display:none}.pill b{color:var(--ink);font-weight:600}.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.glance{display:flex;gap:8px;margin:18px -20px 0;padding:4px 20px 8px;overflow-x:auto;scrollbar-width:none}
+.glance::-webkit-scrollbar{display:none}
+.glance .g{flex:none;width:58px;text-align:center;font-size:10.5px;font-weight:600;color:var(--ink2);animation:pop .7s var(--spring) both;animation-delay:calc(var(--i)*40ms)}
+.glance .art{width:58px;height:58px;border-radius:16px;margin-bottom:4px}
+.glance .g.done .art{filter:grayscale(1) opacity(.5)}
+/* ---------- art ---------- */
+.art{position:relative;overflow:hidden;border-radius:18px;background:var(--hair);isolation:isolate;flex:none}
+.art svg,.art img,.art canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.art img{opacity:0;transition:opacity .4s}.art.ai img{opacity:1}.art.ai svg{opacity:0}
+.art canvas.rv{z-index:2;transition:opacity .35s}.art canvas.rv.done{opacity:0}
+.art.revealing svg,.art.revealing img{opacity:0}
+.art::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.4);pointer-events:none;z-index:3}
+/* ---------- messages ---------- */
+.msgs{display:flex;flex-direction:column;gap:14px;padding-top:8px}
+.msg{max-width:100%;animation:rise .7s var(--spring) both}
+.msg.u{align-self:flex-end;max-width:82%;padding:10px 15px;border-radius:20px 20px 6px 20px;font-weight:500;background:var(--ink);color:var(--paper);box-shadow:0 8px 20px -10px rgba(0,0,0,.4)}
+.msg.a{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start}
+.orb{width:26px;height:26px;border-radius:50%;margin-top:1px;background:conic-gradient(from var(--a,0deg),var(--pc),#ffd6a0,#c9b8ff,var(--pc));animation:spin 8s linear infinite;box-shadow:inset 0 -3px 6px rgba(0,0,0,.15),inset 0 2px 3px rgba(255,255,255,.7),0 3px 10px -2px color-mix(in srgb,var(--pc),transparent 40%);position:relative}
+.orb::after{content:"";position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(255,255,255,0) 60%)}
+.thinking .orb{animation:spin 1.6s linear infinite,breathe 1.2s ease-in-out infinite}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}@keyframes breathe{50%{transform:scale(1.18)}}
+.atext{font-size:16px;line-height:1.5;letter-spacing:-.005em;padding-top:2px}
+.atext .w{display:inline;animation:ink .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ink{0%{opacity:0;filter:blur(6px);color:var(--pc)}60%{opacity:1;filter:blur(0);color:color-mix(in srgb,var(--pc),var(--ink) 50%)}100%{color:var(--ink)}}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.step{font-size:12px;font-weight:600;color:var(--ink3);display:inline-flex;align-items:center;gap:5px}
+.step svg{width:12px}
+.step.live{background:linear-gradient(90deg,var(--ink3) 0%,var(--ink3) 35%,var(--pc) 50%,var(--ink3) 65%,var(--ink3) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 1.4s linear infinite}
+@keyframes sheen{from{background-position:120% 0}to{background-position:-120% 0}}
+.cards{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.cards>*{animation:pop .8s var(--spring) both;animation-delay:calc(var(--i,0)*70ms + 80ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.9)}}
+/* item card */
+.icard{display:flex;align-items:center;gap:13px;padding:9px 12px 9px 9px;border-radius:24px;text-align:left;width:100%}
+.icard .art{width:62px;height:62px;border-radius:17px}
+.icard .b{flex:1;min-width:0}.icard .t{font-weight:600;font-size:15px;line-height:1.25;letter-spacing:-.01em}
+.icard .s{font-size:12.5px;color:var(--ink2);margin-top:2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tag{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.ll{font-size:10.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#7a5cff,#c94bff);padding:1px 6px;border-radius:6px;letter-spacing:.02em}
+.wait{min-width:46px;text-align:center;font-variant-numeric:tabular-nums}.wait b{display:block;font:400 26px/1 var(--serif)}.wait span{font-size:10px;font-weight:600;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase}
+.wait.down b{font:600 12px/1.2 var(--sans);color:#e0533f}
+.icard.gone{opacity:.45}.icard.gone .t{text-decoration:line-through}
+/* plan card */
+.plan{padding:6px;border-radius:26px}
+.prow{display:flex;align-items:center;gap:12px;padding:6px 8px;border-radius:18px;width:100%;text-align:left}
+.prow:hover{background:var(--hair)}
+.prow .art{width:42px;height:42px;border-radius:12px}.prow .tm{width:66px;white-space:nowrap;font-size:12.5px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
+.prow .t{flex:1;font-weight:600;font-size:14.5px;min-width:0}
+.empty{padding:14px;color:var(--ink2);font-size:14px}
+/* waits grid */
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wchip{padding:12px 14px;border-radius:20px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.wchip b{font:400 30px/1 var(--serif)}.wchip b small{font:600 11px var(--sans);color:var(--ink3);margin-left:3px}
+.wchip span{font-size:12.5px;font-weight:600;line-height:1.25;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* sparkline */
+.spark{padding:14px 16px 10px;border-radius:24px}.spark .hd{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:8px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:64px}.bars i{flex:1;border-radius:4px 4px 2px 2px;background:var(--hair);height:calc(var(--h)*1%);transform-origin:bottom;animation:grow .9s var(--spring) both;animation-delay:calc(var(--i)*25ms)}
+.bars i.best{background:var(--pc)}.bars i.worst{background:color-mix(in srgb,var(--ink) 30%,transparent)}
+@keyframes grow{from{transform:scaleY(0)}}
+.axis{display:flex;justify-content:space-between;font-size:10px;color:var(--ink3);font-weight:600;margin-top:4px}
+/* crowd */
+.crowd{padding:14px 16px;border-radius:24px}.crowd .row{display:flex;justify-content:space-between;align-items:baseline}.crowd b{font:400 34px/1 var(--serif)}
+.meter{display:flex;gap:4px;margin-top:10px}.meter i{flex:1;height:8px;border-radius:4px;background:var(--hair);animation:pop .6s var(--spring) both;animation-delay:calc(var(--i)*35ms)}.meter i.on{background:var(--c)}
+/* picks */
+.picks{display:flex;gap:10px;overflow-x:auto;margin:0 -20px 0 -56px;padding:4px 20px 6px 56px;scrollbar-width:none;scroll-snap-type:x proximity}
+.picks::-webkit-scrollbar{display:none}
+.pk{flex:none;width:138px;scroll-snap-align:start;border-radius:22px;padding:6px 6px 10px;text-align:left;position:relative}
+.pk .art{width:126px;height:126px;border-radius:17px}.pk .t{font-weight:600;font-size:13px;line-height:1.25;margin:8px 4px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pk .sub{font-size:11.5px;color:var(--ink2);margin:2px 4px 0}
+.pk .plus{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;z-index:4;font-size:20px;font-weight:400;line-height:1;transition:transform .5s var(--spring),background .3s}
+.pk.added .plus{transform:rotate(360deg);background:var(--ink);color:var(--paper)}
+/* ---------- dock & composer ---------- */
+#dock{position:fixed;z-index:5;left:0;right:0;bottom:0;padding:0 12px calc(var(--safe-b) + 12px);pointer-events:none}
+#dock>*{pointer-events:auto;max-width:620px;margin-left:auto;margin-right:auto}
+#chips{display:flex;gap:7px;overflow-x:auto;padding:4px 4px 10px;scrollbar-width:none;mask:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 20px),transparent)}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font-size:13.5px;font-weight:600;padding:9px 15px;border-radius:19px;white-space:nowrap;animation:pop .6s var(--spring) both;animation-delay:calc(var(--i)*45ms)}
+#composer{display:flex;align-items:center;gap:6px;height:56px;border-radius:28px;padding:0 7px 0 20px}
+#msg{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;font-weight:500}#msg::placeholder{color:var(--ink3)}
+#send{width:42px;height:42px;border-radius:21px;background:var(--ink);color:var(--paper);display:grid;place-items:center;transition:transform .5s var(--spring),opacity .3s}
+#send svg{width:18px}#send:disabled{opacity:.25;transform:scale(.85)}
+#composer.busy #send{background:conic-gradient(from var(--a),var(--pc),#c9b8ff,#ffd6a0,var(--pc));animation:spin 1.2s linear infinite}
+/* ---------- new-day page ---------- */
+.parks{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:20px}
+.ptile{border-radius:22px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:22px;min-height:112px;justify-content:space-between}
+.ptile i{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--pc) 45%,color-mix(in srgb,var(--pc),#000 35%));box-shadow:0 6px 14px -4px color-mix(in srgb,var(--pc),transparent 30%)}
+.ptile span{font-weight:600;font-size:14px;line-height:1.2}
+.ptile.on{outline:2px solid var(--ink)}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:14px}.field label{font-size:12px;font-weight:600;color:var(--ink2);letter-spacing:.04em;text-transform:uppercase}
+.inp{appearance:none;-webkit-appearance:none;border:0;outline:0;border-radius:16px;padding:13px 15px;font-size:16px;font-weight:500;background:var(--glass2);box-shadow:inset 0 0 0 .5px var(--hair);width:100%;max-width:100%;min-height:48px}
+.cta{display:inline-flex;justify-content:center;align-items:center;gap:8px;height:52px;padding:0 26px;border-radius:26px;background:var(--ink);color:var(--paper);font-weight:600;font-size:15.5px;margin-top:18px;width:100%}
+.ghost{height:46px;border-radius:23px;padding:0 18px;font-weight:600;background:var(--hair);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+/* ---------- sheet ---------- */
+#scrim{position:fixed;inset:0;z-index:20;background:rgba(10,10,20,.22);opacity:0;pointer-events:none;transition:opacity .4s}
+#scrim.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;z-index:21;left:8px;right:8px;bottom:8px;max-width:600px;margin:0 auto;border-radius:34px;padding:10px 20px calc(var(--safe-b) + 20px);max-height:88dvh;overflow:auto;transform:translateY(calc(100% + 80px));transition:transform .7s var(--spring);background:color-mix(in srgb,var(--paper) 88%,transparent);scrollbar-width:none}
+#sheet.on{transform:translateY(var(--drag,0px))}#sheet.dragging{transition:none}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--ink3);margin:2px auto 12px;opacity:.5}
+.sh-art{width:100%;aspect-ratio:1.25;border-radius:26px}
+.sh-title{font:400 36px/1 var(--serif);letter-spacing:-.02em;margin:16px 0 4px}
+.sh-sub{color:var(--ink2);font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sh-row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.sh-row>*{flex:1}
+.tog{height:46px;border-radius:23px;font-weight:600;font-size:14px;background:var(--hair);transition:background .3s,color .3s,transform .5s var(--spring)}
+.tog.on{background:var(--ink);color:var(--paper)}
+.danger{color:#d4432f}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.fact{padding:12px 14px;border-radius:18px;background:var(--hair)}.fact small{display:block;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}.fact b{font:400 24px/1.1 var(--serif)}
+/* ---------- catalog (magazine) ---------- */
+#catalog{position:fixed;inset:0;z-index:10;overflow-y:auto;opacity:0;pointer-events:none;transform:scale(1.08);transition:opacity .45s,transform .8s var(--spring);scrollbar-width:none}
+#catalog::-webkit-scrollbar{display:none}
+body.cat #catalog{opacity:1;pointer-events:auto;transform:none}
+body.cat #app{transform:scale(.82);filter:blur(10px);opacity:0;pointer-events:none}
+body.cat #dock{opacity:0!important;pointer-events:none!important;transform:translateY(30px)}#dock{transition:opacity .35s,transform .6s var(--spring)}
+body.pinching #app{transition:none}
+.mast{padding:calc(var(--safe-t) + 74px) 22px 10px;max-width:980px;margin:0 auto}
+.mast .vol{font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:8px}
+.mast h1{font:400 clamp(64px,19vw,150px)/.86 var(--serif);letter-spacing:-.04em;margin:18px 0 6px}
+.mast h1 em{color:var(--ink2)}
+.mast p{font-size:15px;color:var(--ink2);max-width:420px;margin:8px 0 0}
+.spread{max-width:980px;margin:0 auto;padding:34px 22px 8px}
+.spread .sh{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:end;border-top:1px solid var(--hair);padding-top:18px;margin-bottom:16px;cursor:pointer}
+.spread .num{grid-row:span 2;font:italic 400 84px/.8 var(--serif);letter-spacing:-.04em;color:var(--pc)}
+.spread .dt{font:400 30px/1 var(--serif);letter-spacing:-.02em}.spread .pk2{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.mgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 14px}
+@media (min-width:700px){.mgrid{grid-template-columns:repeat(4,1fr)}}
+.fig{margin:0;cursor:pointer;opacity:0;transform:translateY(24px);transition:opacity .6s,transform .9s var(--spring)}
+.fig.in{opacity:1;transform:none}
+.fig .art{width:100%;aspect-ratio:4/5;border-radius:6px;box-shadow:0 18px 30px -18px rgba(20,20,40,.5)}
+.fig.feat{grid-column:span 2}.fig.feat .art{aspect-ratio:16/11}
+.fig figcaption{margin-top:9px}.fig .tm{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.fig .tt{font:400 21px/1.08 var(--serif);letter-spacing:-.01em;margin-top:3px}.fig.feat .tt{font-size:30px}
+.fig:active .art{transform:scale(.97);transition:transform .2s}
+.opend{color:var(--ink2);font:italic 400 22px var(--serif);padding:8px 0 20px}
+#catClose{position:fixed;z-index:11;top:calc(var(--safe-t) + 12px);right:14px;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;opacity:0;transform:scale(.5);transition:opacity .3s,transform .6s var(--spring);pointer-events:none}
+body.cat #catClose{opacity:1;transform:none;pointer-events:auto}
+.colophon{text-align:center;color:var(--ink3);font-size:12px;padding:40px 0 calc(var(--safe-b) + 60px);letter-spacing:.1em;text-transform:uppercase}
+/* ---------- misc ---------- */
+#toast{position:fixed;z-index:30;left:50%;top:calc(var(--safe-t) + 66px);transform:translate(-50%,-20px) scale(.9);opacity:0;padding:10px 18px;border-radius:20px;font-weight:600;font-size:14px;transition:all .6s var(--spring);pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.hint{font-size:12px;color:var(--ink3);text-align:center;margin-top:26px;letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style></head><body>
+<canvas id="bg"></canvas>
+<div id="app">
+ <header id="top" class="glass"><button id="tripBtn" class="press"></button><div id="dots"></div><button id="catBtn" class="ib press" aria-label="Trip catalog"></button></header>
+ <main id="pager"></main>
+</div>
+<div id="dock"><div id="chips"></div><form id="composer" class="glass" autocomplete="off"><input id="msg" placeholder="Ask Sunny anything…" enterkeyhint="send"><button id="send" aria-label="Send"></button></form></div>
+<section id="catalog"><div id="catScroll"></div></section><button id="catClose" class="glass press" aria-label="Close catalog"></button>
+<div id="scrim"></div><div id="sheet" class="glass"></div><div id="toast" class="glass"></div>
+<script>/* ===================== core: state, sync, live park data ===================== */
+const DB_URL="https://park-day-planner-default-rtdb.firebaseio.com";
+const AGENT_URL="";            // paste the Cloudflare Worker URL here to switch on the Claude concierge
+const ART_BASE="../art/";       // AI studio images live here once the art pipeline has run
+const WT_API="https://api.themeparks.wiki/v1";
+const L=s=>s.split("|");
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nk=s=>String(s||"").toLowerCase().replace(/[™®©]/g,"").replace(/^the\s+/,"").replace(/[^a-z0-9]+/g,"");
+const uid=()=>Date.now().toString(36).slice(-4)+Math.random().toString(36).slice(2,8);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const today=()=>iso(new Date());
+const addDays=(s,n)=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()+n);return iso(d)};
+const daysUntil=s=>Math.round((new Date(s+"T12:00")-new Date(today()+"T12:00"))/864e5);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const fmtDate=(d,o={weekday:"long",month:"long",day:"numeric"})=>d?new Date(d+"T12:00").toLocaleDateString(undefined,o):"";
+const fmtTime=t=>{if(!t)return"";const[h,m]=t.split(":").map(Number);return`${(h%12)||12}:${String(m).padStart(2,"0")} ${h<12?"am":"pm"}`};
+const toM=t=>{const[h,m]=t.split(":").map(Number);return h*60+m},toT=m=>`${String(Math.floor(m/60)%24).padStart(2,"0")}:${String(Math.round(m%60)).padStart(2,"0")}`;
+const hr12=h=>`${h%12||12} ${h<12?"am":"pm"}`;
+const DISNEY=new Set(["Magic Kingdom","EPCOT","Hollywood Studios","Animal Kingdom"]);
+const PARK_HUE={"Magic Kingdom":[.98,.47,.40],"EPCOT":[.43,.39,.98],"Hollywood Studios":[.92,.33,.28],"Animal Kingdom":[.20,.58,.47],"Universal Studios":[.25,.52,.92],"Islands of Adventure":[1,.62,.22],"Epic Universe":[.55,.32,.98],"Volcano Bay":[1,.40,.50],"SeaWorld":[.08,.62,.62],"Aquatica":[.15,.72,.86],"LEGOLAND":[.95,.72,.10],"Pool & rest day":[.75,.52,.85],"Travel day":[.55,.50,.55]};
+
+/* ---------- trip state (same storage + sync as the classic planner, so trips carry over) ---------- */
+const KEY="parkDayPlanner.v3",TKEY="parkDayPlanner.tripId",MKEY="parkDayPlanner.me";
+let me=ls.get(MKEY)||"";
+function norm(x){x=x||{};const arr=v=>Array.isArray(v)?v.filter(Boolean):v&&typeof v==="object"?Object.values(v):[];
+x.trip={name:"",date:"",stay:"disney",...(x.trip||{})};x.trip.party=arr(x.trip.party);x.trip.h=x.trip.h&&typeof x.trip.h==="object"?x.trip.h:{};x.trip.rem=x.trip.rem||{};
+x.days=x.days&&typeof x.days==="object"&&!Array.isArray(x.days)?x.days:Object.fromEntries(arr(x.days).map(d=>[d.id,d]));
+for(const d of Object.values(x.days)){d.park=d.park||"Magic Kingdom";d.date=d.date||"";d.notes=d.notes||"";d.items=arr(d.items).map(i=>({time:"",ll:false,by:"",type:"ride",...i}));d.chat=arr(d.chat)}
+x.pack=x.pack&&typeof x.pack==="object"?x.pack:{};for(const k in x.pack)x.pack[k]=arr(x.pack[k]);
+x.budget={total:0,...(x.budget||{})};x.budget.exp=arr(x.budget.exp);return x}
+let S;try{S=JSON.parse(ls.get(KEY))}catch(e){}
+S=norm(S&&S.trip?S:null);
+let tripId=new URLSearchParams(location.search).get("trip")||ls.get(TKEY)||"";
+const tripUrl=p=>`${DB_URL}/trips/${tripId}${p?"/"+p:""}.json`;
+function persist(path){ls.set(KEY,JSON.stringify(S));if(!tripId)return;let v=S;for(const p of path.split("/"))v=v?.[p];
+fetch(tripUrl(path),{method:v===undefined?"DELETE":"PUT",body:JSON.stringify(v??null)}).catch(()=>{})}
+function connectSync(onChange){if(!tripId||!window.EventSource)return;const es=new EventSource(tripUrl(""));
+const apply=(ev,merge)=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(!m)return;const parts=m.path.split("/").filter(Boolean);
+if(!parts.length){if(m.data)S=merge?{...S,...m.data}:m.data}else{let o=S;for(const p of parts.slice(0,-1))o=o[p]=o[p]&&typeof o[p]==="object"?o[p]:{};const k=parts.at(-1);if(m.data===null)delete o[k];else o[k]=merge&&typeof m.data==="object"?{...(o[k]||{}),...m.data}:m.data}
+S=norm(S);ls.set(KEY,JSON.stringify(S));onChange()};
+es.addEventListener("put",e=>apply(e,false));es.addEventListener("patch",e=>apply(e,true))}
+const daysSorted=()=>Object.values(S.days).sort((a,b)=>(a.date||"9").localeCompare(b.date||"9"));
+
+/* ---------- live park data ---------- */
+const PARK_RE={"Magic Kingdom":/magic kingdom/i,"EPCOT":/epcot/i,"Hollywood Studios":/hollywood studios/i,"Animal Kingdom":/animal kingdom/i,"Universal Studios":/universal studios florida/i,"Islands of Adventure":/islands of adventure/i,"Epic Universe":/epic universe/i,"Volcano Bay":/volcano bay/i,"SeaWorld":/seaworld orlando/i,"Aquatica":/aquatica orlando/i,"LEGOLAND":/legoland florida/i};
+const LIVE={},LIVE_AT={},SHOWS={},HRS={};let IDS=null;
+async function parkIds(){if(IDS)return IDS;const j=await fetch(WT_API+"/destinations").then(r=>r.json());IDS={};
+for(const d of j.destinations||[]){if(!/walt disney world|orlando|florida/i.test(d.name))continue;for(const p of d.parks||[])for(const [k,re] of Object.entries(PARK_RE))if(!IDS[k]&&re.test(p.name))IDS[k]=p.id}return IDS}
+async function liveFor(park,force){if(!PARK_RE[park])return null;if(!force&&LIVE[park]&&Date.now()-LIVE_AT[park]<4*60e3)return LIVE[park];
+try{const ids=await parkIds();const j=await fetch(`${WT_API}/entity/${ids[park]}/live`).then(r=>r.json());const all=j.liveData||[];
+LIVE[park]=all.filter(x=>x.entityType==="ATTRACTION").map(x=>({name:x.name,status:x.status,wait:x.queue?.STANDBY?.waitTime??null,k:nk(x.name),since:x.status==="DOWN"&&x.lastUpdated?Date.parse(x.lastUpdated):null}));
+SHOWS[park]=all.filter(x=>x.entityType==="SHOW").map(x=>({name:x.name,times:(x.showtimes||[]).map(s=>s.startTime).filter(Boolean)}));LIVE_AT[park]=Date.now()}catch(e){}
+return LIVE[park]||null}
+async function hoursFor(park,ds){if(!PARK_RE[park])return"";try{if(!HRS[park]){const ids=await parkIds();HRS[park]=(await fetch(`${WT_API}/entity/${ids[park]}/schedule`).then(r=>r.json())).schedule||[]}}catch(e){return""}
+const day=HRS[park].filter(x=>x.date===ds),op=day.find(x=>x.type==="OPERATING");if(!op)return"";
+const f=s=>new Date(s).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}).replace(":00","").toLowerCase();
+const ex=day.find(x=>x.type==="EXTRA_HOURS"&&x.openingTime<op.openingTime);return`${f(op.openingTime)} – ${f(op.closingTime)}${ex?` · early entry ${f(ex.openingTime)}`:""}`}
+const findLive=(park,name)=>{const L=LIVE[park];if(!L)return null;const k=nk(name);return L.find(x=>x.k===k)||L.find(x=>x.k.length>4&&k.length>4&&(x.k.includes(k)||k.includes(x.k)))||null};
+let HIST=null,LOCS=null;
+async function loadCollected(){try{const [h,l]=await Promise.all([fetch("../data/history.json").then(r=>r.ok?r.json():null),fetch("../data/locations.json").then(r=>r.ok?r.json():null)]);HIST=h;LOCS=l}catch(e){}}
+const fuzzyKey=(obj,name)=>{if(!obj)return null;const k=nk(name);let b=null;for(const key of Object.keys(obj)){const kk=nk(key);if(kk===k)return obj[key];if(!b&&kk.length>5&&k.length>5&&(kk.includes(k)||k.includes(kk)))b=obj[key]}return b};
+function bestTimes(park,name,ds){const r=fuzzyKey(HIST?.parks?.[park],name);if(!r)return null;const d=ds?new Date(ds+"T12:00"):new Date();const a=r[d.getDay()%6===0?"we":"wd"]||r.wd||r.we;if(!a)return null;
+const c=a.map(([s,n])=>n>=3?s/n:null);if(c.filter(v=>v!=null).length<5)return null;let b=-1,w=-1;for(let h=8;h<=22;h++){if(c[h]==null)continue;if(b<0||c[h]<c[b])b=h;if(w<0||c[h]>c[w])w=h}return b<0?null:{c,b,w}}
+
+const PARKS={
+"Magic Kingdom":{c:"#ff6f59",
+r:L("Seven Dwarfs Mine Train|TRON Lightcycle / Run|Space Mountain|Big Thunder Mountain Railroad|Tiana's Bayou Adventure|Pirates of the Caribbean|Haunted Mansion|Peter Pan's Flight|\"it's a small world\"|Jungle Cruise|Buzz Lightyear's Space Ranger Spin|Under the Sea ~ Journey of The Little Mermaid|The Many Adventures of Winnie the Pooh|Dumbo the Flying Elephant|The Barnstormer|Mad Tea Party|Prince Charming Regal Carrousel|The Magic Carpets of Aladdin|Astro Orbiter|Tomorrowland Speedway|Tomorrowland Transit Authority PeopleMover|Walt Disney World Railroad"),
+s:L("Happily Ever After fireworks|Festival of Fantasy Parade|Disney Starlight night parade|Mickey's Magical Friendship Faire|Mickey's PhilharMagic|Monsters, Inc. Laugh Floor|Enchanted Tiki Room|Meet Mickey at Town Square Theater|Meet a princess at Princess Fairytale Hall"),
+f:L("Dole Whip|Mickey premium ice cream bar|Cheshire Cat Tail|Churro|Mickey pretzel"),
+d:L("Cinderella's Royal Table|The Crystal Palace|Be Our Guest Restaurant|Liberty Tree Tavern|The Plaza Restaurant|Pecos Bill Tall Tale Inn and Cafe|Cosmic Ray's Starlight Cafe|Columbia Harbour House|Casey's Corner")},
+"EPCOT":{c:"#6a5cff",
+r:L("Guardians of the Galaxy: Cosmic Rewind|Test Track|Frozen Ever After|Remy's Ratatouille Adventure|Soarin'|Spaceship Earth|Mission: SPACE|The Seas with Nemo & Friends|Living with the Land|Journey Into Imagination with Figment|Gran Fiesta Tour Starring The Three Caballeros"),
+s:L("Nighttime spectacular|Journey of Water, Inspired by Moana|Turtle Talk with Crush|Meet Anna & Elsa|Kidcot Fun Stops around World Showcase"),
+f:L("Croissant doughnut|School bread in Norway|Kakigori in Japan|Festival food booths"),
+d:L("Akershus Royal Banquet Hall|The Garden Grill|Space 220 Restaurant|Le Cellier Steakhouse|Teppan Edo|Regal Eagle Smokehouse|Sunshine Seasons|Connections Eatery")},
+"Hollywood Studios":{c:"#e2523d",
+r:L("Star Wars: Rise of the Resistance|Millennium Falcon: Smugglers Run|Slinky Dog Dash|Mickey & Minnie's Runaway Railway|The Twilight Zone Tower of Terror|Toy Story Mania!|Alien Swirling Saucers|Star Tours – The Adventures Continue|Rock 'n' Roller Coaster Starring The Muppets"),
+s:L("Fantasmic!|Indiana Jones Epic Stunt Spectacular!|Beauty and the Beast – Live on Stage|For the First Time in Forever: A Frozen Sing-Along|Disney Junior dance party|Meet Toy Story friends"),
+f:L("Blue or green milk|Woody's Lunch Box lunch box tarts|Ronto Wrap"),
+d:L("Hollywood & Vine|Sci-Fi Dine-In Theater|50's Prime Time Café|Roundup Rodeo BBQ|Docking Bay 7|Woody's Lunch Box|The Hollywood Brown Derby")},
+"Animal Kingdom":{c:"#2f8a7f",
+r:L("Avatar Flight of Passage|Na'vi River Journey|Expedition Everest|Kilimanjaro Safaris|Kali River Rapids|Wildlife Express Train"),
+s:L("Festival of the Lion King|Finding Nemo: The Big Blue... and Beyond!|Zootopia: Better Zoogether!|Feathered Friends in Flight!|Gorilla Falls Exploration Trail|Maharajah Jungle Trek|Affection Section petting zoo|Tree of Life & Discovery Island trails"),
+f:L("Pongu Lumpia|Night Blossom drink|Mickey pretzel"),
+d:L("Tusker House Restaurant|Yak & Yeti Restaurant|Tiffins|Satu'li Canteen|Flame Tree Barbecue|Rainforest Cafe")},
+"Universal Studios":{c:"#3a7bd5",
+r:L("Harry Potter and the Escape from Gringotts|Hogwarts Express – King's Cross Station|Revenge of the Mummy|TRANSFORMERS: The Ride-3D|The Simpsons Ride|Despicable Me Minion Mayhem|Illumination's Villain-Con Minion Blast|MEN IN BLACK Alien Attack|E.T. Adventure|Race Through New York Starring Jimmy Fallon|Fast & Furious – Supercharged|Trolls Trollercoaster|Kang & Kodos' Twirl 'n' Hurl"),
+s:L("The Bourne Stuntacular|DreamWorks Land character meets|Nighttime lagoon show|Diagon Alley wand shows"),
+f:L("Butterbeer|Lard Lad giant donut|Frozen Butterbeer"),
+d:L("The Leaky Cauldron|Mel's Drive-In|Krusty Burger|Lombard's Seafood Grille|Louie's Italian Restaurant")},
+"Islands of Adventure":{c:"#ff9a2e",
+r:L("Jurassic World VelociCoaster|Hagrid's Magical Creatures Motorbike Adventure|Harry Potter and the Forbidden Journey|Hogwarts Express – Hogsmeade Station|Flight of the Hippogriff|The Amazing Adventures of Spider-Man|The Incredible Hulk Coaster|Skull Island: Reign of Kong|Jurassic Park River Adventure|Pteranodon Flyers|Popeye & Bluto's Bilge-Rat Barges|Dudley Do-Right's Ripsaw Falls|The Cat in the Hat|One Fish, Two Fish, Red Fish, Blue Fish|The High in the Sky Seuss Trolley Train Ride!|Caro-Seuss-el|Doctor Doom's Fearfall|Storm Force Accelatron"),
+s:L("Camp Jurassic play area|If I Ran The Zoo play area|Hogsmeade wand shows|Meet Marvel heroes"),
+f:L("Butterbeer|Pumpkin juice|Honeydukes sweets"),
+d:L("Three Broomsticks|Mythos Restaurant|Thunder Falls Terrace|Confisco Grille|Circus McGurkus Cafe Stoo-pendous")},
+"Epic Universe":{c:"#8a3ffc",
+r:L("Stardust Racers|Constellation Carousel|Mario Kart: Bowser's Challenge|Yoshi's Adventure|Mine-Cart Madness|Harry Potter and the Battle at the Ministry|Monsters Unchained: The Frankenstein Experiment|Curse of the Werewolf|Hiccup's Wing Gliders|Dragon Racer's Rally|Fyre Drill"),
+s:L("The Untrainable Dragon|Le Cirque Arcanus|Power-up band challenges|Meet Toothless"),
+f:L("Butterbeer|Toad's mushroom treats|Viking snacks in Isle of Berk"),
+d:L("Toadstool Cafe|The Burning Blade Tavern|Mead Hall|Pizza Moon|Café L'air De La Sirène|The Blue Dragon Pan-Asian")},
+"Volcano Bay":{c:"#ff5a7a",
+r:L("Krakatau Aqua Coaster|Ko'okiri Body Plunge|Honu ika Moana|Maku Puihi Round Raft Rides|Kopiko Wai Winding River|Waturi Beach wave pool|Taniwha Tubes|Puka Uli Lagoon"),
+s:L("Tot Tiki Reef (little kids)|Runamukka Reef (kids)|Cabana time"),f:L("Dole Whip"),d:L("Kohola Reef Restaurant|Whakawaiwai Eats")},
+"SeaWorld":{c:"#109e93",
+r:L("Mako|Manta|Kraken|Pipeline: The Surf Coaster|Ice Breaker|Penguin Trek|Expedition Odyssey|Journey to Atlantis|Infinity Falls|Super Grover's Box Car Derby|Elmo's Choo-Choo Train|Abby's Flower Tower|Sky Tower"),
+s:L("Orca Encounter|Dolphin Days|Sea Lion & Otter Spotlight|Sesame Street Party Parade|Dolphin Cove|Stingray Lagoon|Sea Lion feeding"),f:L("Funnel cake|Ice cream at Sweet Sailin' Candy"),d:L("Sharks Underwater Grill|Sesame Street dining|Seafire Grill|Lakeside Grill")},
+"Aquatica":{c:"#1fb5d6",
+r:L("Ray Rush|Ihu's Breakaway Falls|Taumata Racer|Riptide Race|Roa's Rapids|Loggerhead Lane|Walhalla Wave|Tassie's Twister|Cutback Cove wave pool"),
+s:L("Kata's Kookaburra Cove (little kids)|Walkabout Waters (kids)|Dolphin Plunge viewing"),f:L("Funnel cake"),d:L("Mango Market|Waterside Grill")},
+"LEGOLAND":{c:"#e8a400",
+r:L("The Dragon|Flying School|LEGO NINJAGO The Ride|The Great LEGO Race|Coastersaurus|The LEGO Movie World: Masters of Flight|Unikitty's Disco Drop|Pirate River Quest|Island in the Sky|Driving School|Junior Driving School|DUPLO Tot Town"),
+s:L("Miniland USA|Water park|Imagination Zone build area|Meet LEGO characters"),f:L("Granny's Apple Fries"),d:L("Fun Town Pizza|Market Restaurant|Burger Kitchen")},
+"Pool & rest day":{c:"#c17ad6",r:L("Pool + splash pad|Nap time|Hotel character breakfast|Mini golf|Movie night at the hotel"),s:L("Disney Springs|Universal CityWalk|Souvenir shopping|Watch fireworks from the hotel"),f:L("Ice cream run"),d:L("Hotel quick-service|Disney Springs dinner|CityWalk dinner")},
+"Travel day":{c:"#7a6475",r:L("Pack the car or bags|Grocery or snack delivery|Check in early with the app|Charge everything"),s:L("Unpack + early night"),f:L(""),d:L("Dinner near the hotel")}};
+
+/* ===== crowd estimates (our own model: season, holidays, school breaks, weekday, park) ===== */
+const nthDow=(y,m,dow,n)=>{const d=new Date(y,m,1);const off=(dow-d.getDay()+7)%7;return new Date(y,m,1+off+(n-1)*7)};
+const lastDow=(y,m,dow)=>{const d=new Date(y,m+1,0);return new Date(y,m,d.getDate()-((d.getDay()-dow+7)%7))};
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);return new Date(y,Math.floor((h+l-7*m+114)/31)-1,((h+l-7*m+114)%31)+1)}
+const HCACHE={};
+function holidays(y){if(HCACHE[y])return HCACHE[y];const w=(d,b,a,lvl,n)=>({s:new Date(d.getFullYear(),d.getMonth(),d.getDate()-b),e:new Date(d.getFullYear(),d.getMonth(),d.getDate()+a),lvl,n});
+const tg=nthDow(y,10,4,4),ea=easter(y);
+return HCACHE[y]=[w(new Date(y,11,25),5,7,10,"Christmas to New Year's"),w(new Date(y,0,1),7,1,10,"New Year's week"),w(tg,5,3,8.5,"Thanksgiving week"),
+w(nthDow(y,1,1,3),2,5,7.5,"Presidents' Day week"),w(ea,8,7,8.5,"Easter week"),w(nthDow(y,0,1,3),2,0,7,"MLK weekend"),w(lastDow(y,4,1),2,0,7,"Memorial Day weekend"),
+w(new Date(y,6,4),3,2,8,"Fourth of July"),w(nthDow(y,8,1,1),2,0,6.5,"Labor Day weekend"),w(nthDow(y,9,1,2),2,0,6.5,"Columbus Day weekend"),w(nthDow(y,10,1,1),2,8,6.5,"Fall break week")]}
+const MONTH=[4.5,5,6,5.5,5,6.5,6.5,4.5,3,5,5,5.5];
+const PARKADJ={"Magic Kingdom":.5,"EPCOT":.2,"Hollywood Studios":.4,"Animal Kingdom":-.6,"Universal Studios":0,"Islands of Adventure":.3,"Epic Universe":1,"Volcano Bay":0,"SeaWorld":-.8,"Aquatica":-.6,"LEGOLAND":-1.2};
+const WATER=new Set(["Volcano Bay","Aquatica"]);
+function crowd(ds,park){const d=new Date(ds+"T12:00"),y=d.getFullYear(),mo=d.getMonth(),dow=d.getDay(),why=[];let v=MONTH[mo];
+if([0,1,7,8].includes(mo)&&v<5)why.push("quieter time of year");
+const md=(mo+1)*100+d.getDate();if(md>=308&&md<=420){v+=.8;why.push("spring break season")}else if(md>=610&&md<=810){v+=.5;why.push("summer break")}
+let hol=null;for(const h of[...holidays(y),...holidays(y+1),...holidays(y-1)])if(d>=h.s&&d<=h.e&&(!hol||h.lvl>hol.lvl))hol=h;
+if(hol){v=Math.max(v,hol.lvl);why.unshift(hol.n)}
+if(dow===6){v+=.8;why.push("Saturday")}else if(dow===0){v+=.3}else if(dow>=2&&dow<=4){v-=.5;why.push("midweek")}
+v+=PARKADJ[park]||0;if(PARKADJ[park]>=.5)why.push(park+" runs busy");if(PARKADJ[park]<=-.6)why.push("usually lighter park");
+if(WATER.has(park)){if(mo>=10||mo<=1){v-=2;why.push("cooler weather")}else if(mo>=5&&mo<=7)v+=1}
+const lvl=Math.max(1,Math.min(10,Math.round(v)));return{lvl,why:why.slice(0,3)}}
+const cband=l=>l<=3?[1,"Light"]:l<=6?[2,"Moderate"]:l<=8?[3,"Busy"]:[4,"Very busy"];
+const CCOL=["","#14a06f","#e8a400","#ff7a3d","#e2523d"];
+const GROUPS=[["Magic Kingdom","EPCOT","Hollywood Studios","Animal Kingdom"],["Universal Studios","Islands of Adventure","Epic Universe"]];
+function lighter(ds,park){const g=GROUPS.find(g=>g.includes(park));if(!g)return null;const me=crowd(ds,park).lvl;let best=null;for(const p of g){if(p===park)continue;const l=crowd(ds,p).lvl;if(l<=me-2&&(!best||l<best.lvl))best={p,lvl:l}}return best}
+
+/* ===== ride heights (inches, checked Nov 2026) ===== */
+const HEIGHTS={"Tomorrowland Speedway":32,"Alien Swirling Saucers":32,"The Barnstormer":35,"Big Thunder Mountain Railroad":38,"Seven Dwarfs Mine Train":38,"Millennium Falcon: Smugglers Run":38,"Slinky Dog Dash":38,"Kali River Rapids":38,
+"Tiana's Bayou Adventure":40,"Mission: SPACE":40,"Soarin'":40,"Test Track":40,"Star Tours – The Adventures Continue":40,"Star Wars: Rise of the Resistance":40,"The Twilight Zone Tower of Terror":40,
+"Guardians of the Galaxy: Cosmic Rewind":42,"Space Mountain":44,"Avatar Flight of Passage":44,"Expedition Everest":44,"TRON Lightcycle / Run":48,"Rock 'n' Roller Coaster Starring The Muppets":48,
+"E.T. Adventure":34,"Trolls Trollercoaster":36,"Despicable Me Minion Mayhem":40,"Fast & Furious – Supercharged":40,"Race Through New York Starring Jimmy Fallon":40,"The Simpsons Ride":40,"TRANSFORMERS: The Ride-3D":40,"Harry Potter and the Escape from Gringotts":42,"MEN IN BLACK Alien Attack":42,"Revenge of the Mummy":48,
+"Flight of the Hippogriff":36,"The Cat in the Hat":36,"Skull Island: Reign of Kong":36,"The High in the Sky Seuss Trolley Train Ride!":36,"Pteranodon Flyers":36,"The Amazing Adventures of Spider-Man":40,"Jurassic Park River Adventure":42,"Popeye & Bluto's Bilge-Rat Barges":42,"Dudley Do-Right's Ripsaw Falls":44,"Hagrid's Magical Creatures Motorbike Adventure":48,"Harry Potter and the Forbidden Journey":48,"Jurassic World VelociCoaster":51,"Doctor Doom's Fearfall":52,"The Incredible Hulk Coaster":54,
+"Yoshi's Adventure":34,"Harry Potter and the Battle at the Ministry":40,"Hiccup's Wing Gliders":40,"Curse of the Werewolf":40,"Mario Kart: Bowser's Challenge":40,"Mine-Cart Madness":40,"Dragon Racer's Rally":48,"Monsters Unchained: The Frankenstein Experiment":48,"Stardust Racers":48,
+"Mako":54,"Manta":54,"Kraken":54,"Pipeline: The Surf Coaster":54,"Ice Breaker":48,"Penguin Trek":42,"Infinity Falls":42,"Journey to Atlantis":42,"Expedition Odyssey":39};
+const HK=Object.fromEntries(Object.entries(HEIGHTS).map(([k,v])=>[nk(k),v]));
+const NOH=new Set(["Hogwarts Express – King's Cross Station","Hogwarts Express – Hogsmeade Station","Illumination's Villain-Con Minion Blast","Kang & Kodos' Twirl 'n' Hurl","Caro-Seuss-el","One Fish, Two Fish, Red Fish, Blue Fish","Storm Force Accelatron","Fyre Drill","Constellation Carousel","Frozen Ever After","Remy's Ratatouille Adventure","Spaceship Earth","Mickey & Minnie's Runaway Railway","Toy Story Mania!","Na'vi River Journey","Kilimanjaro Safaris","Peter Pan's Flight","Haunted Mansion","Pirates of the Caribbean","\"it's a small world\"","Jungle Cruise","Dumbo the Flying Elephant","The Many Adventures of Winnie the Pooh","Under the Sea ~ Journey of The Little Mermaid","Mad Tea Party","Buzz Lightyear's Space Ranger Spin"].map(nk));
+const minH=name=>{const k=nk(name);if(HK[k]!=null)return HK[k];if(NOH.has(k))return 0;for(const [kk,v] of Object.entries(HK))if(kk.length>5&&k.length>5&&(k.includes(kk)||kk.includes(k)))return v;return null};
+const kidH=()=>Object.entries(S.trip.h||{}).filter(([n,v])=>S.trip.party.includes(n)&&+v>0).map(([n,v])=>[n,+v]);
+function fitInfo(name){const m=minH(name);if(m==null)return null;const ks=kidH();return{m,short:ks.filter(([,v])=>v<m).map(([n])=>n),known:ks.length>0}}
+function hBadge(name){const f=fitInfo(name);if(!f)return"";if(f.m===0)return f.known?`<span class="hreq ok">Any height</span>`:"";
+if(f.short.length)return`<span class="hreq sw">${f.m}" · rider switch for ${esc(f.short.join(", "))}</span>`;return`<span class="hreq ${f.known?"ok":""}">${f.m}"${f.known?" · everyone fits":" min"}</span>`}
+
+
+/* ===== starting downtime estimates (used until a ride has 10+ breakdowns logged) =====
+   Disney: per-ride median/mean closure length published by TouringPlans (2018 data).
+   Universal: per-ride median breakdown length from ThemePark Shark (last 30 days, Nov 2026).
+   Everything else: a general 20-minute typical breakdown. */
+const PRIOR={"Pirates of the Caribbean":[21,50,"tp"],"The Many Adventures of Winnie the Pooh":[28,34,"tp"],"Seven Dwarfs Mine Train":[46,55,"tp"],"Space Mountain":[49,58,"tp"],"The Magic Carpets of Aladdin":[15,37,"tp"],"Buzz Lightyear's Space Ranger Spin":[7,20,"tp"],"Peter Pan's Flight":[8,21,"tp"],"Big Thunder Mountain Railroad":[60,71,"tp"],"The Barnstormer":[39,49,"tp"],"Jungle Cruise":[38,59,"tp"],"Haunted Mansion":[13,29,"tp"],"Astro Orbiter":[53,63,"tp"],"Under the Sea ~ Journey of The Little Mermaid":[18,31,"tp"],"Dumbo the Flying Elephant":[52,60,"tp"],"\"it's a small world\"":[15,52,"tp"],
+"Test Track":[22,53,"tp"],"Frozen Ever After":[46,59,"tp"],"Spaceship Earth":[12,27,"tp"],"Journey Into Imagination with Figment":[21,35,"tp"],"Gran Fiesta Tour Starring The Three Caballeros":[33,179,"tp"],"Living with the Land":[13,24,"tp"],"The Seas with Nemo & Friends":[15,35,"tp"],"Mission: SPACE":[11,16,"tp"],"Soarin'":[25,93,"tp"],
+"The Twilight Zone Tower of Terror":[28,50,"tp"],"Toy Story Mania!":[44,51,"tp"],"Star Tours – The Adventures Continue":[29,46,"tp"],
+"Kali River Rapids":[14,45,"tp"],"Na'vi River Journey":[11,38,"tp"],"Expedition Everest":[38,59,"tp"],"Avatar Flight of Passage":[27,72,"tp"],"Kilimanjaro Safaris":[7,30,"tp"],
+"Hagrid's Magical Creatures Motorbike Adventure":[55,0,"tps"],"Jurassic World VelociCoaster":[15,0,"tps"],"Mario Kart: Bowser's Challenge":[20,0,"tps"],"Harry Potter and the Battle at the Ministry":[11,0,"tps"],"Stardust Racers":[11,0,"tps"],"Mine-Cart Madness":[16,0,"tps"]};
+const PK=Object.fromEntries(Object.entries(PRIOR).map(([k,v])=>[nk(k),v]));
+function priorFor(name){const k=nk(name);let p=PK[k];if(!p)for(const [kk,v] of Object.entries(PK))if(kk.length>5&&k.length>5&&(k.includes(kk)||kk.includes(k))){p=v;break}
+const [md,mean,src]=p||[20,0,"default"];const sg=mean>md?Math.min(1.6,Math.max(.5,Math.sqrt(2*Math.log(mean/md)))):1;return{mu:Math.log(md),sg,src,md}}
+const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y};
+const surv=(d,P)=>d<=0?1:.5*(1-erf((Math.log(d)-P.mu)/(P.sg*Math.SQRT2)));
+function priorRemain(el,P){const se=surv(el,P),target=se/2;let lo=el,hi=el+2000;for(let i=0;i<50;i++){const m=(lo+hi)/2;surv(m,P)>target?lo=m:hi=m}return{rem:Math.max(3,lo-el),soon:Math.round((1-surv(el+30,P)/se)*100)}}
+
+/* ===================== studio art: one consistent "product shot" look for every plan item =====================
+   Every item gets a seamless studio sweep, one soft key light from the upper left, a single hero object
+   in the park's palette and a contact shadow. When the AI art pipeline has made a real studio image for
+   an item (art/<slug>.webp), that image is used instead and revealed with the dissolve shader. */
+const slug=s=>String(s||"").toLowerCase().replace(/[™®©'’]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const MOTIFS=[
+ [/castle|princess|royal|cinderella|enchanted|beauty|belle|frozen|anna|elsa|fairy/i,"castle"],
+ [/space mountain|space|mission|rocket|star wars|smuggler|rise of|millennium|test track|astro|buzz|galaxy|alien|spaceship|soarin|men in black|tron/i,"rocket"],
+ [/coaster|mountain|rock ?n|velocicoaster|hagrid|tron|guardians|cosmic|slinky|mine train|expedition|everest|kraken|mako|manta|pipeline|ice breaker|hulk|dragon|jurassic|stardust|monster|revenge|mummy|hollywood rip|incredicoaster|barnstormer|tumble|coaster/i,"coaster"],
+ [/haunt|mansion|ghost|tower of terror|terror|scary|horror|halloween|hex|darkmoor/i,"ghost"],
+ [/peter pan|flight|pirate|boat|river|jungle|cruise|splash|rapids|log|kali|gran fiesta|navi|frozen ever|small world|raft|lazy|ship|seas|water|bay|aquatica|wave|slide/i,"boat"],
+ [/safari|kilimanjaro|gorilla|animal|lion|dinosaur|na'?vi|pandora|tree of life|wildlife|dino/i,"leaf"],
+ [/carousel|teacups|tea cups|dumbo|spin|mad tea|whirl|wheel|swing|flyer|magic carpet|aladdin/i,"carousel"],
+ [/fireworks|happily|luminous|fantasmic|harmonious|night|parade|festival of|cinematic|lights/i,"fireworks"],
+ [/potter|wizard|hogwarts|diagon|gringotts|forbidden|ministry|butterbeer|wand/i,"wand"],
+ [/train|railroad|tram|express|monorail|people ?mover|peoplemover/i,"train"],
+];
+const FOOD=[[/ice cream|sundae|dole|whip|gelato|cone|frozen treat|soft serve/i,"cone"],[/churro|pretzel|bread|bakery|croissant|waffle|donut|beignet|cake|cupcake|cookie|sweet|treat|sugar/i,"pastry"],[/coffee|cafe|joffrey|starbucks|tea|latte|drink|beer|bar|lounge|cantina|butterbeer|cocktail|milk/i,"cup"],[/pizza|pizzeria|trattoria|via napoli/i,"pizza"],[/taco|cantina|mexican|tortilla|cocina|tequila/i,"taco"],[/burger|grill|bbq|smokehouse|chicken|diner|drive-?in|turkey|leg|broiler|fries/i,"burger"]];
+function motifFor(name,type){if(type==="dining"||type==="snack"){for(const [re,m] of FOOD)if(re.test(name))return m;return type==="snack"?"pastry":["plate","cloche","bowl"][hash(name)%3]}
+ if(type==="brk")return"sun";if(type==="show"){for(const [re,m] of MOTIFS)if(m==="fireworks"&&re.test(name))return m;return"stage"}
+ for(const [re,m] of MOTIFS)if(re.test(name))return m;return type==="ride"?"ticket":"star"}
+const HSL=(h,s,l,a=1)=>`hsla(${h},${s}%,${l}%,${a})`;
+function palette(name,park){const base=PARK_HUE[park]||[.6,.6,.6];const r=base[0],g=base[1],b=base[2];const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0;
+ if(mx!==mn){const d=mx-mn;h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}
+ const j=(hash(name)%50)-25;const H=(h+j+360)%360;return{bg:[(H+18)%360,38,90],bg2:[(H+28)%360,30,80],obj:[H,62,56],acc:[(H+150)%360,70,62]}}
+/* objects are drawn in a 200×200 box centred at 100,108, lit from the upper left */
+const OBJ={
+ coaster:(c)=>`<path d="M22 150 C50 150 52 60 82 60 C112 60 104 128 132 128 C152 128 158 92 178 92" fill="none" stroke="${c.o}" stroke-width="9" stroke-linecap="round"/><path d="M22 150 C50 150 52 60 82 60 C112 60 104 128 132 128 C152 128 158 92 178 92" fill="none" stroke="${c.hi}" stroke-width="2.5" stroke-linecap="round" transform="translate(-1.5,-3)"/>${[40,62,82,104,124,146,166].map((x,i)=>`<line x1="${x}" y1="${[132,84,62,96,126,118,96][i]}" x2="${x}" y2="160" stroke="${c.d}" stroke-width="4"/>`).join("")}<rect x="70" y="47" width="26" height="14" rx="5" fill="${c.a}"/><circle cx="76" cy="62" r="3" fill="${c.d}"/><circle cx="90" cy="62" r="3" fill="${c.d}"/>`,
+ castle:(c)=>`<rect x="56" y="88" width="88" height="72" rx="4" fill="${c.o}"/><rect x="40" y="104" width="22" height="56" rx="3" fill="${c.d}"/><rect x="138" y="104" width="22" height="56" rx="3" fill="${c.d}"/><rect x="88" y="58" width="24" height="40" fill="${c.o}"/><path d="M84 60 L100 22 L116 60Z" fill="${c.a}"/><path d="M37 106 L51 76 L65 106Z" fill="${c.a}"/><path d="M135 106 L149 76 L163 106Z" fill="${c.a}"/><path d="M60 90 L72 66 L84 90Z M116 90 L128 66 L140 90Z" fill="${c.a}"/><path d="M88 160 v-26 a12 12 0 0 1 24 0 v26Z" fill="${c.d}"/><rect x="58" y="90" width="8" height="70" fill="${c.hi}" opacity=".35"/>`,
+ rocket:(c)=>`<path d="M100 26 C124 46 128 84 124 128 L76 128 C72 84 76 46 100 26Z" fill="${c.o}"/><path d="M100 26 C90 36 84 52 82 70 L94 70 C94 52 96 38 100 26Z" fill="${c.hi}" opacity=".5"/><circle cx="100" cy="78" r="13" fill="${c.a}" stroke="${c.d}" stroke-width="5"/><path d="M76 104 L54 140 L78 132Z M124 104 L146 140 L122 132Z" fill="${c.d}"/><path d="M84 130 Q100 172 116 130Z" fill="${c.a}"/>`,
+ ghost:(c)=>`<path d="M58 160 L58 84 C58 54 78 36 100 36 C122 36 142 54 142 84 L142 160 L128 148 L114 160 L100 148 L86 160 L72 148Z" fill="#fbfaf7"/><path d="M66 150 L66 86 C66 62 80 46 96 42 C78 52 72 66 72 88 L72 150Z" fill="${c.hi}" opacity=".6"/><ellipse cx="86" cy="86" rx="7" ry="10" fill="${c.d}"/><ellipse cx="114" cy="86" rx="7" ry="10" fill="${c.d}"/><ellipse cx="100" cy="112" rx="8" ry="10" fill="${c.d}" opacity=".7"/>`,
+ boat:(c)=>`<path d="M30 122 L170 122 L150 152 L50 152Z" fill="${c.o}"/><path d="M36 124 L164 124 L160 130 L40 130Z" fill="${c.hi}" opacity=".5"/><line x1="100" y1="40" x2="100" y2="122" stroke="${c.d}" stroke-width="5"/><path d="M104 44 L150 112 L104 112Z" fill="#fbfaf7"/><path d="M96 54 L62 112 L96 112Z" fill="${c.a}"/><path d="M20 166 q20 -10 40 0 t40 0 t40 0 t40 0" fill="none" stroke="${c.a}" stroke-width="5" stroke-linecap="round" opacity=".7"/>`,
+ leaf:(c)=>`<path d="M100 34 C150 52 160 116 104 158 C46 128 52 60 100 34Z" fill="${c.o}"/><path d="M100 40 C96 80 98 120 104 156" fill="none" stroke="${c.d}" stroke-width="4"/><path d="M100 70 L128 58 M99 96 L134 86 M100 120 L130 116 M100 80 L74 68 M100 106 L70 98" stroke="${c.d}" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M96 40 C70 58 64 92 74 122" fill="none" stroke="${c.hi}" stroke-width="5" stroke-linecap="round" opacity=".5"/>`,
+ carousel:(c)=>`<path d="M40 76 L100 34 L160 76Z" fill="${c.o}"/><path d="M40 76 q15 12 30 0 q15 12 30 0 q15 12 30 0 q15 12 30 0" fill="${c.a}"/><rect x="96" y="76" width="8" height="78" fill="${c.d}"/>${[58,142].map(x=>`<line x1="${x}" y1="84" x2="${x}" y2="146" stroke="${c.d}" stroke-width="4"/><ellipse cx="${x}" cy="${x<100?120:112}" rx="16" ry="10" fill="#fbfaf7"/>`).join("")}<ellipse cx="100" cy="156" rx="66" ry="10" fill="${c.o}"/><circle cx="100" cy="32" r="6" fill="${c.a}"/>`,
+ fireworks:(c)=>[[100,78,44,c.a],[58,112,26,c.o],[146,104,30,"#fbfaf7"]].map(([x,y,r,col])=>Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2;return`<line x1="${x+Math.cos(a)*r*.3}" y1="${y+Math.sin(a)*r*.3}" x2="${x+Math.cos(a)*r}" y2="${y+Math.sin(a)*r}" stroke="${col}" stroke-width="4" stroke-linecap="round"/><circle cx="${x+Math.cos(a)*r*1.12}" cy="${y+Math.sin(a)*r*1.12}" r="2.6" fill="${col}"/>`}).join("")).join(""),
+ wand:(c)=>`<line x1="54" y1="156" x2="138" y2="60" stroke="${c.d}" stroke-width="9" stroke-linecap="round"/><line x1="56" y1="150" x2="78" y2="126" stroke="${c.o}" stroke-width="12" stroke-linecap="round"/><path d="M146 26 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6Z" fill="${c.a}"/><circle cx="120" cy="38" r="4" fill="${c.a}"/><circle cx="166" cy="76" r="3" fill="${c.a}"/>`,
+ train:(c)=>`<rect x="40" y="76" width="96" height="56" rx="8" fill="${c.o}"/><rect x="120" y="52" width="36" height="80" rx="6" fill="${c.d}"/><rect x="126" y="60" width="24" height="20" rx="3" fill="#fbfaf7"/><rect x="56" y="54" width="16" height="24" fill="${c.d}"/><path d="M50 54 h28 l-4 -10 h-20Z" fill="${c.a}"/><rect x="44" y="80" width="88" height="8" fill="${c.hi}" opacity=".45"/>${[62,104,140].map(x=>`<circle cx="${x}" cy="140" r="14" fill="${c.d}"/><circle cx="${x}" cy="140" r="5" fill="${c.a}"/>`).join("")}`,
+ ticket:(c)=>`<path d="M36 70 h128 v18 a12 12 0 0 0 0 24 v18 h-128 v-18 a12 12 0 0 0 0 -24Z" fill="${c.o}" transform="rotate(-8 100 100)"/><line x1="72" y1="66" x2="78" y2="136" stroke="#fbfaf7" stroke-width="3" stroke-dasharray="6 6" transform="rotate(-8 100 100)"/><path d="M118 88 l5 12 13 1 -10 8 3 13 -11 -7 -11 7 3 -13 -10 -8 13 -1Z" fill="${c.a}" transform="rotate(-8 100 100)"/>`,
+ stage:(c)=>`<path d="M30 46 h140 v14 h-140Z" fill="${c.d}"/><path d="M30 60 q20 70 4 100 h-4Z M170 60 q-20 70 -4 100 h4Z" fill="${c.o}"/><path d="M36 60 q30 30 64 0 q34 30 64 0" fill="${c.o}"/><rect x="40" y="148" width="120" height="14" rx="3" fill="${c.d}"/><path d="M100 82 l8 18 19 2 -14 13 4 19 -17 -10 -17 10 4 -19 -14 -13 19 -2Z" fill="${c.a}"/>`,
+ star:(c)=>`<path d="M100 34 l18 40 44 5 -33 30 9 43 -38 -22 -38 22 9 -43 -33 -30 44 -5Z" fill="${c.o}"/><path d="M100 34 l18 40 -18 4Z" fill="${c.hi}" opacity=".5"/>`,
+ sun:(c)=>`<circle cx="100" cy="96" r="34" fill="${c.a}"/>${Array.from({length:10},(_,i)=>{const a=i/10*Math.PI*2;return`<line x1="${100+Math.cos(a)*46}" y1="${96+Math.sin(a)*46}" x2="${100+Math.cos(a)*60}" y2="${96+Math.sin(a)*60}" stroke="${c.a}" stroke-width="6" stroke-linecap="round"/>`}).join("")}<path d="M40 160 q30 -22 60 0 q30 22 60 0" fill="none" stroke="${c.o}" stroke-width="6" stroke-linecap="round"/>`,
+ cone:(c)=>`<path d="M76 98 L100 166 L124 98Z" fill="#d9a35b"/><path d="M80 104 L118 104 M84 116 L114 116 M88 128 L110 128" stroke="#b47f3d" stroke-width="2.5"/><circle cx="100" cy="84" r="27" fill="${c.o}"/><circle cx="86" cy="62" r="18" fill="#fbf3e6"/><circle cx="114" cy="66" r="16" fill="${c.a}"/><circle cx="90" cy="76" r="7" fill="#fff" opacity=".5"/><circle cx="100" cy="42" r="6" fill="#e0412f"/>`,
+ pastry:(c)=>`<path d="M48 128 C40 96 70 78 100 80 C130 78 160 96 152 128 C140 146 60 146 48 128Z" fill="#d8a15a"/><path d="M58 112 C66 94 90 88 100 90 C112 88 134 94 142 112" fill="none" stroke="${c.o}" stroke-width="11" stroke-linecap="round"/><path d="M62 104 C74 92 92 88 100 90" fill="none" stroke="#fff" stroke-width="3" opacity=".5"/>${[70,92,112,130].map((x,i)=>`<rect x="${x}" y="${100+(i%2)*6}" width="6" height="3" rx="1.5" fill="${[c.a,"#fff","#e0412f",c.a][i]}" transform="rotate(${i*40} ${x} 100)"/>`).join("")}`,
+ cup:(c)=>`<path d="M62 70 h76 l-8 86 a6 6 0 0 1 -6 6 h-48 a6 6 0 0 1 -6 -6Z" fill="#fbfaf7"/><rect x="66" y="96" width="68" height="30" fill="${c.o}"/><path d="M138 84 a18 18 0 0 1 0 40" fill="none" stroke="#fbfaf7" stroke-width="8"/><path d="M58 62 h84 v10 h-84Z" fill="${c.d}"/><path d="M86 52 q-6 -12 4 -22 M106 52 q-6 -12 4 -22" fill="none" stroke="${c.d}" stroke-width="3" stroke-linecap="round" opacity=".4"/>`,
+ pizza:(c)=>`<path d="M100 166 L46 66 Q100 40 154 66Z" fill="#f2c25c"/><path d="M46 66 Q100 40 154 66 L150 76 Q100 52 50 76Z" fill="#c98a3c"/>${[[96,86],[118,96],[86,112],[104,130],[78,90]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#d23c2c"/>`).join("")}<circle cx="120" cy="120" r="4" fill="${c.d}"/>`,
+ taco:(c)=>`<path d="M36 140 a64 64 0 0 1 128 0Z" fill="#e8b85a"/><path d="M48 120 q14 -16 26 -4 q12 -18 26 -2 q14 -18 26 0 q14 -14 26 6" fill="none" stroke="#5fae4a" stroke-width="9" stroke-linecap="round"/><path d="M60 128 q20 -8 40 0 q20 -8 40 0" fill="none" stroke="#d23c2c" stroke-width="7" stroke-linecap="round"/><path d="M44 136 a58 58 0 0 1 40 -50" fill="none" stroke="#fff" stroke-width="3" opacity=".4"/>`,
+ burger:(c)=>`<path d="M48 96 C48 64 152 64 152 96Z" fill="#dc9a4a"/><rect x="44" y="96" width="112" height="12" rx="6" fill="#5fae4a"/><rect x="48" y="106" width="104" height="18" rx="8" fill="#6b3b22"/><path d="M46 124 h108 l-6 10 h-96Z" fill="#f2c234"/><path d="M48 132 h104 a10 10 0 0 1 -10 14 h-84 a10 10 0 0 1 -10 -14Z" fill="#dc9a4a"/>${[[80,80],[100,74],[120,82]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="3" ry="1.6" fill="#fff6d8"/>`).join("")}`,
+ cloche:(c)=>`<ellipse cx="100" cy="150" rx="70" ry="12" fill="#fbfaf7"/><path d="M42 146 a58 58 0 0 1 116 0Z" fill="${c.o}"/><path d="M54 140 a46 46 0 0 1 30 -42" fill="none" stroke="${c.hi}" stroke-width="6" stroke-linecap="round" opacity=".7"/><rect x="38" y="144" width="124" height="7" rx="3.5" fill="${c.d}"/><circle cx="100" cy="84" r="8" fill="${c.a}"/>`,
+ bowl:(c)=>`<path d="M36 104 h128 a64 56 0 0 1 -128 0Z" fill="${c.o}"/><path d="M44 112 a56 44 0 0 0 40 40" fill="none" stroke="${c.hi}" stroke-width="5" stroke-linecap="round" opacity=".6"/><ellipse cx="100" cy="104" rx="64" ry="12" fill="#f3d9a6"/>${[[78,98,"#5fae4a"],[100,96,"#d23c2c"],[122,100,"#f2c234"],[90,106,"#d23c2c"],[112,106,"#5fae4a"]].map(([x,y,f])=>`<circle cx="${x}" cy="${y}" r="7" fill="${f}"/>`).join("")}<line x1="120" y1="94" x2="160" y2="40" stroke="${c.d}" stroke-width="4" stroke-linecap="round"/><line x1="128" y1="96" x2="166" y2="46" stroke="${c.d}" stroke-width="4" stroke-linecap="round"/>`,
+ plate:(c)=>`<ellipse cx="100" cy="120" rx="66" ry="26" fill="#fbfaf7"/><ellipse cx="100" cy="116" rx="46" ry="16" fill="#efe9df"/><path d="M70 112 q30 -40 60 0Z" fill="${c.o}"/><circle cx="100" cy="96" r="5" fill="${c.a}"/><line x1="24" y1="80" x2="24" y2="150" stroke="${c.d}" stroke-width="5" stroke-linecap="round"/><line x1="176" y1="80" x2="176" y2="150" stroke="${c.d}" stroke-width="5" stroke-linecap="round"/>`,
+};
+function artSVG(name,type,park){const p=palette(name,park),m=motifFor(name,type),c={o:HSL(...p.obj),d:HSL(p.obj[0],48,30),hi:HSL(p.obj[0],70,86),a:HSL(...p.acc)};const id="g"+hash(name+park).toString(36);
+ const tilt=(hash(name)%9)-4;
+ return`<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs>
+<radialGradient id="${id}b" cx=".32" cy=".26" r="1"><stop offset="0" stop-color="${HSL(p.bg[0],p.bg[1],97)}"/><stop offset=".55" stop-color="${HSL(...p.bg)}"/><stop offset="1" stop-color="${HSL(...p.bg2)}"/></radialGradient>
+<linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="${HSL(p.bg2[0],30,40)}" stop-opacity=".18"/></linearGradient>
+<radialGradient id="${id}s"><stop offset="0" stop-color="${HSL(p.bg2[0],40,20)}" stop-opacity=".42"/><stop offset="1" stop-color="${HSL(p.bg2[0],40,20)}" stop-opacity="0"/></radialGradient>
+<linearGradient id="${id}l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>
+<filter id="${id}d" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="5" dy="9" stdDeviation="7" flood-color="${HSL(p.bg2[0],40,18)}" flood-opacity=".28"/></filter>
+<mask id="${id}m"><g transform="rotate(${tilt} 100 108)">${OBJ[m](c)}</g></mask></defs>
+<rect width="200" height="200" fill="url(#${id}b)"/><rect y="120" width="200" height="80" fill="url(#${id}f)"/>
+<ellipse cx="104" cy="168" rx="64" ry="9" fill="url(#${id}s)"/>
+<g filter="url(#${id}d)" transform="rotate(${tilt} 100 108)">${OBJ[m](c)}</g>
+<rect width="200" height="200" fill="url(#${id}l)" mask="url(#${id}m)"/></svg>`}
+/* AI image cache: art/index.json lists which items have a generated studio image */
+let ART_INDEX=null;fetch(ART_BASE+"index.json").then(r=>r.ok?r.json():{}).then(j=>{ART_INDEX=j||{};document.dispatchEvent(new Event("artindex"))}).catch(()=>{ART_INDEX={}});
+const aiArt=name=>ART_INDEX&&ART_INDEX[slug(name)]?ART_BASE+ART_INDEX[slug(name)]:null;
+function artHTML(name,type,park,cls=""){const ai=aiArt(name);
+ return`<div class="art ${cls}" data-art="${esc(name)}" data-type="${type}" data-park="${esc(park)}">${artSVG(name,type,park)}${ai?`<img src="${ai}" alt="" loading="lazy" onload="this.parentNode.classList.add('ai');revealArt(this.parentNode)">`:""}</div>`}
+
+/* ===================== shaders: living backdrop + "developing" image reveal ===================== */
+const FX={hueA:[.98,.47,.40],hueB:[.98,.47,.40],mix:0,glow:0,glowT:0,ripple:-10,rx:.5,ry:.5,dark:matchMedia("(prefers-color-scheme: dark)").matches?1:0,zoom:0,ok:false};
+const VS=`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
+const NOISE=`
+vec3 hash3(vec2 p){vec3 q=vec3(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)),dot(p,vec2(419.2,371.9)));return fract(sin(q)*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
+ float a=dot(hash3(i).xy-.5,f),b=dot(hash3(i+vec2(1,0)).xy-.5,f-vec2(1,0)),c=dot(hash3(i+vec2(0,1)).xy-.5,f-vec2(0,1)),d=dot(hash3(i+vec2(1,1)).xy-.5,f-vec2(1,1));
+ return mix(mix(a,b,u.x),mix(c,d,u.x),u.y)+.5;}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}`;
+const BG_FS=`precision highp float;varying vec2 v;uniform float t,mixv,glow,ripple,dark,zoom;uniform vec2 res,rp;uniform vec3 ca,cb;${NOISE}
+void main(){vec2 uv=v;float asp=res.x/res.y;vec2 q=vec2(uv.x*asp,uv.y);
+ /* liquid ripple when you page days or send a message */
+ float rt=t-ripple;vec2 rc=vec2(rp.x*asp,rp.y);float rd=length(q-rc);float wave=sin(rd*26.-rt*9.)*exp(-rd*2.4)*exp(-rt*1.6)*step(0.,rt);
+ q+=normalize(q-rc+1e-4)*wave*.035;
+ float tt=t*.045;vec2 w=vec2(fbm(q*1.3+tt),fbm(q*1.3-tt+4.));float n=fbm(q*1.6+w*1.4+vec2(tt*2.,-tt));
+ vec3 hue=mix(ca,cb,smoothstep(0.,1.,mixv));
+ vec3 hue2=hue.zxy*.6+hue*.4;
+ vec3 base=mix(vec3(.972,.965,.952),vec3(.045,.047,.06),dark);
+ float b1=smoothstep(.35,.95,n)*(1.-uv.y*.55);float b2=smoothstep(.45,1.,fbm(q*2.1-w+7.))*.8;
+ vec3 col=base;
+ col=mix(col,mix(hue*1.08,hue*.9,dark),b1*mix(.5,.6,dark));
+ col=mix(col,mix(hue2,hue2*.8,dark),b2*mix(.32,.4,dark));
+ /* the "listening" glow that rises behind the composer while the concierge thinks */
+ float g=exp(-pow((uv.y-.02)*3.2,2.))*(.55+.45*sin(uv.x*6.+t*2.4))*glow;col+=mix(hue*.30,hue*.55,dark)*g;
+ col+=vec3(wave*.06);
+ col=mix(col,base,zoom*.35);
+ float gr=hash3(gl_FragCoord.xy+fract(t)*91.).x-.5;col+=gr*.018;
+ gl_FragColor=vec4(col,1.);}`;
+let gl,bgProg,bgU={},bgCanvas,t0=performance.now();
+function mkProg(g,fs){const sh=(type,src)=>{const s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(s));return s};
+ const p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,VS));g.attachShader(p,sh(g.FRAGMENT_SHADER,fs));g.linkProgram(p);
+ const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);
+ const loc=g.getAttribLocation(p,"p");g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,2,g.FLOAT,false,0,0);return p}
+function initBG(){bgCanvas=$("bg");try{gl=bgCanvas.getContext("webgl",{antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:false});bgProg=mkProg(gl,BG_FS);gl.useProgram(bgProg);
+ for(const n of["t","mixv","glow","ripple","dark","zoom","res","rp","ca","cb"])bgU[n]=gl.getUniformLocation(bgProg,n);FX.ok=true}catch(e){console.warn("webgl off",e);document.body.classList.add("nogl");return}
+ const size=()=>{const d=Math.min(devicePixelRatio,1.5)*.5;bgCanvas.width=innerWidth*d;bgCanvas.height=innerHeight*d;gl.viewport(0,0,bgCanvas.width,bgCanvas.height)};size();addEventListener("resize",size);
+ matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",e=>FX.dark=e.matches?1:0);
+ const frame=()=>{if(!document.hidden){const t=(performance.now()-t0)/1000;FX.glow+=(FX.glowT-FX.glow)*.06;
+  gl.uniform1f(bgU.t,t);gl.uniform1f(bgU.mixv,FX.mix);gl.uniform1f(bgU.glow,FX.glow);gl.uniform1f(bgU.ripple,FX.ripple);gl.uniform1f(bgU.dark,FX.dark);gl.uniform1f(bgU.zoom,FX.zoom);
+  gl.uniform2f(bgU.res,bgCanvas.width,bgCanvas.height);gl.uniform2f(bgU.rp,FX.rx,FX.ry);gl.uniform3fv(bgU.ca,FX.hueA);gl.uniform3fv(bgU.cb,FX.hueB);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+  requestAnimationFrame(frame)};frame()}
+function ripple(x,y){FX.ripple=(performance.now()-t0)/1000;FX.rx=x/innerWidth;FX.ry=1-y/innerHeight}
+
+/* --- "developing" reveal: an image resolves out of coloured noise, like it's being generated --- */
+const RV_FS=`precision highp float;varying vec2 v;uniform sampler2D img;uniform float t;uniform vec3 tint;uniform vec2 res;${NOISE}
+void main(){vec2 uv=vec2(v.x,1.-v.y);float e=t*t*(3.-2.*t);
+ float block=mix(28.,1.,smoothstep(0.,.85,e));vec2 px=floor(uv*res/block)*block/res+block*.5/res;
+ vec4 sharp=texture2D(img,uv);vec4 blocky=texture2D(img,px);
+ float n=fbm(uv*5.+t*.6);float front=e*1.25-.12;float m=smoothstep(front-.12,front,n);
+ vec3 noiseC=mix(tint,vec3(1.),hash3(floor(uv*res/6.)+floor(t*24.)).x*.5);
+ vec3 col=mix(blocky.rgb,sharp.rgb,smoothstep(.55,1.,e));
+ col=mix(col,noiseC,m*(1.-e*.6));
+ float edge=smoothstep(.1,0.,abs(n-front))*(1.-e);col+=vec3(.9,.8,1.)*edge*.9*vec3(.6+.4*sin(uv.x*20.+t*8.),.8,1.);
+ float a=mix(.0,1.,smoothstep(0.,.08,t));gl_FragColor=vec4(col,a);}`;
+let rvGL,rvProg,rvU={},rvCanvas,rvQ=Promise.resolve();
+function svgToImage(svg,size){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.width=size;im.height=size;
+ im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.replace("<svg ",`<svg width="${size}" height="${size}" `))})}
+function revealArt(el){if(!FX.ok||!el||el.dataset.rev||matchMedia("(prefers-reduced-motion: reduce)").matches)return;el.dataset.rev=1;
+ rvQ=rvQ.then(()=>runReveal(el)).catch(e=>console.warn(e))}
+async function runReveal(el){if(!rvCanvas){rvCanvas=document.createElement("canvas");rvGL=rvCanvas.getContext("webgl",{premultipliedAlpha:false});rvProg=mkProg(rvGL,RV_FS);rvGL.useProgram(rvProg);
+ for(const n of["img","t","tint","res"])rvU[n]=rvGL.getUniformLocation(rvProg,n);const tx=rvGL.createTexture();rvGL.bindTexture(rvGL.TEXTURE_2D,tx);
+ for(const [k,v] of [[rvGL.TEXTURE_MIN_FILTER,rvGL.LINEAR],[rvGL.TEXTURE_MAG_FILTER,rvGL.LINEAR],[rvGL.TEXTURE_WRAP_S,rvGL.CLAMP_TO_EDGE],[rvGL.TEXTURE_WRAP_T,rvGL.CLAMP_TO_EDGE]])rvGL.texParameteri(rvGL.TEXTURE_2D,k,v)}
+ const r=el.getBoundingClientRect();if(!r.width)return;const size=Math.round(Math.min(512,r.width*Math.min(devicePixelRatio,2)));
+ const ai=el.querySelector("img");let src;if(el.classList.contains("ai")&&ai?.complete){src=ai}else src=await svgToImage(el.querySelector("svg").outerHTML,size);
+ rvCanvas.width=rvCanvas.height=size;rvGL.viewport(0,0,size,size);rvGL.texImage2D(rvGL.TEXTURE_2D,0,rvGL.RGBA,rvGL.RGBA,rvGL.UNSIGNED_BYTE,src);
+ const out=document.createElement("canvas");out.className="rv";out.width=out.height=size;el.appendChild(out);const c2=out.getContext("2d");el.classList.add("revealing");
+ const hue=PARK_HUE[el.dataset.park]||[.7,.6,.9];rvGL.uniform3fv(rvU.tint,hue);rvGL.uniform2f(rvU.res,size,size);rvGL.uniform1i(rvU.img,0);
+ const dur=2000,s=performance.now();await new Promise(done=>{const f=()=>{const t=Math.min(1,(performance.now()-s)/dur);rvGL.uniform1f(rvU.t,t);rvGL.drawArrays(rvGL.TRIANGLE_STRIP,0,4);c2.clearRect(0,0,size,size);c2.drawImage(rvCanvas,0,0);
+  if(t<1)requestAnimationFrame(f);else done()};f()});
+ el.classList.remove("revealing");out.classList.add("done");setTimeout(()=>out.remove(),400)}
+
+/* ===================== the concierge: tools + brain ===================== */
+const AGENT_NAME="Sunny";
+const TYPE_LABEL={ride:"Ride",show:"Show",dining:"Dining",snack:"Treat",brk:"Break",other:"Plan"};
+
+/* ---- resolve a spoken name to something real at this park ---- */
+function catalogFor(park){const P=PARKS[park]||{r:[],s:[],f:[],d:[]};const out=[];
+const push=(n,t)=>{if(n&&!out.some(o=>nk(o.n)===nk(n)))out.push({n,t})};
+P.r.forEach(n=>push(n,"ride"));P.s.forEach(n=>push(n,"show"));P.d.forEach(n=>push(n,"dining"));P.f.forEach(n=>push(n,"snack"));
+for(const [n,v] of Object.entries(LOCS?.[park]?.rides||{}))push(n,v[2]==="R"?"dining":v[2]==="S"?"show":"ride");
+(LIVE[park]||[]).forEach(x=>push(x.name,"ride"));return out}
+const STOP=new Set(["the","a","an","and","of","to","at","on","in","for","my","our","we","i","me","please","add","put","ride","show","can","could","you","with","what","whats","is","how","long","wait","when","best","time","go","do","it","its","that","this","some","get","lets","let","us","want","wanna","like","to","be","are","there","about","around"]);
+function resolveName(park,text){const words=nk(text)?text.toLowerCase().replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(w=>w&&!STOP.has(w)):[];
+if(!words.length)return null;const t=nk(text);let best=null;
+for(const c of catalogFor(park)){const k=nk(c.n);let score=0;
+if(t.includes(k)&&k.length>3)score=100+k.length;
+else{const cw=c.n.toLowerCase().replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(w=>w.length>2&&!STOP.has(w));const hit=cw.filter(w=>words.some(x=>x===w||(x.length>4&&(x.startsWith(w)||w.startsWith(x)))));
+if(hit.length)score=hit.length*20+(hit.length===cw.length?15:0)+hit.join("").length/4}
+if(score>(best?.score||0))best={...c,score}}
+return best&&best.score>=20?best:null}
+function parseTime(text){const s=text.toLowerCase();
+if(/rope\s*drop|park open|first thing|opening/.test(s))return"09:00";if(/\bnoon\b/.test(s))return"12:00";if(/breakfast/.test(s))return"08:30";if(/\blunch\b/.test(s))return"12:00";if(/\bdinner\b/.test(s))return"18:00";if(/fireworks|tonight/.test(s)&&!/\d/.test(s))return"21:00";
+const m=s.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?\b/);if(!m||(+m[1]>12&&!m[2]&&!m[3]))return null;let h=+m[1],mi=+(m[2]||0);const ap=m[3]?m[3][0]:null;
+if(!ap&&!m[2]&&!/\bat\b|\baround\b|o'?clock/.test(s))return null;if(ap==="p"&&h<12)h+=12;if(ap==="a"&&h===12)h=0;if(!ap&&h<8)h+=12;if(h>23)return null;return`${String(h).padStart(2,"0")}:${String(mi).padStart(2,"0")}`}
+function findItem(day,text){let best=null;for(const it of day.items){const k=nk(it.t);let sc=0;const t=nk(text);if(t.includes(k))sc=100;else{const ws=it.t.toLowerCase().split(/\W+/).filter(w=>w.length>3&&!STOP.has(w));const hit=ws.filter(w=>text.toLowerCase().includes(w));sc=hit.length*25}if(sc>(best?.sc||0))best={it,sc}}return best&&best.sc>=25?best.it:null}
+
+/* ---- tools (the same functions back the Claude concierge and the built-in one) ---- */
+const TOOLS={
+ get_day_plan:{d:"List what's planned for this day, in time order.",p:{},
+  run:(day)=>{const it=[...day.items].sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));return{text:it.length?it.map(x=>`${x.time?fmtTime(x.time):"anytime"} · ${x.t} (${x.type}${x.ll?", Lightning Lane":""})`).join("\n"):"Nothing planned yet.",cards:[{type:"plan"}]}}},
+ add_to_plan:{d:"Add a ride, show, dining reservation, treat or break to this day.",p:{name:{type:"string"},type:{type:"string",enum:["ride","show","dining","snack","brk","other"]},time:{type:"string",description:"24h HH:MM, optional"},lightning_lane:{type:"boolean"}},req:["name"],
+  run:(day,a)=>{const r=resolveName(day.park,a.name);const name=r?.n||a.name;const type=a.type||r?.t||"other";
+   if(day.items.some(x=>nk(x.t)===nk(name)))return{text:`${name} is already on the plan.`,cards:[]};
+   const it={id:uid(),t:name,type,time:a.time||"",ll:!!a.lightning_lane,d:false,by:me||"",fx:!!a.time};day.items.push(it);persist("days/"+day.id);
+   return{text:`Added ${name}${it.time?" at "+fmtTime(it.time):""}.`,cards:[{type:"item",id:it.id,fresh:true}]}}},
+ remove_from_plan:{d:"Remove something from this day.",p:{name:{type:"string"}},req:["name"],
+  run:(day,a)=>{const it=findItem(day,a.name);if(!it)return{text:`Couldn't find "${a.name}" on this day.`,cards:[]};day.items=day.items.filter(x=>x!==it);persist("days/"+day.id);return{text:`Removed ${it.t}.`,cards:[]}}},
+ set_time:{d:"Change the time of something already planned.",p:{name:{type:"string"},time:{type:"string",description:"24h HH:MM"}},req:["name","time"],
+  run:(day,a)=>{const it=findItem(day,a.name);if(!it)return{text:`Couldn't find "${a.name}".`,cards:[]};it.time=a.time;it.fx=true;persist("days/"+day.id);return{text:`${it.t} is now at ${fmtTime(a.time)}.`,cards:[{type:"item",id:it.id}]}}},
+ set_park:{d:"Change which park this day is at.",p:{park:{type:"string",enum:Object.keys(PARKS)}},req:["park"],
+  run:(day,a)=>{day.park=a.park;persist("days/"+day.id);return{text:`This day is now at ${a.park}.`,cards:[],repaint:true}}},
+ live_waits:{d:"Current posted standby waits. Give a ride for one wait, or nothing for the shortest waits right now.",p:{ride:{type:"string"}},
+  run:async(day,a)=>{const L=await liveFor(day.park,true);if(!L)return{text:"Live waits aren't available right now.",cards:[]};
+   if(a.ride){const r=resolveName(day.park,a.ride);const x=findLive(day.park,r?.n||a.ride);if(!x)return{text:`No live data for ${a.ride}.`,cards:[]};
+    if(x.status==="DOWN"){const e=downEstimate(day.park,x);return{text:`${x.name} is temporarily down (${e}).`,cards:[{type:"wait",name:x.name}]}}
+    return{text:x.status!=="OPERATING"?`${x.name} is closed right now.`:`${x.name}: ${x.wait??"walk-on"} min.`,cards:[{type:"wait",name:x.name}]}}
+   const open=L.filter(x=>x.status==="OPERATING"&&x.wait!=null).sort((p,q)=>p.wait-q.wait);if(!open.length)return{text:`Nothing's posting waits at ${day.park} right now — it may be closed.`,cards:[]};
+   return{text:"Shortest now: "+open.slice(0,6).map(x=>`${x.name} ${x.wait}m`).join(", "),cards:[{type:"waits"}]}}},
+ best_time:{d:"Historically shortest and busiest hour for a ride.",p:{ride:{type:"string"}},req:["ride"],
+  run:(day,a)=>{const r=resolveName(day.park,a.ride);const n=r?.n||a.ride;const b=bestTimes(day.park,n,day.date);
+   if(!b)return{text:`Not enough history for ${n} yet — first hour after opening and the last two hours are usually shortest.`,cards:[]};
+   return{text:`${n}: usually shortest around ${hr12(b.b)} (~${Math.round(b.c[b.b])} min), busiest around ${hr12(b.w)} (~${Math.round(b.c[b.w])}).`,cards:[{type:"best",name:n}]}}},
+ crowd_forecast:{d:"Estimated crowd level (1-10) for this day's park and lighter parks nearby.",p:{},
+  run:(day)=>{if(!day.date||!PARKADJ.hasOwnProperty(day.park))return{text:"No crowd estimate for this day.",cards:[]};const c=crowd(day.date,day.park),[,nm]=cband(c.lvl),alt=lighter(day.date,day.park);
+   return{text:`${nm} (${c.lvl}/10)${c.why.length?" — "+c.why.join(", "):""}.${alt?` ${alt.p} looks lighter that day (${alt.lvl}/10).`:""}`,cards:[{type:"crowd"}]}}},
+ ride_height_check:{d:"Minimum height for a ride and who in the party is tall enough.",p:{ride:{type:"string"}},req:["ride"],
+  run:(day,a)=>{const r=resolveName(day.park,a.ride);const n=r?.n||a.ride;const f=fitInfo(n);if(!f)return{text:`I don't have a height requirement for ${n}.`,cards:[]};
+   if(f.m===0)return{text:`${n} has no height requirement — everyone can ride.`,cards:[]};
+   return{text:`${n} needs ${f.m}".${f.known?f.short.length?` ${f.short.join(" and ")} ${f.short.length>1?"are":"is"} too short — use rider switch.`:" Everyone in your crew is tall enough.":" Add your kids' heights and I'll check them."}`,cards:[]}}},
+ park_hours:{d:"Opening hours for this day's park.",p:{},run:async(day)=>{const h=await hoursFor(day.park,day.date||today());return{text:h?`${day.park}: ${h}.`:"Hours aren't published for that date yet.",cards:[]}}},
+ find_dining:{d:"Restaurants and snack spots at this park, optionally matching a word.",p:{query:{type:"string"}},
+  run:(day,a)=>{const q=nk(a.query||"");const list=catalogFor(day.park).filter(c=>c.t==="dining"||c.t==="snack").filter(c=>!q||nk(c.n).includes(q)).slice(0,8);
+   return{text:list.length?list.map(c=>c.n).join(", "):"No matches.",cards:list.length?[{type:"picks",items:list.map(c=>({n:c.n,t:c.t==="snack"?"snack":"dining"}))}]:[]}}},
+ showtimes:{d:"Today's upcoming showtimes at this park.",p:{},
+  run:async(day)=>{await liveFor(day.park);const sh=(SHOWS[day.park]||[]).map(x=>({...x,up:x.times.filter(s=>Date.parse(s)>Date.now()-3e5)})).filter(x=>x.up.length).sort((a,b)=>Date.parse(a.up[0])-Date.parse(b.up[0])).slice(0,6);
+   const f=s=>new Date(s).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}).toLowerCase();
+   return{text:sh.length?sh.map(x=>`${x.name} ${f(x.up[0])}`).join(", "):"No more shows listed today.",cards:sh.length?[{type:"picks",items:sh.map(x=>({n:x.name,t:"show",sub:f(x.up[0])}))}]:[]}}},
+ plan_route:{d:"Re-time this day's rides in the best order using walking distance and typical waits. Keeps dining, shows and Lightning Lanes fixed.",p:{},
+  run:(day)=>{const r=routeDay(day);if(!r)return{text:"Add at least two rides first.",cards:[]};persist("days/"+day.id);return{text:`Ordered ${r.n} rides — about ${r.wait} min in line and ${r.walk} min walking.`,cards:[{type:"plan"}]}}},
+};
+function downEstimate(park,x){const el=Math.max(0,(Date.now()-(x.since||Date.now()))/60e3);const P=priorFor(x.name),pr=priorRemain(el,P);return`down ${Math.round(el)} min, likely back in ~${Math.max(5,Math.round(pr.rem/5)*5)} min`}
+
+/* ---- tiny route builder: walking + typical waits, works around fixed items ---- */
+const GEN=[.5,.5,.5,.5,.5,.5,.5,.5,.55,.75,.95,1.1,1.2,1.2,1.2,1.15,1.05,.95,.9,.85,.75,.6,.5,.5];
+function expW(park,n,h,ds){const b=bestTimes(park,n,ds);if(b&&b.c[h]!=null)return b.c[h];const x=findLive(park,n);return(x&&x.wait!=null?x.wait/GEN[new Date().getHours()]:20)*GEN[h]}
+const hav=(a,b)=>{const R=6371e3,t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]),s=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(s))};
+function routeDay(day){const park=day.park,loc=n=>fuzzyKey(LOCS?.[park]?.rides,n);let todo=day.items.filter(x=>x.type==="ride"&&!x.ll&&!x.d&&!x.fx);if(todo.length<2)return null;
+const blocks=day.items.filter(x=>x.time&&!todo.includes(x)).map(x=>({s:toM(x.time),e:toM(x.time)+({dining:60,show:30,brk:120}[x.type]||30)}));
+let t=9*60,pos=LOCS?.[park]?.center,walk=0,wait=0,n=0;
+while(todo.length&&t<22*60){const blk=blocks.find(b=>t>=b.s&&t<b.e);if(blk){t=blk.e;continue}const nb=blocks.filter(b=>b.s>t).sort((a,b)=>a.s-b.s)[0];let best=null;
+for(const r of todo){const L=loc(r.t),wk=pos&&L?Math.max(2,Math.round(hav(pos,L)*1.35/65)):8,arr=t+wk,h=Math.min(22,Math.floor(arr/60)),w=expW(park,r.t,h,day.date),later=Math.max(...[1,2,3].map(k=>expW(park,r.t,Math.min(22,h+k),day.date)));
+if(nb&&arr+w+8>nb.s)continue;const sc=wk+w-2*(later-w);if(!best||sc<best.sc)best={r,L,wk,arr,w,sc}}
+if(!best){if(nb){t=nb.e;continue}break}best.r.time=toT(Math.round(best.arr/5)*5);t=best.arr+best.w+8;pos=best.L||pos;walk+=best.wk;wait+=best.w;n++;todo=todo.filter(x=>x!==best.r)}
+return{n,walk:Math.round(walk),wait:Math.round(wait)}}
+
+/* ---- the built-in concierge: understands everyday asks without an AI key ---- */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+async function localBrain(day,text){const s=text.toLowerCase().trim(),out={steps:[],cards:[],text:""};
+const call=async(n,a={})=>{out.steps.push(n);const r=await TOOLS[n].run(day,a);out.cards.push(...(r.cards||[]));if(r.repaint)out.repaint=true;return r};
+const ent=resolveName(day.park,text),time=parseTime(text),hi=me?`, ${me}`:"";
+const PARKNAMES=Object.keys(PARKS).filter(p=>s.includes(p.toLowerCase())||(p==="LEGOLAND"&&/lego/.test(s))||(p==="Islands of Adventure"&&/\bioa\b|islands/.test(s))||(p==="Universal Studios"&&/\busf\b|universal studios/.test(s))||(p==="Hollywood Studios"&&/hollywood|\bhs\b/.test(s))||(p==="Animal Kingdom"&&/animal kingdom|\bak\b/.test(s))||(p==="Magic Kingdom"&&/magic kingdom|\bmk\b/.test(s))||(p==="Epic Universe"&&/\bepic\b/.test(s)));
+if(/^(hi|hey|hello|yo|howdy|good (morning|afternoon|evening))\b/.test(s)&&s.length<30){out.text=pick([`Hey${hi}! Ready to plan ${day.park}? Tell me a ride you can't miss, or ask what's short right now.`,`Hi${hi}! Want me to sketch out the day at ${day.park}, or start with your must-dos?`]);return out}
+if(PARKNAMES.length&&/(switch|change|move|go|going|we'?re at|make (it|this)|instead)/.test(s)&&!ent){const r=await call("set_park",{park:PARKNAMES[0]});out.text=`Done — this day is now a ${PARKNAMES[0]} day. ${pick(["What's first on your list?","Want my rope-drop picks?"])}`;return out}
+if(/(plan|build|order|optimi[sz]e|map out|sort).{0,20}(day|route|morning|rides|it)|best order|best route/.test(s)){const r=await call("plan_route");out.text=r.text.startsWith("Add")?`I need at least two rides to work with. Try “add Space Mountain and Haunted Mansion.”`:`${r.text} Headliners go early while lines are short, and I worked around your reservations.`;return out}
+if(/\b(remove|delete|drop|cancel|scratch|skip)\b/.test(s)){const it=findItem(day,text);if(it){await call("remove_from_plan",{name:it.t});out.text=`${pick(["Gone","Done","Scratched it"])} — ${it.t} is off the plan.`}else out.text="Which one should I take off? Say the name like it shows on your plan.";return out}
+if(/\b(move|change|reschedule|push|switch)\b/.test(s)&&time){const it=findItem(day,text);if(it){await call("set_time",{name:it.t,time});out.text=`Moved ${it.t} to ${fmtTime(time)}.`;return out}}
+if(/(how tall|height|tall enough|can .{0,25} ride|too short)/.test(s)&&ent){const r=await call("ride_height_check",{ride:ent.n});out.text=r.text;return out}
+if(/(best time|when should|when'?s the best|least busy time|shortest time)/.test(s)&&ent){const r=await call("best_time",{ride:ent.n});out.text=r.text;return out}
+if(/(down|broken|closed|not running|breakdown)/.test(s)&&ent){const r=await call("live_waits",{ride:ent.n});out.text=r.text;return out}
+if(/(wait|how long|line|short|quick|walk.?on|right now|what'?s good)/.test(s)&&!/\b(add|put)\b/.test(s)){const r=await call("live_waits",ent?{ride:ent.n}:{});out.text=ent?r.text:r.text.startsWith("Shortest")?`${pick(["Here's what's moving fast","Best bets right now"])} at ${day.park}:`:r.text;return out}
+if(/(crowd|busy|packed|how many people|quiet)/.test(s)){const r=await call("crowd_forecast");out.text=r.text;return out}
+if(/(hours|open|close|closing|opening)/.test(s)&&!ent){const r=await call("park_hours");out.text=r.text;return out}
+if(/(show|parade|fireworks|showtime|entertainment)/.test(s)&&!/\b(add|put)\b/.test(s)&&!ent){const r=await call("showtimes");out.text=r.text.startsWith("No")?r.text:"Coming up today — tap one to add it:";return out}
+if(/(eat|food|hungry|lunch|dinner|breakfast|snack|restaurant|dining|treat)/.test(s)&&(!ent||/\b(find|where|somewhere|hungry|ideas?|options?|good)\b/.test(s))){const q=(s.match(/\b(pizza|burger|tacos?|bbq|chicken|ice cream|pretzel|coffee|sushi|pasta|seafood|buffet)\b/)||[])[1]||"";const r=await call("find_dining",{query:q});out.text=r.cards.length?`A few spots at ${day.park}${q?` for ${q}`:""}:`:`I don't have a ${q} spot listed at ${day.park}.`;return out}
+if(/(what'?s|show me|summary|recap).{0,15}(plan|day|schedule|today)|^plan\??$/.test(s)){const r=await call("get_day_plan");out.text=day.items.length?`Here's your ${day.park} day:`:"Nothing planned yet — tell me a must-do and I'll start the day.";return out}
+if(ent||/\b(add|put|book|schedule|let'?s do|we want|we'?d like)\b/.test(s)){
+ const parts=text.split(/\s*(?:,|\band\b|&|\bthen\b)\s*/i).filter(Boolean),added=[];
+ for(const p of parts){const e=resolveName(day.park,p);if(!e)continue;const tm=parseTime(p)||(parts.length===1?time:null);const ll=/lightning|\bll\b|express/.test(p.toLowerCase());
+  const type=/(lunch|dinner|breakfast|reservation)/.test(p.toLowerCase())&&e.t!=="dining"?e.t:e.t;const r=await call("add_to_plan",{name:e.n,type,time:tm||"",lightning_lane:ll});if(r.text.startsWith("Added"))added.push(e.n)}
+ if(added.length){const f=fitInfo(added[0]);const kids=f&&f.short?.length?` Heads up: ${f.short.join(" & ")} ${f.short.length>1?"are":"is"} under ${f.m}" — rider switch works great here.`:"";
+  const b=added.length===1?bestTimes(day.park,added[0],day.date):null;
+  out.text=`${pick(["Added","Got it","Love that one","On the list"])}${added.length>1?` — ${added.length} things`:""}!${b?` It's usually shortest around ${hr12(b.b)}.`:""}${kids}`;return out}
+ if(out.steps.length){out.text="That's already on your plan.";return out}}
+out.text=pick([`I can add rides, shows and dining to this ${day.park} day, check live waits, find the best time for a ride, or plan the whole route. What sounds good?`,`Try “add Seven Dwarfs at rope drop”, “what's short right now?”, or “plan my day”.`]);return out}
+
+/* ---- Claude concierge (when AGENT_URL is set) ---- */
+const SYSTEM=d=>`You are ${AGENT_NAME}, a warm, upbeat Orlando theme park concierge inside a family trip planner. You're planning ${fmtDate(d.date)||"a park day"} at ${d.park}. Party: ${S.trip.party.join(", ")||"unknown"}${Object.keys(S.trip.h).length?` (kids' heights: ${Object.entries(S.trip.h).map(([n,v])=>n+" "+v+'"').join(", ")})`:""}. Speaking with: ${me||"a parent"}. Today is ${today()}.
+Use tools to read or change the plan and to get live data — never invent waits, heights or hours. Keep replies short (1–3 sentences), friendly and specific, like a friend who knows the parks. Suggest a next step when it helps. Never use markdown headings or bullet lists; the app shows rich cards for tool results.`;
+async function claudeBrain(day,text){const msgs=day.chat.slice(-16).map(m=>({role:m.role,content:m.text||" "}));msgs.push({role:"user",content:text});
+const tools=Object.entries(TOOLS).map(([name,t])=>({name,description:t.d,input_schema:{type:"object",properties:t.p,required:t.req||[]}}));
+const out={steps:[],cards:[],text:""};
+for(let i=0;i<6;i++){const r=await fetch(AGENT_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({system:SYSTEM(day),messages:msgs,tools})});if(!r.ok)throw new Error("agent "+r.status);const j=await r.json();
+ msgs.push({role:"assistant",content:j.content});const uses=j.content.filter(c=>c.type==="tool_use");out.text=j.content.filter(c=>c.type==="text").map(c=>c.text).join("\n").trim()||out.text;
+ if(!uses.length||j.stop_reason!=="tool_use")break;const results=[];
+ for(const u of uses){out.steps.push(u.name);let res;try{res=await TOOLS[u.name].run(day,u.input||{})}catch(e){res={text:"Tool error: "+e.message,cards:[]}}out.cards.push(...(res.cards||[]));if(res.repaint)out.repaint=true;results.push({type:"tool_result",tool_use_id:u.id,content:res.text})}
+ msgs.push({role:"user",content:results})}
+return out}
+async function think(day,text){if(AGENT_URL){try{return await claudeBrain(day,text)}catch(e){console.warn(e)}}return localBrain(day,text)}
+const STEP_LABEL={live_waits:"Checking live waits",best_time:"Looking at wait history",crowd_forecast:"Reading the crowd forecast",ride_height_check:"Checking heights",park_hours:"Getting park hours",find_dining:"Finding food",showtimes:"Checking showtimes",plan_route:"Mapping your route",add_to_plan:"Updating your day",remove_from_plan:"Updating your day",set_time:"Updating your day",set_park:"Switching parks",get_day_plan:"Reading your plan"};
+
+/* ===================== the app ===================== */
+const ICON={grid:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>`,
+up:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`,
+x:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+chev:`<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4.5l3 3 3-3"/></svg>`,
+check:`<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.2 2.2 4.8-5"/></svg>`,
+share:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg>`};
+const PARK_LIST=["Magic Kingdom","EPCOT","Hollywood Studios","Animal Kingdom","Universal Studios","Islands of Adventure","Epic Universe","Volcano Bay","SeaWorld","Aquatica","LEGOLAND","Pool & rest day"];
+const css=c=>`rgb(${c.map(v=>Math.round(v*255)).join(",")})`;
+const pc=park=>css(PARK_HUE[park]||[.6,.6,.7]);
+let cur=0,busy=false,pending=false;const revealed=new Set();
+const pages=()=>[...$("pager").children];
+const dayAt=i=>daysSorted()[i];
+const activeDay=()=>dayAt(cur);
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("on"),1900)}
+const haptic=()=>navigator.vibrate?.(6);
+
+/* ---------- day rendering ---------- */
+function greeting(day){const h=new Date().getHours(),hi=h<12?"Good morning":h<17?"Hey there":"Good evening";const n=me?`, ${me}`:"";
+ if(day.park==="Pool & rest day")return`${hi}${n}! A rest day — love it. Want me to find a character breakfast or a resort-hopping dinner?`;
+ if(!day.items.length)return`${hi}${n}! Let's make ${day.park} amazing. What's the one ride you can't miss? I'll find the best time for it.`;
+ return`${hi}${n}. You've got ${day.items.length} thing${day.items.length>1?"s":""} planned at ${day.park}. Want me to put them in the best order?`}
+function heroHTML(day,i){const n=daysUntil(day.date);const cd=!day.date?"":n===0?"Today":n===1?"Tomorrow":n>1?`in ${n} days`:n===-1?"Yesterday":"";
+ const c=day.date&&PARKADJ.hasOwnProperty(day.park)?crowd(day.date,day.park):null,band=c?cband(c.lvl):null;
+ const items=[...day.items].sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
+ const wd=day.date?fmtDate(day.date,{weekday:"long"}):"Pick a date",md=day.date?fmtDate(day.date,{month:"long",day:"numeric"}):"";
+ return`<div class="hero"><div class="kicker">Day ${i+1}${cd?`<span class="cd">${cd}</span>`:""}</div>
+ <h1 data-act="date">${wd}${md?`<br><em>${md}</em>`:""}</h1>
+ <button class="parkbtn glass press" data-act="park" style="--pc:${pc(day.park)}"><i></i>${esc(day.park)}${ICON.chev}</button>
+ <div class="meta">${c?`<span class="pill" style="--c:${CCOL[band[0]]}"><span class="dot"></span><b>${band[1]}</b> crowds</span>`:""}<span class="pill hrs" data-hrs="${day.id}" hidden></span></div>
+ ${items.length?`<div class="glance">${items.map((it,k)=>`<button class="g ${it.d?"done":""}" style="--i:${k}" data-item="${it.id}">${artHTML(it.t,it.type,day.park)}${it.time?fmtTime(it.time).replace(" ",""):"—"}</button>`).join("")}</div>`:""}</div>`}
+function msgHTML(day,m,k){if(m.role==="user")return`<div class="msg u">${esc(m.text)}</div>`;
+ const steps=[...new Set((m.steps||[]).map(s=>STEP_LABEL[s]).filter(Boolean))];
+ return`<div class="msg a" data-k="${k}"><div class="orb"></div><div><div class="atext">${esc(m.text).replace(/\n/g,"<br>")}</div>${steps.length?`<div class="steps" style="margin-top:6px">${steps.map(s=>`<span class="step">${ICON.check}${s}</span>`).join("")}</div>`:""}
+ ${(m.cards||[]).length?`<div class="cards">${m.cards.map((c,i)=>cardHTML(day,c,i)).join("")}</div>`:""}</div></div>`}
+function threadHTML(day,i){const chat=day.chat.length?day.chat:[{role:"assistant",text:greeting(day)}];
+ return`<div class="thread"><div class="col">${heroHTML(day,i)}<div class="msgs">${chat.map((m,k)=>msgHTML(day,m,k)).join("")}</div></div></div>`}
+function newDayHTML(){const last=daysSorted().at(-1);const next=last?.date?addDays(last.date,1):S.trip.date||today();
+ return`<div class="thread"><div class="col"><div class="hero"><div class="kicker">${daysSorted().length?"Add a day":"Welcome"}</div>
+ <h1>${daysSorted().length?"Another<br><em>park day?</em>":"Let's plan<br><em>your trip.</em>"}</h1></div>
+ <div class="field"><label>Date</label><input class="inp" type="date" id="ndDate" value="${next}"></div>
+ <div class="field"><label>Park</label></div><div class="parks">${PARK_LIST.map((p,k)=>`<button class="ptile glass press${k===0?" on":""}" data-np="${esc(p)}" style="--pc:${pc(p)}"><i></i><span>${esc(p)}</span></button>`).join("")}</div>
+ <button class="cta press" id="ndGo">Start this day</button>
+ <div class="hint">Swipe between days · pinch out to see the whole trip</div></div></div>`}
+function renderAll(){const days=daysSorted();cur=Math.min(cur,days.length);
+ $("pager").innerHTML=days.map((d,i)=>`<section class="day" data-id="${d.id}" style="--pc:${pc(d.park)}">${threadHTML(d,i)}</section>`).join("")+`<section class="day newday" style="--pc:#999">${newDayHTML()}</section>`;
+ renderDots();bindPages();requestAnimationFrame(()=>{$("pager").scrollLeft=cur*innerWidth;onPage(true)});
+ days.forEach((d,i)=>{const th=pages()[i].querySelector(".thread");th.scrollTop=th.scrollHeight;loadHours(d)})}
+function renderDay(id,keepScroll){const days=daysSorted(),i=days.findIndex(d=>d.id===id);if(i<0)return renderAll();const sec=pages()[i];const th=sec.querySelector(".thread");const st=th.scrollTop,atBottom=th.scrollHeight-th.scrollTop-th.clientHeight<80;
+ sec.style.setProperty("--pc",pc(days[i].park));sec.innerHTML=threadHTML(days[i],i);bindPages();const nt=sec.querySelector(".thread");nt.scrollTop=keepScroll&&!atBottom?st:nt.scrollHeight;loadHours(days[i]);paintWaits(days[i]);renderDots();onPage(true)}
+function renderDots(){const days=daysSorted();$("dots").innerHTML=days.map((d,i)=>`<button style="--c:${pc(d.park)}" class="${i===cur?"on":""}" data-go="${i}" aria-label="Day ${i+1}"></button>`).join("")+`<button class="add ${cur===days.length?"on":""}" data-go="${days.length}" aria-label="Add a day"></button>`;
+ $("tripBtn").textContent=S.trip.name||"Our Orlando trip"}
+async function loadHours(day){const el=document.querySelector(`[data-hrs="${day.id}"]`);if(!el||!day.date||daysUntil(day.date)<0||daysUntil(day.date)>30)return;const h=await hoursFor(day.park,day.date);if(h){el.innerHTML=`<b>${esc(h.split(" · ")[0])}</b>`;el.hidden=false}}
+async function paintWaits(day){if(day.date!==today()||!PARK_RE[day.park])return;await liveFor(day.park);
+ document.querySelectorAll(`.day[data-id="${day.id}"] .icard[data-item]`).forEach(el=>{const it=day.items.find(x=>x.id===el.dataset.item);if(!it)return;const x=findLive(day.park,it.t);const w=el.querySelector(".wait");if(!x||!w)return;
+  w.className="wait"+(x.status==="DOWN"?" down":"");w.innerHTML=x.status==="DOWN"?"Down":x.status!=="OPERATING"?"<span>closed</span>":`<b>${x.wait??0}</b><span>min</span>`})}
+
+/* ---------- cards ---------- */
+function cardHTML(day,c,i){const st=`style="--i:${i}"`;
+ if(c.type==="item"){const it=day.items.find(x=>x.id===c.id);if(!it)return`<div class="icard glass gone" ${st}><div class="b"><div class="t">Removed from plan</div></div></div>`;
+  return`<button class="icard glass press" data-item="${it.id}" ${st}>${artHTML(it.t,it.type,day.park,c.fresh&&!revealed.has(it.id)?"fresh":"")}<div class="b"><div class="t">${esc(it.t)}</div><div class="s"><span class="tag">${TYPE_LABEL[it.type]||"Plan"}</span>${it.time?`<span>${fmtTime(it.time)}</span>`:""}${it.ll?`<span class="ll">LL</span>`:""}</div></div><div class="wait"></div></button>`}
+ if(c.type==="plan"){const items=[...day.items].sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
+  return`<div class="plan glass" ${st}>${items.length?items.map(it=>`<button class="prow" data-item="${it.id}">${artHTML(it.t,it.type,day.park)}<span class="tm">${it.time?fmtTime(it.time):"Anytime"}</span><span class="t">${esc(it.t)}</span>${it.ll?`<span class="ll">LL</span>`:""}</button>`).join(""):`<div class="empty">Nothing planned yet.</div>`}</div>`}
+ if(c.type==="waits"){const L=(LIVE[day.park]||[]).filter(x=>x.status==="OPERATING"&&x.wait!=null).sort((a,b)=>a.wait-b.wait).slice(0,6);
+  return`<div class="wgrid" ${st}>${L.map(x=>`<button class="wchip glass press" data-ask="Add ${esc(x.name)}"><b>${x.wait}<small>min</small></b><span>${esc(x.name)}</span></button>`).join("")}</div>`}
+ if(c.type==="wait"){const x=findLive(day.park,c.name);if(!x)return"";return`<div class="icard glass" ${st}>${artHTML(x.name,"ride",day.park)}<div class="b"><div class="t">${esc(x.name)}</div><div class="s"><span class="tag">Live</span><span>updated just now</span></div></div><div class="wait ${x.status==="DOWN"?"down":""}">${x.status==="DOWN"?"Down":x.status!=="OPERATING"?"<span>closed</span>":`<b>${x.wait??0}</b><span>min</span>`}</div></div>`}
+ if(c.type==="best"){const b=bestTimes(day.park,c.name,day.date);if(!b)return"";const hs=[];for(let h=8;h<=22;h++)hs.push(h);const mx=Math.max(...hs.map(h=>b.c[h]||0))||1;
+  return`<div class="spark glass" ${st}><div class="hd"><span>${esc(c.name)}</span><span>typical wait</span></div><div class="bars">${hs.map((h,k)=>`<i style="--h:${Math.max(4,(b.c[h]||0)/mx*100)};--i:${k}" class="${h===b.b?"best":h===b.w?"worst":""}"></i>`).join("")}</div><div class="axis"><span>8a</span><span>noon</span><span>4p</span><span>10p</span></div></div>`}
+ if(c.type==="crowd"){if(!day.date||!PARKADJ.hasOwnProperty(day.park))return"";const cc=crowd(day.date,day.park),[bi,bn]=cband(cc.lvl);
+  return`<div class="crowd glass" ${st}><div class="row"><span><b>${cc.lvl}</b><span style="color:var(--ink3)">/10</span></span><span class="tag">${bn}</span></div><div class="meter" style="--c:${CCOL[bi]}">${Array.from({length:10},(_,k)=>`<i class="${k<cc.lvl?"on":""}" style="--i:${k}"></i>`).join("")}</div></div>`}
+ if(c.type==="picks")return`<div class="picks" ${st}>${c.items.map(p=>{const has=day.items.some(x=>nk(x.t)===nk(p.n));return`<div class="pk glass ${has?"added":""}">${artHTML(p.n,p.t,day.park)}<div class="t">${esc(p.n)}</div><div class="sub">${esc(p.sub||TYPE_LABEL[p.t]||"")}</div><button class="plus glass" data-add="${esc(p.n)}" data-t="${p.t}" aria-label="Add">${has?"✓":"+"}</button></div>`}).join("")}</div>`;
+ return""}
+
+/* ---------- the conversation ---------- */
+function streamInto(el,text){return new Promise(done=>{const words=text.split(/(\s+)/);el.innerHTML="";let i=0;
+ const tick=()=>{if(i>=words.length)return done();const w=words[i++];if(/^\n+$/.test(w)||w.includes("\n"))el.appendChild(document.createElement("br"));else if(/^\s+$/.test(w))el.appendChild(document.createTextNode(" "));else{const s=document.createElement("span");s.className="w";s.textContent=w;el.appendChild(s)}
+  const th=el.closest(".thread");th.scrollTop=th.scrollHeight;setTimeout(tick,/[.!?]$/.test(w)?150:/,$/.test(w)?70:/^\s+$/.test(w)?0:26+Math.random()*22)};tick()})}
+async function send(text){text=text.trim();const day=activeDay();if(!text||busy||!day)return;busy=true;$("composer").classList.add("busy");$("msg").value="";updSend();haptic();
+ const r=$("send").getBoundingClientRect();ripple(r.x+r.width/2,r.y+r.height/2);
+ day.chat.push({role:"user",text,ts:Date.now()});const sec=pages()[cur],box=sec.querySelector(".msgs");
+ box.insertAdjacentHTML("beforeend",`<div class="msg u">${esc(text)}</div><div class="msg a thinking"><div class="orb"></div><div><div class="steps"><span class="step live">Thinking</span></div><div class="atext"></div><div class="cards"></div></div></div>`);
+ const th=sec.querySelector(".thread");th.scrollTo({top:th.scrollHeight,behavior:"smooth"});FX.glowT=1;
+ const node=box.lastElementChild,stepsEl=node.querySelector(".steps");let res;
+ const t0=performance.now();try{res=await think(day,text)}catch(e){res={text:"Hmm, I lost my connection for a second. Try that again?",steps:[],cards:[]}}
+ for(const s of [...new Set(res.steps.map(x=>STEP_LABEL[x]).filter(Boolean))]){stepsEl.innerHTML=`<span class="step live">${s}</span>`;await new Promise(r=>setTimeout(r,520))}
+ if(performance.now()-t0<600)await new Promise(r=>setTimeout(r,600-(performance.now()-t0)));
+ const labels=[...new Set(res.steps.map(x=>STEP_LABEL[x]).filter(Boolean))];stepsEl.innerHTML=labels.map(s=>`<span class="step">${ICON.check}${s}</span>`).join("");if(!labels.length)stepsEl.remove();
+ node.classList.remove("thinking");await streamInto(node.querySelector(".atext"),res.text);
+ const cards=node.querySelector(".cards");cards.innerHTML=res.cards.map((c,i)=>cardHTML(day,c,i)).join("");
+ cards.querySelectorAll(".art.fresh").forEach(a=>{revealArt(a)});res.cards.filter(c=>c.fresh).forEach(c=>revealed.add(c.id));
+ FX.glowT=0;day.chat.push({role:"assistant",text:res.text,steps:res.steps,cards:res.cards.map(c=>({...c,fresh:false})),ts:Date.now()});day.chat=day.chat.slice(-80);persist("days/"+day.id);
+ busy=false;$("composer").classList.remove("busy");updSend();
+ if(res.repaint||res.steps.some(s=>/plan|time|route|park/.test(s)))setTimeout(()=>{renderDay(day.id,false);if(res.repaint)onPage(true)},1600);
+ paintWaits(day);renderChips();th.scrollTo({top:th.scrollHeight,behavior:"smooth"});if(pending){pending=false;renderDay(day.id,true)}}
+function renderChips(){const day=activeDay();const el=$("chips");if(!day){el.innerHTML="";return}
+ const r=day.items.find(x=>x.type==="ride"),now=day.date===today(),c=[];
+ if(!day.items.length){const P=PARKS[day.park];if(P?.r?.length)c.push(`Add ${P.r[0]}`);c.push("What's short right now?","How busy will it be?","Find somewhere to eat")}
+ else{if(day.items.filter(x=>x.type==="ride").length>1)c.push("Plan my day");if(now)c.push("What's short right now?");if(r)c.push(`Best time for ${r.t}`);c.push("Show my day","Find lunch","Any shows today?")}
+ el.innerHTML=c.slice(0,5).map((t,i)=>`<button class="chip glass press" style="--i:${i}" data-ask="${esc(t)}">${esc(t)}</button>`).join("")}
+function updSend(){$("send").disabled=busy||!$("msg").value.trim()}
+
+/* ---------- paging: the backdrop flows between parks as you swipe ---------- */
+function onPage(force){const pg=$("pager"),p=pg.scrollLeft/innerWidth,days=daysSorted();const i=Math.max(0,Math.min(days.length,Math.floor(p))),f=p-i;
+ const h=k=>{const d=days[k];return d?PARK_HUE[d.park]||[.6,.6,.7]:[.72,.7,.78]};FX.hueA=h(i);FX.hueB=h(i+1);FX.mix=f;
+ pages().forEach((el,k)=>{const d=k-p;el.style.setProperty("--d",d.toFixed(3));el.style.setProperty("--ad",Math.min(1,Math.abs(d)).toFixed(3))});
+ const r=Math.round(p);if(r!==cur||force){const changed=r!==cur;cur=r;renderDots();renderChips();const day=activeDay();
+  $("dock").style.opacity=day?1:0;$("dock").style.pointerEvents=day?"":"none";document.documentElement.style.setProperty("--pc",day?pc(day.park):"#999");if(day){paintWaits(day);if(changed)haptic()}}}
+function goTo(i,smooth=true){$("pager").scrollTo({left:i*innerWidth,behavior:smooth?"smooth":"instant"})}
+
+/* ---------- item sheet ---------- */
+function openSheet(html,onBind){const sh=$("sheet");sh.innerHTML=`<div class="grab"></div>`+html;sh.style.setProperty("--drag","0px");$("scrim").classList.add("on");requestAnimationFrame(()=>sh.classList.add("on"));onBind?.(sh);sh.scrollTop=0}
+function closeSheet(){$("sheet").classList.remove("on");$("scrim").classList.remove("on")}
+function itemSheet(day,id){const it=day.items.find(x=>x.id===id);if(!it)return;const b=it.type==="ride"?bestTimes(day.park,it.t,day.date):null,f=it.type==="ride"?fitInfo(it.t):null,x=findLive(day.park,it.t);
+ openSheet(`${artHTML(it.t,it.type,day.park,"sh-art")}<div class="sh-title">${esc(it.t)}</div><div class="sh-sub"><span class="tag">${TYPE_LABEL[it.type]}</span><span>${esc(day.park)}</span>${it.by?`<span>· added by ${esc(it.by)}</span>`:""}</div>
+ <div class="facts">${x&&day.date===today()?`<div class="fact"><small>Now</small><b>${x.status==="DOWN"?"Down":x.status!=="OPERATING"?"Closed":(x.wait??0)+" min"}</b></div>`:""}${b?`<div class="fact"><small>Best time</small><b>${hr12(b.b)}</b></div>`:""}${f&&f.m?`<div class="fact"><small>Height</small><b>${f.m}"</b></div>`:""}</div>
+ ${b?`<div style="margin-top:10px">${cardHTML(day,{type:"best",name:it.t},0)}</div>`:""}
+ <div class="field"><label>Time</label><input class="inp" type="time" id="shTime" value="${it.time||""}"></div>
+ <div class="sh-row"><button class="tog press ${it.ll?"on":""}" id="shLL">Lightning Lane</button><button class="tog press ${it.d?"on":""}" id="shDone">${it.d?"Done ✓":"Mark done"}</button></div>
+ <div class="sh-row"><button class="tog press danger" id="shDel">Remove from day</button></div>`,sh=>{
+ const save=()=>{persist("days/"+day.id);pending=true;if(!busy)renderDay(day.id,true)};
+ sh.querySelector("#shTime").onchange=e=>{it.time=e.target.value;it.fx=!!it.time;save()};
+ sh.querySelector("#shLL").onclick=e=>{it.ll=!it.ll;e.target.classList.toggle("on",it.ll);haptic();save()};
+ sh.querySelector("#shDone").onclick=e=>{it.d=!it.d;e.target.classList.toggle("on",it.d);e.target.textContent=it.d?"Done ✓":"Mark done";haptic();save()};
+ sh.querySelector("#shDel").onclick=()=>{day.items=day.items.filter(y=>y!==it);closeSheet();save();toast(`Removed ${it.t}`)};
+ const a=sh.querySelector(".sh-art");if(a)setTimeout(()=>revealArt(a),250)})}
+function parkSheet(day){openSheet(`<div class="sh-title">Which park?</div><div class="parks">${PARK_LIST.map(p=>`<button class="ptile glass press ${p===day.park?"on":""}" data-sp="${esc(p)}" style="--pc:${pc(p)}"><i></i><span>${esc(p)}</span></button>`).join("")}</div>`,sh=>{
+ sh.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{day.park=b.dataset.sp;persist("days/"+day.id);closeSheet();haptic();const r=b.getBoundingClientRect();ripple(r.x+r.width/2,r.y);renderDay(day.id,true);onPage(true)})})}
+function dateSheet(day){openSheet(`<div class="sh-title">Move this day</div><div class="field"><label>Date</label><input class="inp" type="date" id="sdDate" value="${day.date}"></div><button class="cta press" id="sdGo">Save</button><div class="sh-row"><button class="tog press danger" id="sdDel">Delete this day</button></div>`,sh=>{
+ sh.querySelector("#sdGo").onclick=()=>{day.date=sh.querySelector("#sdDate").value;persist("days/"+day.id);closeSheet();renderAll();cur=daysSorted().indexOf(day);goTo(cur,false)};
+ sh.querySelector("#sdDel").onclick=e=>{if(e.target.dataset.sure){delete S.days[day.id];persist("days/"+day.id);closeSheet();cur=Math.max(0,cur-1);renderAll();toast("Day deleted")}else{e.target.dataset.sure=1;e.target.textContent="Tap again to delete"}}})}
+function menuSheet(){const kids=Object.entries(S.trip.h).map(([n,v])=>`${n} ${v}`).join(", ");
+ openSheet(`<div class="sh-title">Your trip</div><div class="field"><label>Trip name</label><input class="inp" id="mName" value="${esc(S.trip.name)}" placeholder="Our Orlando trip"></div>
+ <div class="field"><label>Your name</label><input class="inp" id="mMe" value="${esc(me)}" placeholder="So Sunny knows who's planning"></div>
+ <div class="field"><label>Kids' heights (inches)</label><input class="inp" id="mKids" value="${esc(kids)}" placeholder="Baker 41, Charlie 38"></div>
+ <button class="cta press" id="mShare">${ICON.share} Invite your crew</button>
+ <div class="sh-row"><a class="ghost" href="../${tripId?"?trip="+tripId:""}" style="text-decoration:none">Classic planner</a></div>
+ <div class="hint">${AGENT_URL?"Sunny is running on Claude.":"Sunny is in built-in mode. Connect an AI key for open-ended chat."}</div>`,sh=>{
+ sh.querySelector("#mName").onchange=e=>{S.trip.name=e.target.value.trim();persist("trip");renderDots()};
+ sh.querySelector("#mMe").onchange=e=>{me=e.target.value.trim();ls.set(MKEY,me)};
+ sh.querySelector("#mKids").onchange=e=>{const h={};for(const m of e.target.value.matchAll(/([A-Za-z][A-Za-z .'-]*?)\s*[:=]?\s*(\d{2,3})/g))h[m[1].trim()]=+m[2];S.trip.h=h;S.trip.party=[...new Set([...S.trip.party,...Object.keys(h)])];persist("trip")};
+ sh.querySelector("#mShare").onclick=shareTrip})}
+async function shareTrip(){if(!tripId){const a=new Uint8Array(18);crypto.getRandomValues(a);tripId=[...a].map(b=>b.toString(36).padStart(2,"0")).join("").slice(0,28);ls.set(TKEY,tripId);
+ await fetch(tripUrl(""),{method:"PUT",body:JSON.stringify(S)}).catch(()=>{});connectSync(onRemote);history.replaceState(null,"","?trip="+tripId)}
+ const url=location.origin+location.pathname+"?trip="+tripId;try{if(navigator.share)await navigator.share({title:S.trip.name||"Our trip",text:"Plan our park days with me",url});else{await navigator.clipboard.writeText(url);toast("Link copied")}}catch(e){}}
+function onRemote(){if(busy){pending=true;return}const id=activeDay()?.id;renderAll();if(id){cur=Math.max(0,daysSorted().findIndex(d=>d.id===id));goTo(cur,false)}}
+
+/* ---------- catalog: the whole trip as a magazine ---------- */
+function buildCatalog(){const days=daysSorted(),n=days.reduce((s,d)=>s+d.items.length,0);
+ const title=S.trip.name||"The Orlando Issue";const [w1,...rest]=title.split(" ");
+ $("catScroll").innerHTML=`<div class="mast"><div class="vol"><span>Vol. ${new Date(days[0]?.date||Date.now()).getFullYear()}</span><span>${days.length} days · ${n} plans</span></div><h1>${esc(w1)}${rest.length?` <em>${esc(rest.join(" "))}</em>`:""}</h1><p>${days.length?`${fmtDate(days[0].date,{month:"long",day:"numeric"})}${days.length>1?" – "+fmtDate(days.at(-1).date,{month:"long",day:"numeric"}):""}. Tap any page to jump into that day.`:"Add a day to start your trip book."}</p></div>`+
+ days.map((d,i)=>{const it=[...d.items].sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
+  return`<section class="spread" style="--pc:${pc(d.park)}"><div class="sh" data-jump="${i}"><div class="num">${String(i+1).padStart(2,"0")}</div><div class="dt">${d.date?fmtDate(d.date,{weekday:"long",month:"long",day:"numeric"}):"Date to come"}</div><div class="pk2">${esc(d.park)}</div></div>
+  ${it.length?`<div class="mgrid">${it.map((x,k)=>`<figure class="fig ${k===0||k%5===4?"feat":""}" data-jump="${i}" data-item="${x.id}">${artHTML(x.t,x.type,d.park)}<figcaption><div class="tm">${x.time?fmtTime(x.time):"Anytime"} · ${TYPE_LABEL[x.type]}</div><div class="tt">${esc(x.t)}</div></figcaption></figure>`).join("")}</div>`:`<div class="opend">An open day — ask Sunny to fill it.</div>`}</section>`}).join("")+`<div class="colophon">${esc(title)} · made with Sunny</div>`;
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{root:$("catalog"),rootMargin:"0px 0px -6% 0px"});
+ $("catScroll").querySelectorAll(".fig").forEach((f,k)=>{f.style.transitionDelay=(k%4)*60+"ms";io.observe(f)})}
+function openCatalog(){if(document.body.classList.contains("cat"))return;buildCatalog();$("app").style.transform="";document.body.classList.add("cat");FX.zoom=1;haptic();closeSheet();
+ const spread=$("catScroll").querySelectorAll(".spread")[cur];$("catalog").scrollTop=spread&&cur>0?spread.offsetTop-60:0}
+function closeCatalog(i,fromEl){if(!document.body.classList.contains("cat"))return;if(i!=null&&i!==cur){goTo(i,false);requestAnimationFrame(()=>onPage(true))}
+ const app=$("app");if(fromEl){const r=fromEl.getBoundingClientRect();app.style.transformOrigin=`${r.x+r.width/2}px ${r.y+r.height/2}px`}else app.style.transformOrigin="50% 40%";
+ document.body.classList.remove("cat");FX.zoom=0;haptic();setTimeout(()=>{app.style.transformOrigin=""},800)}
+
+/* ---------- gestures ---------- */
+function bindGestures(){const app=$("app");let d0=0,s=1;
+ const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ addEventListener("touchstart",e=>{if(e.touches.length===2){d0=dist(e.touches);s=1;document.body.classList.add("pinching")}},{passive:true});
+ addEventListener("touchmove",e=>{if(e.touches.length===2&&d0){s=dist(e.touches)/d0;if(!document.body.classList.contains("cat")){const k=Math.min(1,Math.max(.7,1-(1-s)*.6));app.style.transform=`scale(${k})`;FX.zoom=1-k}else{$("catalog").style.transform=`scale(${Math.max(1,Math.min(1.2,1+(s-1)*.3))})`}e.preventDefault()}},{passive:false});
+ addEventListener("touchend",e=>{if(!d0)return;document.body.classList.remove("pinching");const inCat=document.body.classList.contains("cat");$("catalog").style.transform="";
+  if(!inCat){if(s<.8)openCatalog();else{app.style.transform="";FX.zoom=0}}else if(s>1.22)closeCatalog();d0=0});
+ let acc=0,wt;addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();acc+=e.deltaY;clearTimeout(wt);wt=setTimeout(()=>acc=0,250);
+  if(acc>40&&!document.body.classList.contains("cat")){acc=0;openCatalog()}else if(acc<-40&&document.body.classList.contains("cat")){acc=0;closeCatalog()}},{passive:false});
+ /* glass picks up a little light from your finger */
+ addEventListener("pointermove",e=>{const g=e.target.closest?.(".glass");if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty("--gx",((e.clientX-r.left)/r.width*100).toFixed(0)+"%");g.style.setProperty("--gy",((e.clientY-r.top)/r.height*100).toFixed(0)+"%")},{passive:true});
+ /* drag the sheet down to dismiss */
+ const sh=$("sheet");let y0=null,dy=0;sh.addEventListener("touchstart",e=>{if(sh.scrollTop>0)return;y0=e.touches[0].clientY;dy=0},{passive:true});
+ sh.addEventListener("touchmove",e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0){sh.classList.add("dragging");sh.style.setProperty("--drag",(dy<120?dy:120+(dy-120)*.4)+"px")}},{passive:true});
+ sh.addEventListener("touchend",()=>{if(y0==null)return;sh.classList.remove("dragging");if(dy>110)closeSheet();else sh.style.setProperty("--drag","0px");y0=null});
+ addEventListener("keydown",e=>{if(e.key==="Escape"){if($("sheet").classList.contains("on"))closeSheet();else closeCatalog()}
+  if(document.activeElement?.tagName==="INPUT")return;if(e.key==="ArrowRight")goTo(Math.min(daysSorted().length,cur+1));if(e.key==="ArrowLeft")goTo(Math.max(0,cur-1));if(e.key==="c")document.body.classList.contains("cat")?closeCatalog():openCatalog()})}
+
+/* ---------- wiring ---------- */
+function bindPages(){$("pager").querySelectorAll(".newday").forEach(sec=>{let park=PARK_LIST[0];
+ sec.querySelectorAll("[data-np]").forEach(b=>b.onclick=()=>{park=b.dataset.np;sec.querySelectorAll("[data-np]").forEach(x=>x.classList.toggle("on",x===b));haptic();FX.hueB=PARK_HUE[park]||[.7,.7,.7];FX.mix=1});
+ sec.querySelector("#ndGo").onclick=e=>{const date=sec.querySelector("#ndDate").value||today();const id=uid();S.days[id]={id,date,park,items:[],notes:"",chat:[]};if(!S.trip.date||date<S.trip.date)S.trip.date=date;persist("days/"+id);persist("trip");
+  const r=e.target.getBoundingClientRect();ripple(r.x+r.width/2,r.y);renderAll();cur=daysSorted().findIndex(d=>d.id===id);goTo(cur,false);setTimeout(()=>$("msg").focus({preventScroll:true}),400)}})}
+function init(){$("catBtn").innerHTML=ICON.grid;$("send").innerHTML=ICON.up;$("catClose").innerHTML=ICON.x;
+ initBG();bindGestures();
+ $("pager").addEventListener("scroll",()=>onPage(),{passive:true});addEventListener("resize",()=>goTo(cur,false));
+ $("msg").addEventListener("input",updSend);$("composer").onsubmit=e=>{e.preventDefault();send($("msg").value)};
+ $("catBtn").onclick=openCatalog;$("catClose").onclick=()=>closeCatalog();$("tripBtn").onclick=menuSheet;$("scrim").onclick=closeSheet;
+ document.addEventListener("click",e=>{const t=e.target.closest("[data-ask],[data-item],[data-act],[data-go],[data-add],[data-jump]");if(!t)return;
+  if(t.closest("#catalog")){if(t.dataset.jump!=null)closeCatalog(+t.dataset.jump,t);return}
+  const day=activeDay();
+  if(t.dataset.add!=null&&day){const r=TOOLS.add_to_plan.run(day,{name:t.dataset.add,type:t.dataset.t});const pk=t.closest(".pk");pk?.classList.add("added");t.textContent="✓";haptic();toast(r.text);
+   const g=pk?.querySelector(".art");if(g)revealArt(g);pending=true;setTimeout(()=>{if(!busy){pending=false;renderDay(day.id,true)}},1300);return}
+  if(t.dataset.ask!=null)return send(t.dataset.ask);
+  if(t.dataset.go!=null)return goTo(+t.dataset.go);
+  if(t.dataset.item&&day)return itemSheet(day,t.dataset.item);
+  if(t.dataset.act==="park"&&day)return parkSheet(day);if(t.dataset.act==="date"&&day)return dateSheet(day)});
+ {const ds=daysSorted();const k=ds.findIndex(d=>d.date>=today());cur=k<0?Math.max(0,ds.length-1):k}
+ renderAll();updSend();connectSync(onRemote);
+ loadCollected().then(()=>{const d=activeDay();if(d)renderDay(d.id,true)});
+ document.addEventListener("artindex",()=>{if(Object.keys(ART_INDEX).length)renderAll()});
+ const d=activeDay();if(d&&PARK_RE[d.park])liveFor(d.park)}
+init();
+</script></body></html>

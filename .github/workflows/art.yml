@@ -1,0 +1,21 @@
+name: Studio art
+on:
+  workflow_dispatch:
+    inputs:
+      limit: {description: "How many new images this run", default: "60"}
+permissions: {contents: write}
+jobs:
+  art:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pillow
+      - run: python scripts/art.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ART_LIMIT: ${{ github.event.inputs.limit }}
+      - run: |
+          git config user.name "art-bot"; git config user.email "art-bot@users.noreply.github.com"
+          git add art && (git diff --cached --quiet || git commit -m "Studio art") && git pull --rebase && git push
