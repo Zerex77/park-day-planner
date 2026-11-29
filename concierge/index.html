@@ -514,7 +514,7 @@ const MOTIFS=[
  [/potter|wizard|hogwarts|diagon|gringotts|forbidden|ministry|butterbeer|wand/i,"wand"],
  [/train|railroad|tram|express|monorail|people ?mover|peoplemover/i,"train"],
 ];
-const FOOD=[[/ice cream|sundae|dole|whip|gelato|cone|frozen treat|soft serve/i,"cone"],[/churro|pretzel|bread|bakery|croissant|waffle|donut|beignet|cake|cupcake|cookie|sweet|treat|sugar/i,"pastry"],[/coffee|cafe|joffrey|starbucks|tea|latte|drink|beer|bar|lounge|cantina|butterbeer|cocktail|milk/i,"cup"],[/pizza|pizzeria|trattoria|via napoli/i,"pizza"],[/taco|cantina|mexican|tortilla|cocina|tequila/i,"taco"],[/burger|grill|bbq|smokehouse|chicken|diner|drive-?in|turkey|leg|broiler|fries/i,"burger"]];
+const FOOD=[[/ice cream|ice pop|popsicle|sorbet|icee|slush|sundae|dole|whip|gelato|cone|frozen treat|soft serve/i,"cone"],[/churro|pretzel|bread|bakery|croissant|waffle|donut|beignet|cake|cupcake|cookie|sweet|treat|sugar/i,"pastry"],[/coffee|cafe|joffrey|starbucks|tea|latte|drink|beer|bar|lounge|cantina|butterbeer|cocktail|milk/i,"cup"],[/pizza|pizzeria|trattoria|via napoli/i,"pizza"],[/taco|cantina|mexican|tortilla|cocina|tequila/i,"taco"],[/burger|grill|bbq|smokehouse|chicken|diner|drive-?in|turkey|leg|broiler|fries/i,"burger"]];
 function motifFor(name,type){if(type==="dining"||type==="snack"){for(const [re,m] of FOOD)if(re.test(name))return m;return type==="snack"?"pastry":["plate","cloche","bowl"][hash(name)%3]}
  if(type==="brk")return"sun";if(type==="show"){for(const [re,m] of MOTIFS)if(m==="fireworks"&&re.test(name))return m;return"stage"}
  for(const [re,m] of MOTIFS)if(re.test(name))return m;return type==="ride"?"ticket":"star"}
@@ -692,6 +692,22 @@ const TOOLS={
    if(f.m===0)return{text:`${n} has no height requirement — everyone can ride.`,cards:[]};
    return{text:`${n} needs ${f.m}".${f.known?f.short.length?` ${f.short.join(" and ")} ${f.short.length>1?"are":"is"} too short — use rider switch.`:" Everyone in your crew is tall enough.":" Add your kids' heights and I'll check them."}`,cards:[]}}},
  park_hours:{d:"Opening hours for this day's park.",p:{},run:async(day)=>{const h=await hoursFor(day.park,day.date||today());return{text:h?`${day.park}: ${h}.`:"Hours aren't published for that date yet.",cards:[]}}},
+ find_food:{d:"Where to get a specific dish or treat (e.g. pizza, ice cream, Dole Whip, ICEE, churros). Searches every item on the official menus, at this park first, then the rest of the resort.",p:{query:{type:"string"}},
+  run:async(day,a)=>{await loadMenus();const R=MENUS?.r||{};const stem=w=>w.length>3?w.replace(/(ies)$/,"y").replace(/([sxz]|ch|sh)es$/,"$1").replace(/([^s])s$/,"$1"):w;const tk=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[™®©]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+   const alts=[a.query,...(a.alts||[])].filter(Boolean).map(q=>tk(q).split(" ").filter(w=>w.length>1).map(stem)).filter(x=>x.length);if(!alts.length)return{text:"No matches.",cards:[]};
+   const RES={disney:["Magic Kingdom","EPCOT","Hollywood Studios","Animal Kingdom"],universal:["Universal Studios","Islands of Adventure","Epic Universe","Volcano Bay"],seaworld:["SeaWorld","Aquatica"]};
+   const resort=Object.values(RES).find(L=>L.includes(day.park))||[day.park];
+   const hits=new Map();
+   for(const [n,r] of Object.entries(R)){const base=n.replace(/\s+pick ?up$/i,"").trim();
+    for(const per of r.periods)for(const s of per.s)for(const i of s.i){if(i.note)continue;const own=tk(i.n).split(" ").map(stem).join(" "),all=own+" "+tk((i.d||"")+" "+s.n).split(" ").map(stem).join(" ");
+     const has=(str,ws)=>ws.every(w=>(" "+str+" ").includes(" "+w));if(!alts.some(ws=>has(all,ws)))continue;const sc=alts.some(ws=>has(own,ws))?2:1;
+     let h=hits.get(base);if(!h){h={n:base,park:r.park,items:new Map(),sc:0};hits.set(base,h)}const k=nk(i.n);if(!h.items.has(k))h.items.set(k,{n:i.n,p:i.p,sc});h.sc+=sc}}
+   let L=[...hits.values()];const named=L.filter(h=>[...h.items.values()].some(i=>i.sc===2));L=named.length?named:L.filter(h=>h.items.size>1);
+   const rank=h=>(h.park===day.park?1e4:resort.includes(h.park)?1e3:0)+h.sc;L.sort((x,y)=>rank(y)-rank(x));
+   const here=L.filter(h=>h.park===day.park),near=L.filter(h=>h.park!==day.park&&resort.includes(h.park));
+   const show=(here.length?here:near).slice(0,6);
+   const sub=h=>{const its=[...h.items.values()].sort((a,b)=>b.sc-a.sc);const f=its[0];return`${f.n}${f.p?` $${(+f.p).toFixed(2).replace(/\.00$/,"")}`:""}${its.length>1?` +${its.length-1} more`:""}${h.park!==day.park?` · ${h.park}`:""}`};
+   return{here:here.length,near:near.length,text:show.length?show.map(h=>`${h.n} (${sub(h)})`).join(", "):"No matches.",cards:show.length?[{type:"picks",items:show.map(h=>({n:h.n,t:/ice|cream|whip|icee|churro|cookie|pretzel|treat|snack|popcorn|coffee|pop/i.test(a.query)?"snack":"dining",sub:sub(h),park:h.park}))}]:[]}}},
  find_dining:{d:"Restaurants and snack spots at this park with their style of food (service style, cuisine, price). Optional query matches the name, cuisine or dishes; optional meal (breakfast, lunch or dinner).",p:{query:{type:"string"},meal:{type:"string",enum:["breakfast","lunch","dinner"]}},
   run:async(day,a)=>{await loadMenus();const q=nk(a.query||""),meal=(a.meal||"").toLowerCase();const seen=new Set(),rows=[];
    const consider=(n,t)=>{if(/pick ?up$/i.test(n.replace(/[™®]/g,"").trim()))return;const k=nk(n.normalize("NFD").replace(/[\u0300-\u036f]/g,""));if(seen.has(k))return;seen.add(k);const m=menuInfo(n,day.park);rows.push({n,t,m})};
@@ -741,6 +757,20 @@ if(PARKNAMES.length&&/(switch|change|move|go|going|we'?re at|make (it|this)|inst
 if(/(plan|build|order|optimi[sz]e|map out|sort).{0,20}(day|route|morning|rides|it)|best order|best route/.test(s)){const r=await call("plan_route");out.text=r.text.startsWith("Add")?`I need at least two rides to work with. Try “add Space Mountain and Haunted Mansion.”`:`${r.text} Headliners go early while lines are short, and I worked around your reservations.`;return out}
 if(/\b(remove|delete|drop|cancel|scratch|skip)\b/.test(s.replace(/rope\s*drop/g,""))){const it=findItem(day,text);if(it){await call("remove_from_plan",{name:it.t});out.text=`${pick(["Gone","Done","Scratched it"])} — ${it.t} is off the plan.`}else out.text="Which one should I take off? Say the name like it shows on your plan.";return out}
 if(/\b(move|change|reschedule|push|switch)\b/.test(s)&&time){const it=findItem(day,text);if(it){await call("set_time",{name:it.t,time});out.text=`Moved ${it.t} to ${fmtTime(time)}.`;return out}}
+{const fm=s.match(/\b(?:where(?: can| do| could| would)? (?:i|we)(?: get| find| buy| grab| have)?|where'?s|where is|where are|find(?: me)?|get(?: me)?|craving|i want|we want|i need|anywhere(?: with)?)\s+(?:some |an? |the |good )?(.+?)(?:\s+(?:later|now|today|tonight|here|nearby|near me|please|around here|in the park|at this park|for (?:lunch|dinner|breakfast|dessert|a snack)))*[?.!]*$/);
+ let fq=fm&&fm[1].replace(/\b(to eat|to drink)\b/g,"").trim();
+ const FOODSYN={"ice cream":[["ice cream","soft serve","sundae","gelato","cone","shake","float","dole whip"],["ice pop","sorbet","popsicle","frozen"]],"icee":[["icee","slush","frozen drink"],["frozen","ice pop"]],"coffee":[["coffee","latte","cold brew","espresso","cappuccino"],[]],"popsicle":[["ice pop","popsicle"],["sorbet","ice cream"]],"slushie":[["icee","slush","frozen"],[]],"beer":[["beer","lager","ale","ipa"],[]],"hot dog":[["hot dog","footlong","corn dog"],[]],"chicken nuggets":[["nugget","chicken tender","chicken finger"],[]],"fries":[["fries","french fry"],[]]};
+ if(/^iced?$|^icees?$|^slush(ie|y)?$/.test(fq||""))fq="icee";
+ const isPlace=ent&&/^(ride|show)$/.test(ent.t);
+ if(fq&&/^(quick |good |cheap |healthy |a |some )*(snacks?|treats?|desserts?|something sweet|something cold|a bite|bite to eat|lunch|dinner|breakfast|food|something to eat|places? to eat)$/.test(fq)){const meal=(fq.match(/lunch|dinner|breakfast/)||[])[0]||"";const sn=/snack|treat|dessert|sweet|cold/.test(fq);const r=await call("find_dining",{query:"",meal});if(sn)out.cards.forEach(c=>c.items&&(c.items=c.items.filter(x=>x.t==="snack").concat(c.items.filter(x=>x.t!=="snack")).slice(0,8)));out.text=r.cards.length?`${sn?"Snack and treat spots":`Good ${meal||"food"} spots`} at ${day.park}:`:`I don't have food spots listed for ${day.park} yet.`;return out}
+ if(fq&&fq.length>1&&!isPlace&&!/^(quick |good |cheap |healthy |a |some )*(lunch|dinner|breakfast|food|something( sweet| to eat| cold)?|snacks?|desserts?|treats?|restaurants?|places? to eat|a bite|bite to eat|ride|rides|the bathroom|bathrooms?|restrooms?|wifi|lockers?|strollers?|first aid|shade|water|fast ?pass(es)?|lightning lane.*)$/.test(fq)){
+  const key=Object.keys(FOODSYN).find(k=>fq===k||fq===k+"s"),[strict,rel]=key?FOODSYN[key]:[[],[]];const nice=fq==="icee"?"an ICEE":fq;
+  const r=await call("find_food",{query:fq,alts:strict});
+  if(r.here){out.text=`${pick(["You can get","Here's where to get","Good news, you can get"])} ${nice} at ${day.park}. Tap + to add a stop:`;return out}
+  if(rel.length){const keep=[...out.cards];out.cards.length=0;const r2=await call("find_food",{query:rel[0],alts:rel});
+   if(r2.here){const f0=out.cards[0]?.items?.[0];const dish=(f0?.sub||"").split(/ \$| \+| ·/)[0];out.text=`No ${nice} on the ${day.park} menus, but ${f0?.n||"this spot"} has ${dish||"something close"}.${r.near?` For real ${nice}, these spots are nearby:`:""}`;if(r.near&&keep[0]?.items&&out.cards[0]?.items){out.cards[0].items=out.cards[0].items.concat(keep[0].items).slice(0,6)}return out}out.cards.length=0;out.cards.push(...keep);out.steps.pop()}
+  if(r.near){out.text=`No ${nice} on the ${day.park} menus, but ${r.near===1?"this spot nearby has it":"these spots nearby have it"}:`;return out}
+  out.text=`I couldn't find ${nice} on any official menu at ${day.park} or nearby. Try another name for it, like “soft serve” or “frozen drink”.`;return out}}
 if(/(how tall|height|tall enough|can .{0,25} ride|too short)/.test(s)&&ent){const r=await call("ride_height_check",{ride:ent.n});out.text=r.text;return out}
 if(/(best time|when should|when'?s the best|least busy time|shortest time)/.test(s)&&ent){const r=await call("best_time",{ride:ent.n});out.text=r.text;return out}
 if(/(down|broken|closed|not running|breakdown)/.test(s)&&ent){const r=await call("live_waits",{ride:ent.n});out.text=r.text;return out}
@@ -759,7 +789,7 @@ if(ent||/\b(add|put|book|schedule|let'?s do|we want|we'?d like)\b/.test(s)){
   const b=added.length===1?bestTimes(day.park,added[0],day.date):null;
   out.text=`${pick(["Added","Got it","Love that one","On the list"])}${added.length>1?` — ${added.length} things`:""}!${b?` It's usually shortest around ${hr12(b.b)}.`:""}${kids}`;return out}
  if(out.steps.length){out.text="That's already on your plan.";return out}}
-out.text=pick([`I can add rides, shows and dining to this ${day.park} day, check live waits, find the best time for a ride, or plan the whole route. What sounds good?`,`Try “add Seven Dwarfs at rope drop”, “what's short right now?”, or “plan my day”.`]);return out}
+out.text=pick([`I can add rides, shows and dining to this ${day.park} day, check live waits, find the best time for a ride, or plan the whole route. What sounds good?`,`Try “add Seven Dwarfs at rope drop”, “where can I get a Dole Whip?”, or “plan my day”.`]);return out}
 
 /* ---- Claude concierge (when AGENT_URL is set) ---- */
 const SYSTEM=d=>`You are ${AGENT_NAME}, a warm, upbeat Orlando theme park concierge inside a family trip planner. You're planning ${fmtDate(d.date)||"a park day"} at ${d.park}. Party: ${S.trip.party.join(", ")||"unknown"}${Object.keys(S.trip.h).length?` (kids' heights: ${Object.entries(S.trip.h).map(([n,v])=>n+" "+v+'"').join(", ")})`:""}. Speaking with: ${me||"a parent"}. Today is ${today()}.
@@ -774,7 +804,7 @@ for(let i=0;i<6;i++){const r=await fetch(AGENT_URL,{method:"POST",headers:{"cont
  msgs.push({role:"user",content:results})}
 return out}
 async function think(day,text){if(AGENT_URL){try{return await claudeBrain(day,text)}catch(e){console.warn(e)}}return localBrain(day,text)}
-const STEP_LABEL={live_waits:"Checking live waits",best_time:"Looking at wait history",crowd_forecast:"Reading the crowd forecast",ride_height_check:"Checking heights",park_hours:"Getting park hours",find_dining:"Finding food",showtimes:"Checking showtimes",plan_route:"Mapping your route",add_to_plan:"Updating your day",remove_from_plan:"Updating your day",set_time:"Updating your day",set_park:"Switching parks",get_day_plan:"Reading your plan",virtual_queues:"Checking virtual queues"};
+const STEP_LABEL={live_waits:"Checking live waits",best_time:"Looking at wait history",crowd_forecast:"Reading the crowd forecast",ride_height_check:"Checking heights",park_hours:"Getting park hours",find_dining:"Finding food",showtimes:"Checking showtimes",plan_route:"Mapping your route",add_to_plan:"Updating your day",remove_from_plan:"Updating your day",set_time:"Updating your day",set_park:"Switching parks",get_day_plan:"Reading your plan",virtual_queues:"Checking virtual queues",find_food:"Searching the menus"};
 
 /* ===== Sunny, the mascot: a little sun who blinks, waves, thinks and cheers ===== */
 let SUNNY_N=0;
@@ -866,7 +896,7 @@ function cardHTML(day,c,i){const st=`style="--i:${i}"`;
   return`<div class="spark glass" ${st}><div class="hd"><span>${esc(c.name)}</span><span>typical wait</span></div><div class="bars">${hs.map((h,k)=>`<i style="--h:${Math.max(4,(b.c[h]||0)/mx*100)};--i:${k}" class="${h===b.b?"best":h===b.w?"worst":""}"></i>`).join("")}</div><div class="axis"><span>8a</span><span>noon</span><span>4p</span><span>10p</span></div></div>`}
  if(c.type==="crowd"){if(!day.date||!PARKADJ.hasOwnProperty(day.park))return"";const cc=crowd(day.date,day.park),[bi,bn]=cband(cc.lvl);
   return`<div class="crowd glass" ${st}><div class="row"><span><b>${cc.lvl}</b><span class="of"> / 10</span></span><span class="tag">${bn}</span></div><div class="meter" style="--c:${CCOL[bi]}">${Array.from({length:10},(_,k)=>`<i class="${k<cc.lvl?"on":""}" style="--i:${k}"></i>`).join("")}</div></div>`}
- if(c.type==="picks")return`<div class="picks" ${st}>${c.items.map(p=>{const has=day.items.some(x=>nk(x.t)===nk(p.n));return`<div class="pk glass ${has?"added":""}">${artHTML(p.n,p.t,day.park,"",p.sub||"")}<div class="t">${esc(p.n)}</div><div class="sub">${esc(p.sub||TYPE_LABEL[p.t]||"")}</div><button class="plus glass" data-add="${esc(p.n)}" data-t="${p.t}" aria-label="Add">${has?"✓":"+"}</button></div>`}).join("")}</div>`;
+ if(c.type==="picks")return`<div class="picks" ${st}>${c.items.map(p=>{const has=day.items.some(x=>nk(x.t)===nk(p.n));return`<div class="pk glass ${has?"added":""}">${artHTML(p.n,p.t,day.park,"",p.sub||"")}<div class="t">${esc(p.n)}</div><div class="sub">${esc(p.sub||TYPE_LABEL[p.t]||"")}</div>${p.park&&p.park!==day.park?"":`<button class="plus glass" data-add="${esc(p.n)}" data-t="${p.t}" aria-label="Add">${has?"✓":"+"}</button>`}</div>`}).join("")}</div>`;
  return""}
 
 /* ---------- the conversation ---------- */
