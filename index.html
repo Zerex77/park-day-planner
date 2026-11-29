@@ -799,6 +799,16 @@ body.msub #v-more .bar small{display:none}
 .mord{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:4}
 body.mreview .mfoot{display:none!important}
 .mit .qty b,.qty b{color:#1B1A1F!important;font:800 15px var(--display)!important}
+
+.mosetup{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair)}
+.mosetup summary{cursor:pointer;min-height:28px;font:650 14.5px/1.4 var(--text);color:var(--ink)}
+.mosetup p{margin:8px 0 6px;font:400 14px/1.45 var(--text);color:var(--ink2)}
+.mosetup ol{margin:0 0 10px;padding-left:20px;font:400 14.5px/1.5 var(--text);color:var(--ink)}
+.moswitch{display:flex;align-items:center;gap:10px;min-height:44px;font:600 15px var(--text);color:var(--ink)}
+.moswitch input{width:22px;height:22px;accent-color:#1B1A1F}
+
+.mosetup{flex:1 1 100%}
+.moswitch input{-webkit-appearance:checkbox;appearance:auto;flex:none;width:22px!important;height:22px!important;min-height:0!important;margin:0;padding:0!important;border:0!important;box-shadow:none!important;background:none!important}
 </style>
 </head>
 <body data-view="home" data-dir="fwd" data-scene="default">
@@ -2117,6 +2127,25 @@ const MO_UNI_K=new Set(MO_UNI.map(moKey));
 const MO_APP={disney:{name:"My Disney Experience",short:"Disney app",ios:"https://apps.apple.com/us/app/my-disney-experience/id547436543",android:"https://play.google.com/store/apps/details?id=com.disney.wdw.android",web:"https://disneyworld.disney.go.com/plan/my-disney-experience/mobile-apps/"},
  universal:{name:"Universal Orlando app",short:"Universal app",ios:"https://apps.apple.com/us/app/universal-orlando-resort/id878217080",android:"https://play.google.com/store/apps/details?id=com.universalstudios.orlandoresort",web:"https://www.universalorlando.com/web/en/us/plan-your-visit/mobile-food-ordering"}};
 const moUrl=a=>{const A=MO_APP[a],ua=navigator.userAgent;return/iPhone|iPad|iPod|Macintosh.*Mobile/.test(ua)?A.ios:/Android/.test(ua)?A.android:A.web};
+/* opening the ordering apps: Universal's mobile-ordering page is a registered app link (opens the app if installed);
+   Disney publishes no link into My Disney Experience, so on iPhone we run the guest's own "Open Disney App" Shortcut once it's set up */
+const MO_SC="Open Disney App";
+const moIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const moAndroid=()=>/Android/.test(navigator.userAgent);
+const moSC=()=>{try{return localStorage.getItem("pdp.disneyShortcut")==="1"}catch(e){return false}};
+function moHref(app){const A=MO_APP[app];
+ if(moAndroid()){const pkg=app==="disney"?"com.disney.wdw.android":"com.universalstudios.orlandoresort";return`intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${pkg};S.browser_fallback_url=${encodeURIComponent(A.android)};end`}
+ if(app==="universal")return"https://www.universalorlando.com/web/en/us/plan-your-visit/mobile-food-ordering";
+ if(moIOS())return moSC()?`shortcuts://run-shortcut?name=${encodeURIComponent(MO_SC)}`:A.ios;
+ return A.web}
+const moNeedsSetup=app=>app==="disney"&&moIOS()&&!moSC();
+const moSetupHTML=()=>`<details class="mosetup"${moSC()?"":" open"}><summary>${moSC()?"Opens My Disney Experience directly ✓":"Make this open the Disney app in one tap"}</summary>
+ <p>Disney doesn't let other apps open My Disney Experience, but your iPhone can with a one-step Shortcut. You only do this once:</p>
+ <ol><li>Open the <b>Shortcuts</b> app and tap <b>+</b>.</li><li>Tap <b>Add Action</b>, search <b>Open App</b>, and pick <b>My Disney Experience</b>.</li><li>Tap the name at the top, rename it <b>${MO_SC}</b>, then tap <b>Done</b>.</li></ol>
+ <label class="moswitch"><input type="checkbox" data-mosc ${moSC()?"checked":""}><span>I made the shortcut</span></label></details>`;
+document.addEventListener("change",e=>{const c=e.target.closest("[data-mosc]");if(!c)return;try{localStorage.setItem("pdp.disneyShortcut",c.checked?"1":"0")}catch(x){}
+ document.querySelectorAll(`a[data-moapp="disney"]`).forEach(a=>{a.href=moHref("disney");if(c.checked)a.removeAttribute("target");else a.target="_blank"});const s=c.closest(".mosetup");if(s){s.querySelector("summary").textContent=c.checked?"Opens My Disney Experience directly ✓":"Make this open the Disney app in one tap";if(c.checked)s.open=false}
+ if(typeof toast==="function")toast(c.checked?"The Disney button now opens the app":"The Disney button opens the App Store page")});
 /* which app (if any) takes mobile orders for this restaurant */
 function mobileOrder(name){if(!MENU)return null;const k=moKey(name);const hit=MENU.r[name]?[name,MENU.r[name]]:menuFor(name);const r=hit?.[1];
  if(r?.src==="Walt Disney World")return/quick service/i.test(r.style||"")?"disney":null;
@@ -2157,7 +2186,7 @@ function renderReview(){document.body.classList.add("mreview");const r=MENU.r[MS
   :`<div class="empty"><b>Nothing in your order yet</b>Tap + next to a dish to add it.</div>`)+
   (app?`<div class="ordhow"><h4>Order in the ${esc(A.short)}</h4><ol>${steps.map(s=>`<li>${s}</li>`).join("")}</ol>${app==="disney"?`<p>Most quick-service spots take mobile orders. If ${esc(MS.name)} isn't in the app that day, order at the counter.</p>`:""}${MALG.length?`<p>Add ${esc(MALG.join(", "))} in the order notes too, and tell the team member when you pick up.</p>`:""}</div>`
    :`<div class="ordhow"><h4>Order at the counter</h4><p>We don't have ${esc(MS.name)} listed for mobile ordering. Show this list when you order.</p></div>`)+
-  `<div class="ordbtns">${app?`<a class="ordapp" href="${moUrl(app)}" target="_blank" rel="noopener">Open the ${esc(A.short)} ↗</a>`:""}${n?`<button class="ghost nf" data-ocopy="1">Copy list</button><button class="ghost nf odanger" data-oclear="1">Clear order</button>`:""}</div>
+  `<div class="ordbtns">${app?`<a class="ordapp" data-moapp="${app}" href="${moHref(app)}"${app==="disney"&&moIOS()&&moSC()?"":` target="_blank" rel="noopener"`}>Open ${app==="disney"?"My Disney Experience":"the Universal app"} ↗</a>${app==="disney"&&moIOS()?moSetupHTML():""}`:""}${n?`<button class="ghost nf" data-ocopy="1">Copy list</button><button class="ghost nf odanger" data-oclear="1">Clear order</button>`:""}</div>
   <p class="ordfine">Prices from the official menu${MENU.updated?`, checked ${esc(ago2(MENU.updated))}`:""}. The app shows today's prices and choices.</p>`}
 document.addEventListener("click",e=>{const sh=e.target.closest("#mSheet");if(!sh)return;
  const q=e.target.closest("[data-qd]");if(q){const host=q.closest("[data-qi]");ordSet(MS.name,host.dataset.qi,host.dataset.qp,+q.dataset.qd);if(typeof haptic==="function")haptic();
@@ -2175,6 +2204,10 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-mclose]")&&view
 {const _rd2=renderDining;renderDining=function(){_rd2.apply(this,arguments);if(!MENU)return;
  document.querySelectorAll("#dList .drow .dmain[data-menu]").forEach(b=>{const n=b.dataset.menu;const app=mobileOrder(n);const c=ordCount(n);const bd=b.querySelector(".dbadges")||b.appendChild(Object.assign(document.createElement("span"),{className:"dbadges"}));
   if(app)bd.insertAdjacentHTML("afterbegin",`<span class="tag mo">Mobile order</span>`);if(c)bd.insertAdjacentHTML("beforeend",`<span class="tag ord">Your order · ${c}</span>`)})}}
+/* Menu → Settings: set up the one-tap Disney app shortcut ahead of the trip (iPhone only) */
+if(moIOS()){const g=[...document.querySelectorAll("#mMain .mgroup")].find(x=>x.querySelector("h3")?.textContent==="Settings");
+ if(g&&!g.querySelector('[data-mp="disneyapp"]'))g.insertAdjacentHTML("beforeend",`<button class="mrow nf" data-mp="disneyapp"><span class="mic">${mi(MI.phone)}</span><span class="mtx"><b>Open the Disney app in one tap</b><small>For mobile ordering</small></span>${chev}</button>`);
+ $("v-more").addEventListener("click",e=>{if(!e.target.closest('[data-mp="disneyapp"]'))return;e.stopPropagation();mOpen("disneyapp");$("mnTitle").textContent="Disney app shortcut";$("mPageBody").innerHTML=`<div class="card">${moSetupHTML().replace("<details","<details open")}</div>`},true)}
 }
 </script>
 </body>

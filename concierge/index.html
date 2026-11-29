@@ -330,6 +330,16 @@ body:not(.cat) #dock{transition:opacity .2s linear .16s,transform .5s var(--spri
 .mobar[hidden]{display:none}.mobar span:first-child{flex:1;display:flex;flex-direction:column}.mobar b{font:800 16px var(--display)}.mobar small{font:600 13px var(--text);color:rgba(27,26,31,.8)}.mobar .mog{font:700 15px var(--text)}
 
 .ordvis .mobar{opacity:0;pointer-events:none;transform:translateY(8px)}.mobar{transition:opacity .2s,transform .25s}
+
+.mosetup{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair)}
+.mosetup summary{cursor:pointer;min-height:28px;font:650 14.5px/1.4 var(--text);color:var(--ink)}
+.mosetup p{margin:8px 0 6px;font:400 14px/1.45 var(--text);color:var(--ink2)}
+.mosetup ol{margin:0 0 10px;padding-left:20px;font:400 14.5px/1.5 var(--text);color:var(--ink)}
+.moswitch{display:flex;align-items:center;gap:10px;min-height:44px;font:600 15px var(--text);color:var(--ink)}
+.moswitch input{width:22px;height:22px;accent-color:#1B1A1F}
+
+.mosetup{flex:1 1 100%}
+.moswitch input{-webkit-appearance:checkbox;appearance:auto;flex:none;width:22px!important;height:22px!important;min-height:0!important;margin:0;padding:0!important;border:0!important;box-shadow:none!important;background:none!important}
 /* ===== Sunny the mascot ===== */
 .sun{display:inline-block;position:relative;flex:none;width:40px;height:40px;cursor:pointer}
 .sun svg{width:100%;height:100%;overflow:visible;display:block;animation:sunbob 3.2s ease-in-out infinite;transform-origin:50% 80%}
@@ -961,6 +971,25 @@ function oSet(n,park,item,price,dq){S.orders=S.orders||{};const k=oKey(n);const 
 const oQty=(n,item,price)=>{const q=(oGet(n)?.items||[]).find(i=>i.n===item)?.q||0;
  return q?`<span class="oqty" data-oi="${esc(item)}" data-op="${+price||0}"><button class="press" data-od="-1" aria-label="One fewer ${esc(item)}">−</button><b>${q}</b><button class="press" data-od="1" aria-label="One more ${esc(item)}">+</button></span>`
   :`<button class="oadd press" data-oi="${esc(item)}" data-op="${+price||0}" data-od="1" aria-label="Add ${esc(item)} to our order">+</button>`};
+/* opening the ordering apps: Universal's mobile-ordering page is a registered app link (opens the app if installed);
+   Disney publishes no link into My Disney Experience, so on iPhone we run the guest's own "Open Disney App" Shortcut once it's set up */
+const MO_SC="Open Disney App";
+const moIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const moAndroid=()=>/Android/.test(navigator.userAgent);
+const moSC=()=>{try{return localStorage.getItem("pdp.disneyShortcut")==="1"}catch(e){return false}};
+function moHref(app){const A=MO_APP[app];
+ if(moAndroid()){const pkg=app==="disney"?"com.disney.wdw.android":"com.universalstudios.orlandoresort";return`intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${pkg};S.browser_fallback_url=${encodeURIComponent(A.android)};end`}
+ if(app==="universal")return"https://www.universalorlando.com/web/en/us/plan-your-visit/mobile-food-ordering";
+ if(moIOS())return moSC()?`shortcuts://run-shortcut?name=${encodeURIComponent(MO_SC)}`:A.ios;
+ return A.web}
+const moNeedsSetup=app=>app==="disney"&&moIOS()&&!moSC();
+const moSetupHTML=()=>`<details class="mosetup"${moSC()?"":" open"}><summary>${moSC()?"Opens My Disney Experience directly ✓":"Make this open the Disney app in one tap"}</summary>
+ <p>Disney doesn't let other apps open My Disney Experience, but your iPhone can with a one-step Shortcut. You only do this once:</p>
+ <ol><li>Open the <b>Shortcuts</b> app and tap <b>+</b>.</li><li>Tap <b>Add Action</b>, search <b>Open App</b>, and pick <b>My Disney Experience</b>.</li><li>Tap the name at the top, rename it <b>${MO_SC}</b>, then tap <b>Done</b>.</li></ol>
+ <label class="moswitch"><input type="checkbox" data-mosc ${moSC()?"checked":""}><span>I made the shortcut</span></label></details>`;
+document.addEventListener("change",e=>{const c=e.target.closest("[data-mosc]");if(!c)return;try{localStorage.setItem("pdp.disneyShortcut",c.checked?"1":"0")}catch(x){}
+ document.querySelectorAll(`a[data-moapp="disney"]`).forEach(a=>{a.href=moHref("disney");if(c.checked)a.removeAttribute("target");else a.target="_blank"});const s=c.closest(".mosetup");if(s){s.querySelector("summary").textContent=c.checked?"Opens My Disney Experience directly ✓":"Make this open the Disney app in one tap";if(c.checked)s.open=false}
+ if(typeof toast==="function")toast(c.checked?"The Disney button now opens the app":"The Disney button opens the App Store page")});
 const mMoney=p=>p==null||p===""?"":"$"+(+p).toFixed(2).replace(/\.00$/,"");
 const mNoteItem=i=>i.note||(!i.p&&/allergen note|allergy|please note|notice/i.test(i.n));
 function foodMenuSheet(day,name,focus){loadMenus().then(()=>{const hit=menuRecord(name,day.park);
@@ -972,7 +1001,7 @@ function foodMenuSheet(day,name,focus){loadMenus().then(()=>{const hit=menuRecor
   if(!n)return app?`<div class="mmo"><b class="mmo-h">Mobile order here</b><p>Tap + next to dishes to build your family's order, then place it in the ${esc(A.short)}.</p></div>`:"";
   return`<div class="mmo"><b class="mmo-h">Our order · ${n} item${n>1?"s":""}</b>${o.items.map(i=>`<div class="mmo-i"><span>${esc(i.n)}<small>${mMoney(i.p)} each</small></span>${oQty(rn,i.n,i.p)}<b>${mMoney(i.p*i.q)}</b></div>`).join("")}
    <div class="mmo-t"><span>Total before tax</span><b>${mMoney(oTotal(rn))}</b></div>
-   ${app?`<a class="mmo-a press" href="${moUrl(app)}" target="_blank" rel="noopener">Place it in the ${esc(A.short)} ↗</a><p>${app==="universal"?`Once you're inside ${esc(r.park)}, choose Order Food & Drinks, pick ${esc(rn)} and add these. Tap Prepare My Order when you're ready.`:`Choose Order Food, pick ${esc(rn)} and an arrival time, and add these. Most quick-service spots take mobile orders; if it isn't in the app today, order at the counter.`}${M_SEL.length?` Add ${esc(M_SEL.join(", "))} in the order notes too.`:""}</p>`:`<p>We don't have this spot listed for mobile ordering. Show this list at the counter.</p>`}
+   ${app?`<a class="mmo-a press" data-moapp="${app}" href="${moHref(app)}"${app==="disney"&&moIOS()&&moSC()?"":` target="_blank" rel="noopener"`}>Place it in ${app==="disney"?"My Disney Experience":"the Universal app"} ↗</a>${app==="disney"&&moIOS()?moSetupHTML():""}<p>${app==="universal"?`Once you're inside ${esc(r.park)}, choose Order Food & Drinks, pick ${esc(rn)} and add these. Tap Prepare My Order when you're ready.`:`Choose Order Food, pick ${esc(rn)} and an arrival time, and add these. Most quick-service spots take mobile orders; if it isn't in the app today, order at the counter.`}${M_SEL.length?` Add ${esc(M_SEL.join(", "))} in the order notes too.`:""}</p>`:`<p>We don't have this spot listed for mobile ordering. Show this list at the counter.</p>`}
    <button class="mmo-c press" data-oclear="1">Clear order</button></div>`};
   const body=()=>{const P=r.periods[per];let shown=0;
   const secs=P.s.map(s=>{const its=s.i.filter(i=>mNoteItem(i)?!M_SEL.length:mFits(i,M_SEL));if(!its.length)return"";
