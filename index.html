@@ -457,6 +457,25 @@ body.moving #tram .wheels{animation:bump .18s linear infinite}
 @keyframes bump{50%{transform:translateY(-1px)}}
 @media (min-width:660px){#track i,#tram{display:none}}
 @media(prefers-reduced-motion:reduce){body[data-view] #horizon svg.scene,#horizon .scene .far,#tram{transition:none!important}}
+
+/* --- iPhone fixes --- */
+.wt.w-x,.wt.dn{font-family:Jost;font-weight:700;font-size:12px;line-height:1.1;padding:0 2px;text-align:center}
+.wt.dn small{font-size:11px}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;width:100%;text-align:left;min-height:48px}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
+.row>input[type=date],.row>input[type=time]{width:auto;flex:1 1 0}
+form.row input[type=time].nf{width:118px;flex:none}
+/* keep the tab bar, + button and sheet inside the visible screen even when Safari's toolbars change size */
+@supports (height:100dvh){
+nav{bottom:auto;top:calc(100dvh - 76px - max(10px,env(safe-area-inset-bottom)))}
+.fab{bottom:auto;top:calc(100dvh - 150px - max(10px,env(safe-area-inset-bottom)))}
+.sheet{max-height:calc(100dvh - 40px)}
+}
+
+.wrow{align-items:flex-start}.wrow .wt{margin-top:2px}
+.wrow>.bell,.wrow>.addsq{margin-top:4px}
+.addsq{width:40px;height:40px;min-height:40px;padding:0;font:700 22px/1 Jost;flex:none}
+.wrow .best{flex-wrap:wrap}
 </style>
 </head>
 <body data-view="home" data-dir="fwd" data-scene="default">
@@ -865,7 +884,7 @@ let rows=L.filter(x=>(!W.mine||isMine(x))&&(!W.q||x.k.includes(nk(W.q)))&&(!W.fi
 rows.sort((a,b)=>W.sort==="az"?a.name.localeCompare(b.name):(a.status==="OPERATING"?0:1)-(b.status==="OPERATING"?0:1)||(a.wait??999)-(b.wait??999)||a.name.localeCompare(b.name));
 const target=S.days[sel]?.park===p?S.days[sel]:daysSorted().find(d=>d.park===p);
 $("wList").innerHTML=rows.length?rows.map(x=>{const open=x.status==="OPERATING",m=isMine(x);
-return`<div class="wrow">${x.status==="DOWN"?(()=>{const e=downEst(p,x);return`<div class="wt dn">Down<small>${Math.round(e.el)}m</small></div>`})():`<div class="wt ${open?wcls(x.wait):"w-x"}">${open?(x.wait??"–")+"<small>min</small>":"Closed"}</div>`}<span>${esc(x.name)}${x.status==="DOWN"?(()=>{const e=downEst(p,x);return`<div class="downnote">${esc(e.short)}</div><div class="downnote" style="font-weight:600">${esc(e.note)}</div>`})():""}${m?'<span class="mine">In plans</span>':""}${hBadge(x.name)?`<div class="badges">${hBadge(x.name)}</div>`:""}${bestLine(p,x.name)}</span> <button class="bell" data-act="watch" data-name="${esc(x.name)}" aria-pressed="${!!WATCH[wkey(p,x.name)]}" aria-label="Alert me when ${esc(x.name)} is short"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0"/></svg></button>${target&&!m?`<button class="ghost nf" data-act="wAdd" data-name="${esc(x.name)}" style="min-height:38px;padding:0 12px;font-size:14px">+ Plan</button>`:""}</div>`}).join(""):`<div class="empty"><b>No rides match</b>${W.mine?"Add rides to a "+esc(p)+" day in Plans to see them here.":"Try a different search."}</div>`}
+return`<div class="wrow">${x.status==="DOWN"?(()=>{const e=downEst(p,x);return`<div class="wt dn">Down<small>${Math.round(e.el)}m</small></div>`})():`<div class="wt ${open?wcls(x.wait):"w-x"}">${open?(x.wait??"–")+"<small>min</small>":"Closed"}</div>`}<span>${esc(x.name)}${x.status==="DOWN"?(()=>{const e=downEst(p,x);return`<div class="downnote">${esc(e.short)}</div><div class="downnote" style="font-weight:600">${esc(e.note)}</div>`})():""}${m?'<span class="mine">In plans</span>':""}${hBadge(x.name)?`<div class="badges">${hBadge(x.name)}</div>`:""}${bestLine(p,x.name)}</span> <button class="bell" data-act="watch" data-name="${esc(x.name)}" aria-pressed="${!!WATCH[wkey(p,x.name)]}" aria-label="Alert me when ${esc(x.name)} is short"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0"/></svg></button>${target&&!m?`<button class="ghost nf addsq" data-act="wAdd" data-name="${esc(x.name)}" aria-label="Add ${esc(x.name)} to my plan">+</button>`:""}</div>`}).join(""):`<div class="empty"><b>No rides match</b>${W.mine?"Add rides to a "+esc(p)+" day in Plans to see them here.":"Try a different search."}</div>`}
 setInterval(()=>{if(document.hidden)return;if(view==="waits")loadLive(W.park);if(view==="plans"&&S.days[sel])loadLive(S.days[sel].park)},5*60e3);
 
 
@@ -1041,7 +1060,7 @@ const c=a.map(([s,n])=>n>=3?s/n:null);return c.filter(v=>v!=null).length>=5?c:nu
 function bestTimes(park,name,ds){const c=curve(park,name,ds);if(!c)return null;let b=-1,w=-1;
 for(let h=8;h<=22;h++){if(c[h]==null)continue;if(b<0||c[h]<c[b])b=h;if(w<0||c[h]>c[w])w=h}return b<0?null:{c,b,w}}
 function bestLine(park,name,ds){const bt=bestTimes(park,name,ds);if(!bt)return"";const hs=[];for(let h=8;h<=22;h++)hs.push(bt.c[h]);const mx=Math.max(1,...hs.filter(v=>v!=null));
-return`<div class="best"><span>Shortest ~${hr12(bt.b)} (${Math.round(bt.c[bt.b])} min) · busiest ~${hr12(bt.w)} (${Math.round(bt.c[bt.w])})</span><span class="spark" aria-hidden="true">${hs.map((v,i)=>`<i style="height:${v==null?2:Math.max(3,v/mx*18)}px;${i+8===bt.b?"background:#14a06f":i+8===bt.w?"background:#e2523d":""}"></i>`).join("")}</span></div>`}
+return`<div class="best"><span>Best ~${hr12(bt.b)} · busiest ~${hr12(bt.w)}</span><span class="spark" aria-hidden="true">${hs.map((v,i)=>`<i style="height:${v==null?2:Math.max(3,v/mx*18)}px;${i+8===bt.b?"background:#14a06f":i+8===bt.w?"background:#e2523d":""}"></i>`).join("")}</span></div>`}
 // typical shape of a park day, only used where we have no history for a ride yet
 const GEN=[.5,.5,.5,.5,.5,.5,.5,.5,.55,.75,.95,1.1,1.2,1.2,1.2,1.15,1.05,.95,.9,.85,.75,.6,.5,.5];
 function expWait(park,name,h,ds){const c=curve(park,name,ds);if(c&&c[h]!=null)return c[h];
