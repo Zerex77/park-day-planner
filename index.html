@@ -771,9 +771,117 @@ body.msub #v-more .bar small{display:none}
 .foodhint{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin:0 0 12px;padding:10px 14px 10px 10px;border-radius:18px;background:var(--surface)!important;color:var(--ink)!important;box-shadow:var(--shadow-1)!important;text-align:left}
 .foodhint .mic{background:var(--sun);color:#1B1A1F}
 .fhgo{flex:none;font:650 14px var(--text);color:var(--ink)}
+/* ===================== v23: mobile ordering ===================== */
+.qadd{flex:none;width:40px;height:40px;min-height:40px;display:grid!important;place-items:center;line-height:1!important;margin-left:10px;border-radius:999px;padding:0;background:var(--fill)!important;color:var(--ink)!important;font:600 20px/20px var(--display);box-shadow:none!important;position:relative}
+.qty{flex:none;display:inline-flex;align-items:center;gap:0;margin-left:10px;height:40px;padding:0 3px;border-radius:999px;background:var(--sun);color:#1B1A1F}
+.qty button{width:40px;height:40px;min-height:40px;padding:0;border-radius:999px;background:none!important;color:#1B1A1F!important;font:700 18px/1 var(--display);box-shadow:none!important;position:relative}
+.qty b{min-width:16px;text-align:center;font:800 15px var(--display);font-variant-numeric:tabular-nums}
+.mit{align-items:center}
+.mord{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:10px 16px 0;min-height:56px;padding:8px 16px;border-radius:18px;background:var(--sun)!important;color:#1B1A1F!important;text-align:left;box-shadow:0 8px 20px -10px rgba(150,100,0,.6)!important;animation:ordIn .45s var(--spring,ease) both}
+.mord .mob{flex:1;display:flex;flex-direction:column}.mord b{font:800 16px var(--display)}.mord small{font:600 13px var(--text);color:rgba(27,26,31,.8)}
+.mog{font:700 15px var(--text)}
+@keyframes ordIn{from{transform:translateY(12px);opacity:0}}
+.mrback{display:inline-flex;min-height:40px;align-items:center;padding:0;margin:4px 0 8px;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:600 15px var(--text)}
+.ordl{background:var(--surface);border-radius:18px;padding:4px 14px;box-shadow:var(--shadow-1)}
+.ordi{display:flex;align-items:center;gap:6px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.ordi .on{flex:1;min-width:0;font:650 15.5px/1.3 var(--text)}.ordi .on small{display:block;font:500 12.5px var(--text);color:var(--ink2)}
+.ordi .qty{margin-left:0}.ordi .ot{flex:none;min-width:64px;text-align:right;font:800 15px var(--display);font-variant-numeric:tabular-nums}
+.ordt{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 10px;font:650 15px var(--text)}.ordt b{font:800 20px var(--display);font-variant-numeric:tabular-nums}
+.ordhow{margin:16px 0 0;padding:14px 16px;border-radius:18px;background:var(--fill)}
+.ordhow h4{margin:0 0 8px;font:700 16px var(--text)}.ordhow ol{margin:0;padding-left:20px;font:400 15px/1.5 var(--text)}.ordhow li+li{margin-top:4px}.ordhow p{margin:8px 0 0;font:400 14.5px/1.45 var(--text);color:var(--ink2)}
+.ordbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ordapp{flex:1 1 100%;display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:999px;background:var(--sun);color:#1B1A1F;font:700 16px var(--text);text-decoration:none;box-shadow:var(--shadow-sun)}
+.ordbtns .ghost{flex:1;min-height:44px}.odanger{color:var(--bad)!important}
+.ordfine{margin:14px 0 4px;font:500 12.5px/1.45 var(--text);color:var(--ink2)}
+.tag.mo{background:light-dark(#E8F1FF,#1D2A44)!important;color:light-dark(#1F4FB0,#9DBBFF)!important}
+.tag.ord{background:var(--sun)!important;color:#1B1A1F!important}
+.mord[hidden]{display:none!important}
+.mord{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:4}
+body.mreview .mfoot{display:none!important}
+.mit .qty b,.qty b{color:#1B1A1F!important;font:800 15px var(--display)!important}
 </style>
 </head>
 <body data-view="home" data-dir="fwd" data-scene="default">
+<style>
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--sb,#F4F2ED);color:var(--sf,#1B1A1F);overflow:hidden;transition:opacity .45s ease,transform .55s cubic-bezier(.2,.8,.2,1);-webkit-user-select:none;user-select:none;cursor:pointer}
+#splash.out{opacity:0;transform:scale(1.06);pointer-events:none}
+#splash .spl-c{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 28px;max-width:420px}
+#splash .spl-sunw{position:relative;width:156px;height:156px;animation:splPop .95s cubic-bezier(.2,1.45,.35,1) both}
+#splash .spl-sunw>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#splash .happy,#splash .open,#splash .spark{display:none}
+#splash .spl-sunw .rays{transform-origin:50px 50px;animation:splSpin 9s linear infinite}
+#splash .spl-acc{animation:splDrop .7s .38s cubic-bezier(.2,1.35,.4,1) both;transform-origin:50% 30%}
+#splash .armR{transform-origin:78px 62px;animation:splWave .5s .55s ease-in-out 3 alternate}
+#splash h1{text-shadow:0 0 14px var(--sb),0 0 4px var(--sb);margin:18px 0 6px;font:800 34px/1.06 ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;letter-spacing:-.03em;color:var(--sf);animation:splUp .55s .42s cubic-bezier(.2,.9,.3,1) both}
+#splash p{text-shadow:0 0 10px var(--sb),0 0 3px var(--sb);margin:0;font:600 16px/1.4 -apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;color:var(--sf);opacity:.86;animation:splUp .55s .56s cubic-bezier(.2,.9,.3,1) both}
+#splash .spl-p{position:absolute;top:-6%;left:var(--x);width:var(--s);height:var(--s);z-index:1;animation:splFall var(--d) linear var(--dl) infinite;opacity:.95}
+#splash .spl-p svg{width:100%;height:100%;display:block;animation:splSway calc(var(--d) / 2.5) ease-in-out infinite alternate}
+@keyframes splPop{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{opacity:1}100%{transform:none}}
+@keyframes splSpin{to{transform:rotate(360deg)}}
+@keyframes splDrop{0%{transform:translateY(-46px) rotate(-18deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes splWave{to{transform:rotate(-24deg)}}
+@keyframes splUp{0%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes splFall{0%{transform:translateY(0)}100%{transform:translateY(112vh)}}
+@keyframes splSway{0%{transform:translateX(-10px) rotate(-15deg)}100%{transform:translateX(10px) rotate(15deg)}}
+@media (prefers-reduced-motion:reduce){#splash *,#splash{animation:none!important;transition:opacity .3s!important}#splash .spl-p{top:var(--y)}}
+</style>
+<div id="splash" aria-hidden="true"></div>
+<script>
+(function(){var el=document.getElementById("splash");
+try{if(!/[?&]spl=/.test(location.search)&&(sessionStorage.getItem("pdpSplash")||/[?&]nosplash/.test(location.search))){el.remove();return}sessionStorage.setItem("pdpSplash","1")}catch(e){}
+var SUN="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\">\n<g class=\"rays\"><path d=\"M50 4 C54 10 54 14 50 17 C46 14 46 10 50 4Z\" fill=\"#FFB020\" transform=\"rotate(0 50 50)\"/><path d=\"M50 4 C54 10 54 14 50 17 C46 14 46 10 50 4Z\" fill=\"#FFB020\" transform=\"rotate(36 50 50)\"/><path d=\"M50 4 C54 10 54 14 50 17 C46 14 46 10 50 4Z\" fill=\"#FFB020\" transform=\"rotate(72 50 50)\"/><path d=\"M50 4 C54 10 54 14 50 17 C46 14 46 10 50 4Z\" fill=\"#FFB020\" transform=\"rotate(108 50 50)\"/><path d=\"M50 4 C54 10 54 14 50 17 C46 14 46 10 50 4Z\" fill=\"#FFB020\" transform=\"rotate(144 50 50)\"/><path d=\"M50 4 C54 10 54 14 50 17 C46 14 46 10 50 4Z\" fill=\"#FFB020\" transform=\"rotate(180 50 50)\"/><path d=\"M50 4 C54 10 54 14 50 17 C46 14 46 10 50 4Z\" fill=\"#FFB020\" transform=\"rotate(216 50 50)\"/><path d=\"M50 4 C54 10 54 14 50 17 C46 14 46 10 50 4Z\" fill=\"#FFB020\" transform=\"rotate(252 50 50)\"/><path d=\"M50 4 C54 10 54 14 50 17 C46 14 46 10 50 4Z\" fill=\"#FFB020\" transform=\"rotate(288 50 50)\"/><path d=\"M50 4 C54 10 54 14 50 17 C46 14 46 10 50 4Z\" fill=\"#FFB020\" transform=\"rotate(324 50 50)\"/><\/g>\n<g class=\"body\"><path class=\"armL\" d=\"M22 62 q-9 2 -11 -6\" fill=\"none\" stroke=\"#FFB020\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<path class=\"armR\" d=\"M78 62 q9 2 11 -6\" fill=\"none\" stroke=\"#FFB020\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<circle cx=\"50\" cy=\"54\" r=\"31\" fill=\"#FFC93C\"/><path d=\"M50 85 a31 31 0 0 1 -31 -31 a31 31 0 0 0 52 22 a31 31 0 0 1 -21 9Z\" fill=\"#F5A81C\" opacity=\".55\"/><path d=\"M33 40 a20 20 0 0 1 14 -9\" fill=\"none\" stroke=\"#FFF3C4\" stroke-width=\"4.5\" stroke-linecap=\"round\"/>\n<ellipse cx=\"34.5\" cy=\"62\" rx=\"5.5\" ry=\"3.6\" fill=\"#ff6f91\" opacity=\".55\"/><ellipse cx=\"65.5\" cy=\"62\" rx=\"5.5\" ry=\"3.6\" fill=\"#ff6f91\" opacity=\".55\"/>\n<g class=\"eyes\"><g class=\"look\"><ellipse cx=\"41\" cy=\"51\" rx=\"3.6\" ry=\"4.8\" fill=\"#2b1b2e\"/><ellipse cx=\"59\" cy=\"51\" rx=\"3.6\" ry=\"4.8\" fill=\"#2b1b2e\"/><circle cx=\"42.3\" cy=\"49.2\" r=\"1.4\" fill=\"#fff\"/><circle cx=\"60.3\" cy=\"49.2\" r=\"1.4\" fill=\"#fff\"/><\/g><\/g>\n<path class=\"happy\" d=\"M37 52 q4 -6 8 0 M55 52 q4 -6 8 0\" fill=\"none\" stroke=\"#2b1b2e\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path class=\"smile\" d=\"M43.5 61.5 q6.5 6.5 13 0\" fill=\"none\" stroke=\"#2b1b2e\" stroke-width=\"2.8\" stroke-linecap=\"round\"/>\n<path class=\"open\" d=\"M42 60 q8 1 16 0 q-1 10 -8 10 q-7 0 -8 -10Z\" fill=\"#7a2b3a\"/><path class=\"open\" d=\"M45 66.5 q5 -3.5 10 0 q-2 3 -5 3 q-3 0 -5 -3Z\" fill=\"#ff7a8a\"/>\n<g class=\"spark\"><path d=\"M14 22 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z\" fill=\"#fff6b0\"/><path d=\"M86 18 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5Z\" fill=\"#fff6b0\"/><circle cx=\"88\" cy=\"40\" r=\"2\" fill=\"#fff6b0\"/><\/g><\/g><\/svg>";
+var now=new Date(),m=now.getMonth()+1,d=now.getDate(),y=now.getFullYear();
+var nov1=new Date(y,10,1).getDay(),tg=1+((4-nov1+7)%7)+21;
+var S=null;try{S=JSON.parse(localStorage.getItem("parkDayPlanner.v3")||"null")}catch(e){}
+var me="";try{me=localStorage.getItem("parkDayPlanner.me")||""}catch(e){}
+var P={
+ christmas:{bg:"#1F4D3A",fg:"#FFFFFF",hi:"Merry Christmas",acc:"santa",fx:"snow",n:22},
+ holiday:{bg:"#1F4D3A",fg:"#FFFFFF",hi:"Happy holidays",acc:"santa",fx:"snow",n:22},
+ newyear:{bg:"#1B1A1F",fg:"#FFFFFF",hi:"Happy New Year",acc:"party",fx:"confetti",n:26},
+ thanks:{bg:"#F6E3C8",fg:"#1B1A1F",hi:"Happy Thanksgiving",acc:"leaf",fx:"leaves",n:14},
+ fall:{bg:"#F6E3C8",fg:"#1B1A1F",hi:"Happy fall",acc:"leaf",fx:"leaves",n:14},
+ halloween:{bg:"#2A1B3D",fg:"#FFFFFF",hi:"Happy Halloween",acc:"witch",fx:"bats",n:12},
+ valentine:{bg:"#FFE3EA",fg:"#1B1A1F",hi:"Happy Valentine's Day",acc:"heart",fx:"hearts",n:16},
+ spring:{bg:"#E7F5E4",fg:"#1B1A1F",hi:"Happy spring",acc:"flowers",fx:"petals",n:16},
+ july4:{bg:"#1F3B73",fg:"#FFFFFF",hi:"Happy Fourth of July",acc:"shades",fx:"stars",n:20},
+ summer:{bg:"#8FD8F5",fg:"#1B1A1F",hi:"Happy summer",acc:"shades",fx:"bubbles",n:14},
+ winter:{bg:"#F4F2ED",fg:"#1B1A1F",hi:"Hello, sunshine",acc:"",fx:"sparkles",n:12}};
+var k=(m==12&&d==31)||(m==1&&d<=2)?"newyear":m==12&&(d==24||d==25)?"christmas":m==12||(m==11&&d>tg)?"holiday":m==11&&d>=tg-6?"thanks":m==10?"halloween":m==9||m==11?"fall":m==2&&d>=7&&d<=14?"valentine":m==7&&d<=4?"july4":m>=5&&m<=8?"summer":m>=3&&m<=4?"spring":"winter";
+var q=location.search.match(/[?&]spl=(\w+)/);if(q&&P[q[1]])k=q[1];var T=P[k];
+var ACC={santa:'<g class="spl-acc"><path d="M24 30 Q34 2 70 2 Q78 3 82 9 Q70 10 74 27 Z" fill="#E5322D"/><path d="M30 18 Q44 6 66 6" fill="none" stroke="#C4211D" stroke-width="2" opacity=".5"/><rect x="20" y="24" width="60" height="11" rx="5.5" fill="#FFFFFF" transform="rotate(-6 50 30)"/><circle cx="83" cy="9" r="6.5" fill="#FFFFFF"/></g>',
+ party:'<g class="spl-acc"><path d="M37 27 L52 -6 L66 25 Z" fill="#7A3CE0"/><path d="M41 18 L60 12 M45 9 L57 5" stroke="#FFC93C" stroke-width="3.5" stroke-linecap="round"/><circle cx="52" cy="-7" r="5" fill="#FF6F91"/></g>',
+ witch:'<g class="spl-acc"><path d="M34 26 L58 -8 Q60 -4 59 2 L68 25 Z" fill="#7A5BC0"/><rect x="36" y="18" width="31" height="6" rx="2" fill="#FF8A3D" transform="rotate(-4 50 21)"/><ellipse cx="51" cy="26" rx="32" ry="6" fill="#7A5BC0"/></g>',
+ leaf:'<g class="spl-acc" transform="rotate(-18 58 18)"><path d="M58 4 L62 12 L70 10 L67 18 L74 22 L66 25 L68 32 L60 28 L58 34 L55 28 L47 32 L49 25 L41 22 L48 18 L45 10 L53 12 Z" fill="#E36A1E"/></g>',
+ heart:'<g class="spl-acc"><path d="M86 66 C86 60 79 58 76 63 C73 58 66 60 66 66 C66 72 76 78 76 78 C76 78 86 72 86 66Z" fill="#FF3D6E"/></g>',
+ flowers:'<g class="spl-acc">'+[[34,27],[50,21],[66,27]].map(function(p,i){var c=["#FF6F91","#FFFFFF","#8B7CFF"][i];return'<g transform="translate('+p[0]+' '+p[1]+')">'+[0,72,144,216,288].map(function(a){return'<ellipse cx="0" cy="-5" rx="3.6" ry="5" fill="'+c+'" transform="rotate('+a+')"/>'}).join("")+'<circle r="2.8" fill="#FFC93C"/></g>'}).join("")+'</g>',
+ shades:'<g class="spl-acc"><rect x="31" y="44" width="17" height="12" rx="5" fill="#1B1A1F"/><rect x="52" y="44" width="17" height="12" rx="5" fill="#1B1A1F"/><path d="M48 48 h4" stroke="#1B1A1F" stroke-width="3"/><path d="M34 47 l5 -1" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M55 47 l5 -1" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".7"/></g>'};
+var FX={snow:function(){return'<svg viewBox="-10 -10 20 20"><g stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"><path d="M0-8V8M-7-4L7 4M-7 4L7-4"/></g></svg>'},
+ confetti:function(i){var c=["#FFC93C","#FF6F91","#5FD0F5","#7AE08B","#FFFFFF"][i%5];return'<svg viewBox="0 0 10 10"><rect x="2" y="0" width="6" height="10" rx="2" fill="'+c+'"/></svg>'},
+ leaves:function(i){var c=["#E36A1E","#C9461C","#E8A33D","#B9500B"][i%4];return'<svg viewBox="-10 -10 20 20"><path d="M0-9 C6-5 7 3 0 9 C-7 3 -6-5 0-9Z" fill="'+c+'"/><path d="M0-6V9" stroke="#7A3A12" stroke-width="1.2"/></svg>'},
+ bats:function(){return'<svg viewBox="-12 -6 24 12"><path d="M0-2 C2-5 6-6 12-3 C8-2 8 2 6 4 C4 1 2 2 0 4 C-2 2 -4 1 -6 4 C-8 2 -8-2 -12-3 C-6-6 -2-5 0-2Z" fill="#FF8A3D"/></svg>'},
+ hearts:function(i){var c=["#FF3D6E","#FF6F91","#FFFFFF"][i%3];return'<svg viewBox="-10 -9 20 18"><path d="M0 8 C0 8 -9 2 -9-3 C-9-8 -2-9 0-4 C2-9 9-8 9-3 C9 2 0 8 0 8Z" fill="'+c+'"/></svg>'},
+ petals:function(i){var c=["#FF9EB5","#FFFFFF","#B6A8FF"][i%3];return'<svg viewBox="-6 -9 12 18"><ellipse rx="5" ry="8" fill="'+c+'"/></svg>'},
+ stars:function(i){var c=["#FFFFFF","#FF5A5F","#FFC93C"][i%3];return'<svg viewBox="-10 -10 20 20"><path d="M0-9 2.6-2.8 9-2.8 3.8 1.2 5.8 8 0 4 -5.8 8 -3.8 1.2 -9-2.8 -2.6-2.8Z" fill="'+c+'"/></svg>'},
+ bubbles:function(){return'<svg viewBox="-10 -10 20 20"><circle r="8" fill="none" stroke="#FFFFFF" stroke-width="2"/><path d="M-4-3 a5 5 0 0 1 4-3" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'},
+ sparkles:function(){return'<svg viewBox="-10 -10 20 20"><path d="M0-9C1-2 2-1 9 0 2 1 1 2 0 9-1 2-2 1-9 0-2-1-1-2 0-9Z" fill="#FFC93C"/></svg>'}};
+/* a personal line: countdown, today's park, or an invitation */
+var sub="Let's plan some magic.";
+try{var t=S&&S.trip,today=new Date(y,m-1,d);var days=S&&S.days?Object.values(S.days):[];
+ var td=days.find(function(x){return x.date===y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0")});
+ if(td&&td.park)sub=td.park==="Travel day"?"Safe travels today!":td.park==="Pool & rest day"?"Pool day! Enjoy the rest.":"It's "+td.park+" day!";
+ else if(t&&t.date){var p=t.date.split("-");var du=Math.round((new Date(+p[0],+p[1]-1,+p[2])-today)/864e5);
+  if(du>1)sub=du+" days until "+(t.name||"your trip");else if(du===1)sub="Tomorrow's the big day!"}}catch(e){}
+var parts="";for(var i=0;i<T.n;i++){var s=(T.fx==="confetti"?9:T.fx==="bats"?26:T.fx==="snow"?12+Math.random()*10:14+Math.random()*10)|0;
+ parts+='<span class="spl-p" style="--x:'+(Math.random()*100).toFixed(1)+'%;--y:'+(Math.random()*90).toFixed(1)+'%;--s:'+s+'px;--d:'+(3.2+Math.random()*3.4).toFixed(2)+'s;--dl:-'+(Math.random()*6).toFixed(2)+'s">'+FX[T.fx](i)+'</span>'}
+el.style.setProperty("--sb",T.bg);el.style.setProperty("--sf",T.fg);
+el.innerHTML=parts+'<div class="spl-c"><div class="spl-sunw">'+SUN.replace('</svg>',(ACC[T.acc]||"")+'</svg>')+'</div><h1>'+T.hi+(me?", "+me.replace(/[<>&"]/g,""):"")+'!</h1><p>'+sub.replace(/[<>&]/g,"")+'</p></div>';
+var mt=document.querySelector('meta[name="theme-color"]'),oldTc=mt&&mt.content;if(mt)mt.content=T.bg;
+var gone=false,rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function out(){if(gone)return;gone=true;el.classList.add("out");if(mt)mt.content=oldTc;setTimeout(function(){el.remove()},560)}
+el.addEventListener("click",out);setTimeout(out,rm?1300:2100);
+})();
+</script>
+
 
 <!-- HOME -->
 <section class="view on" id="v-home">
@@ -2001,6 +2109,72 @@ renderMore();{const h=location.hash.slice(1);if(VIEWS.includes(h))show(h);else s
  const seen=new Set(),U=places.filter(([n])=>!seen.has(n)&&seen.add(n));if(!U.length)return;
  L.insertAdjacentHTML("afterbegin",`<button class="foodhint nf" data-foodq="${esc(raw)}"><span class="mic">${mi(MI.dining)}</span><span class="mtx"><b>${esc(raw[0].toUpperCase()+raw.slice(1))} at ${U.length} place${U.length>1?"s":""} here</b><small>${esc(U.slice(0,3).map(x=>x[0]).join(", "))}${U.length>3?"…":""}</small></span><span class="fhgo">See food ›</span></button>`)}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-foodq]");if(!b)return;const q=b.dataset.foodq;W.mode="dining";renderWaits();setTimeout(()=>{const s=$("dSearch");if(s){s.value=q;renderDining()}},60)});
+/* ===================== v23: mobile ordering — build the family's order here, place it in the official app ===================== */
+/* Universal's published list (orlandoinformer, May 2025) plus any restaurant whose official menu has a separate "Pickup" menu */
+const MO_UNI=["Louie's Italian Restaurant","San Francisco Pastry Company","Richter's Burger Co.","Leaky Cauldron","Fast Food Boulevard","Luigi's Pizza","The Frying Dutchman","Flaming Moe's","Cletus' Chicken Shack","Krusty Burger","Cafe La Bamba","Mel's Drive-In","TODAY Cafe","Illumination's Minion Cafe","Croissant Moon Bakery","Cafe 4","Captain America Diner","Blondie's","Comic Strip Cafe","Pizza Predattoria","The Burger Digs","Thunder Falls Terrace","Three Broomsticks","Fire Eater's Grill","Circus McGurkus Cafe Stoo-pendous","Meteor Astropub","Pizza Moon","The Burning Blade Tavern","Das Stakehaus","Hooligan's Grog & Gruel","Mead Hall","Toadstool Cafe","Café L'air De La Sirène","Le Gobelet Noir","Kohola Reef Restaurant & Social Club","Whakawaiwai Eats","Bambu","Bend the Bao","Bob Marley - A Tribute to Freedom","Bread Box Handcrafted Sandwiches","Hot Dog Hall of Fame","Red Oven Pizza Bakery","Voodoo Doughnut"];
+const moKey=n=>nk(String(n||"").replace(/[™®]/g,"").replace(/’/g,"'").replace(/\s+pick ?up$/i,"").replace(/^the /i,""));
+const MO_UNI_K=new Set(MO_UNI.map(moKey));
+const MO_APP={disney:{name:"My Disney Experience",short:"Disney app",ios:"https://apps.apple.com/us/app/my-disney-experience/id547436543",android:"https://play.google.com/store/apps/details?id=com.disney.wdw.android",web:"https://disneyworld.disney.go.com/plan/my-disney-experience/mobile-apps/"},
+ universal:{name:"Universal Orlando app",short:"Universal app",ios:"https://apps.apple.com/us/app/universal-orlando-resort/id878217080",android:"https://play.google.com/store/apps/details?id=com.universalstudios.orlandoresort",web:"https://www.universalorlando.com/web/en/us/plan-your-visit/mobile-food-ordering"}};
+const moUrl=a=>{const A=MO_APP[a],ua=navigator.userAgent;return/iPhone|iPad|iPod|Macintosh.*Mobile/.test(ua)?A.ios:/Android/.test(ua)?A.android:A.web};
+/* which app (if any) takes mobile orders for this restaurant */
+function mobileOrder(name){if(!MENU)return null;const k=moKey(name);const hit=MENU.r[name]?[name,MENU.r[name]]:menuFor(name);const r=hit?.[1];
+ if(r?.src==="Walt Disney World")return/quick service/i.test(r.style||"")?"disney":null;
+ if(MO_UNI_K.has(k)||[...MO_UNI_K].some(u=>u.length>6&&(k.startsWith(u)||u.startsWith(k))))return"universal";
+ if(Object.keys(MENU.r).some(n=>/pick ?up$/i.test(n)&&moKey(n)===k))return"universal";return null}
+
+/* ---------- the family's order, saved with the trip (and shared with the crew) ---------- */
+S.orders=S.orders||{};
+const ordKey=n=>String(n||"").replace(/\s+pick ?up$/i,"").replace(/[™®]/g,"").trim();
+const ordOf=n=>S.orders[ordKey(n)];
+const ordCount=n=>(ordOf(n)?.items||[]).reduce((a,i)=>a+i.q,0);
+const ordTotal=n=>(ordOf(n)?.items||[]).reduce((a,i)=>a+i.q*(+i.p||0),0);
+function ordSet(name,item,price,dq){const k=ordKey(name);const o=S.orders[k]||(S.orders[k]={items:[],park:MENU.r[name]?.park||menuFor(name)?.[1]?.park||""});
+ let it=o.items.find(i=>i.n===item);if(!it){if(dq<=0)return;it={n:item,p:+price||0,q:0};o.items.push(it)}
+ it.q=Math.max(0,Math.min(20,it.q+dq));o.items=o.items.filter(i=>i.q>0);o.at=new Date().toISOString();if(!o.items.length)delete S.orders[k];persist("orders")}
+
+/* ---------- menu sheet: + on every dish, a running order bar, and a review screen ---------- */
+MS.review=false;
+{const sheet=$("mSheet");const foot=sheet.querySelector(".mfoot");if(!$("mOrd")){foot.insertAdjacentHTML("beforebegin",`<button class="mord nf" id="mOrd" hidden></button>`)}}
+const qtyCtl=(item,price)=>{const q=(ordOf(MS.name)?.items||[]).find(i=>i.n===item)?.q||0;
+ return q?`<span class="qty" data-qi="${esc(item)}" data-qp="${+price||0}"><button class="nf" data-qd="-1" aria-label="One fewer ${esc(item)}">−</button><b aria-live="polite">${q}</b><button class="nf" data-qd="1" aria-label="One more ${esc(item)}">+</button></span>`
+  :`<button class="qadd nf" data-qi="${esc(item)}" data-qp="${+price||0}" data-qd="1" aria-label="Add ${esc(item)} to our order">+</button>`};
+function renderOrderBar(){const b=$("mOrd");if(!b||!MS.name)return;const n=ordCount(MS.name);b.hidden=!n||MS.review;
+ if(n)b.innerHTML=`<span class="mob"><b>Our order</b><small>${n} item${n>1?"s":""} · ${money2(ordTotal(MS.name))} + tax</small></span><span class="mog">Review ›</span>`}
+{const _rm=renderMenu;renderMenu=function(){if(MS.review){renderReview();return}document.body.classList.remove("mreview");
+ _rm.apply(this,arguments);const r=MENU.r[MS.name];$("mPer").hidden=!r||r.periods.length<2;$("mAlg").hidden=false;$("mNote").hidden=false;
+ $("mBody").querySelectorAll(".mi[data-mi]").forEach(el=>{const it=el.dataset.mi;const all=r.periods.flatMap(p=>p.s.flatMap(s=>s.i));const src=all.find(i=>i.n===it);
+  if(!src||!src.p)return;el.querySelector(".mit")?.insertAdjacentHTML("beforeend",qtyCtl(it,src.p))});
+ const app=mobileOrder(MS.name);$("mMeta").textContent=[r.park,r.style,r.cuisine].filter(Boolean).join(" · ")+(app?" · Mobile order":"");
+ renderOrderBar()}}
+function renderReview(){document.body.classList.add("mreview");const r=MENU.r[MS.name];const o=ordOf(MS.name);const app=mobileOrder(MS.name);const A=app&&MO_APP[app];const n=ordCount(MS.name);
+ $("mPer").hidden=true;$("mAlg").hidden=true;$("mNote").hidden=true;$("mOrd").hidden=true;$("mMeta").textContent="Our order";
+ const steps=app==="universal"?[`Once you're inside ${esc(r.park)}, open the Universal Orlando app and choose <b>Order Food & Drinks</b>.`,`Pick <b>${esc(MS.name)}</b> and add the items below.`,`When you're ready to eat, tap <b>Prepare My Order</b> and pick it up.`]
+  :app==="disney"?[`Open <b>My Disney Experience</b> and choose <b>Order Food</b>.`,`Pick <b>${esc(MS.name)}</b> and an arrival time, then add the items below.`,`When you arrive, tell the app you're here so they start cooking.`]:[];
+ $("mBody").innerHTML=`<button class="link nf mrback" data-mrev="0">‹ Back to the menu</button>`+
+  (n?`<div class="ordl">${o.items.map(i=>`<div class="ordi"><span class="on">${esc(i.n)}<small>${money2(i.p)} each</small></span>${qtyCtl(i.n,i.p)}<b class="ot">${money2(i.p*i.q)}</b></div>`).join("")}
+   <div class="ordt"><span>Total before tax</span><b>${money2(ordTotal(MS.name))}</b></div></div>`
+  :`<div class="empty"><b>Nothing in your order yet</b>Tap + next to a dish to add it.</div>`)+
+  (app?`<div class="ordhow"><h4>Order in the ${esc(A.short)}</h4><ol>${steps.map(s=>`<li>${s}</li>`).join("")}</ol>${app==="disney"?`<p>Most quick-service spots take mobile orders. If ${esc(MS.name)} isn't in the app that day, order at the counter.</p>`:""}${MALG.length?`<p>Add ${esc(MALG.join(", "))} in the order notes too, and tell the team member when you pick up.</p>`:""}</div>`
+   :`<div class="ordhow"><h4>Order at the counter</h4><p>We don't have ${esc(MS.name)} listed for mobile ordering. Show this list when you order.</p></div>`)+
+  `<div class="ordbtns">${app?`<a class="ordapp" href="${moUrl(app)}" target="_blank" rel="noopener">Open the ${esc(A.short)} ↗</a>`:""}${n?`<button class="ghost nf" data-ocopy="1">Copy list</button><button class="ghost nf odanger" data-oclear="1">Clear order</button>`:""}</div>
+  <p class="ordfine">Prices from the official menu${MENU.updated?`, checked ${esc(ago2(MENU.updated))}`:""}. The app shows today's prices and choices.</p>`}
+document.addEventListener("click",e=>{const sh=e.target.closest("#mSheet");if(!sh)return;
+ const q=e.target.closest("[data-qd]");if(q){const host=q.closest("[data-qi]");ordSet(MS.name,host.dataset.qi,host.dataset.qp,+q.dataset.qd);if(typeof haptic==="function")haptic();
+  if(MS.review)renderReview();else{const ctl=q.closest(".qty,.qadd");const mi=ctl&&ctl.closest(".mi");if(mi){ctl.outerHTML=qtyCtl(host.dataset.qi,host.dataset.qp)}renderOrderBar()}return}
+ if(e.target.closest("#mOrd")){MS.review=true;renderMenu();$("mSheet").scrollTop=0;return}
+ const rv=e.target.closest("[data-mrev]");if(rv){MS.review=false;renderMenu();return}
+ if(e.target.closest("[data-oclear]")){delete S.orders[ordKey(MS.name)];persist("orders");renderReview();toast("Order cleared");return}
+ if(e.target.closest("[data-ocopy]")){const o=ordOf(MS.name);const txt=`${MS.name}\n`+o.items.map(i=>`${i.q} × ${i.n}`).join("\n")+`\nAbout ${money2(ordTotal(MS.name))} + tax`;
+  (navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>toast("Order copied"),()=>toast("Couldn't copy on this device"));return}},true);
+{const _om=openMenu;openMenu=function(){MS.review=false;document.body.classList.remove("mreview");return _om.apply(this,arguments)}}
+{const _cm=closeMenu;closeMenu=function(){_cm.apply(this,arguments);document.body.classList.remove("mreview");if(view==="waits"&&W.mode==="dining")setTimeout(renderDining,200)}}
+document.addEventListener("click",e=>{if(e.target.closest("[data-mclose]")&&view==="waits"&&W.mode==="dining")setTimeout(renderDining,250)});
+
+/* ---------- dining list: who takes mobile orders, and what's already in your order ---------- */
+{const _rd2=renderDining;renderDining=function(){_rd2.apply(this,arguments);if(!MENU)return;
+ document.querySelectorAll("#dList .drow .dmain[data-menu]").forEach(b=>{const n=b.dataset.menu;const app=mobileOrder(n);const c=ordCount(n);const bd=b.querySelector(".dbadges")||b.appendChild(Object.assign(document.createElement("span"),{className:"dbadges"}));
+  if(app)bd.insertAdjacentHTML("afterbegin",`<span class="tag mo">Mobile order</span>`);if(c)bd.insertAdjacentHTML("beforeend",`<span class="tag ord">Your order · ${c}</span>`)})}}
 }
 </script>
 </body>
