@@ -1,46 +1,76 @@
-"""Make consistent studio-style images for planner items with Nano Banana 2 Lite (gemini-3.1-flash-lite-image).
-Runs in GitHub Actions when the GEMINI_API_KEY secret is set. Skips anything already made, so re-runs are cheap.
-About $0.034 per image; the full catalog (~290 items) is roughly $10, once."""
+"""Transparent cutout art for every ride, show and restaurant (alpha-channel WebP), styled as glossy collectible toys.
+Model choice:
+  OPENAI_API_KEY set  -> OpenAI GPT Image with native transparent backgrounds (best edges, real soft shadows)
+  else GEMINI_API_KEY -> Nano Banana 2 Lite, rendered on white, then the same image edited onto black;
+                         the true alpha is computed from the white/black pair ("difference matting").
+Skips anything already made, so re-runs are cheap."""
 import base64, io, json, os, sys, time, urllib.request
-from PIL import Image
-KEY = os.environ.get("GEMINI_API_KEY")
-MODEL = os.environ.get("ART_MODEL", "gemini-3.1-flash-lite-image")
-LIMIT = int(os.environ.get("ART_LIMIT", "60"))
-if not KEY:
-    print("No GEMINI_API_KEY secret set; nothing to do."); sys.exit(0)
+from PIL import Image, ImageChops
+import numpy as np
+OPENAI = os.environ.get("OPENAI_API_KEY"); GEMINI = os.environ.get("GEMINI_API_KEY")
+OPENAI_MODEL = os.environ.get("OPENAI_IMAGE_MODEL", "gpt-image-2.6-flare")
+GEMINI_MODEL = os.environ.get("ART_MODEL", "gemini-3.1-flash-lite-image")
+LIMIT = int(os.environ.get("ART_LIMIT") or "60"); ONLY = [s for s in (os.environ.get("ART_ONLY") or "").split(",") if s]
+if not (OPENAI or GEMINI): print("No image API key set; nothing to do."); sys.exit(0)
 cat = json.load(open("art/catalog.json"))
 idx = json.load(open("art/index.json")) if os.path.exists("art/index.json") else {}
-SUBJECT = {"ride": "ONE single iconic object or prop that instantly says what the theme park ride \"{n}\" ({p}) is about, the way an emoji would (for example: a mine cart spilling gems, a glowing futuristic lightcycle, a pirate treasure chest, a ghostly candelabra). Not a model of the ride, track, building or scenery",
-           "show": "ONE single iconic object that sums up the theme park show \"{n}\" ({p}), the way an emoji would (for example: a firework burst on a stick, a microphone, a tiny spotlight, a parade drum). No stage, no scenery",
-           "dining": "ONE signature dish you would order at \"{n}\" ({p}), piled high and over the top, like a fantasy version of it",
-           "snack": "the signature treat \"{n}\" from {p}, made extra magical and whimsical"}
-STYLE = ("Whimsical, fantastical 3D illustration in a glossy collectible toy style, like a premium Pixar-style render: "
-         "rounded chunky shapes, bold saturated candy colors, a little magical sparkle and glow, playful and joyful. "
-         "The object is large, centered and fills about two thirds of the frame, slightly tilted for personality. "
-         "Soft studio lighting from the upper left, gentle contact shadow, on a smooth seamless pastel gradient backdrop (soft peach blending into lavender) that fills the whole frame. "
-         "Clean, simple, consistent app-icon-like composition, square. No text, no logos, no people, no trademarked characters.")
+SUBJECT = {"ride": "ONE single iconic object that instantly says what the theme park ride \"{n}\" ({p}) is about, the way an emoji would. Not a model of the ride, track, building or scenery",
+           "show": "ONE single iconic object that sums up the theme park show \"{n}\" ({p}), the way an emoji would. No stage or scenery",
+           "dining": "ONE signature dish you would order at \"{n}\" ({p}), piled high, like a fantasy version of it",
+           "snack": "the signature treat \"{n}\" from {p}, made extra magical"}
 HINTS = {"tianas-bayou-adventure": "a log flume boat splashing through bayou water with a lily pad and a firefly",
          "tron-lightcycle-run": "a sleek glowing neon futuristic motorcycle (lightcycle)",
-         "haunted-mansion": "a cute friendly ghost holding a glowing candelabra"}
+         "haunted-mansion": "a cute friendly ghost holding a glowing candelabra",
+         "big-thunder-mountain-railroad": "a little runaway steam locomotive racing over red desert rocks",
+         "seven-dwarfs-mine-train": "a wooden mine cart spilling sparkling gems"}
+STYLE = ("Whimsical, fantastical 3D illustration in a glossy collectible toy style, like a premium Pixar-style render: rounded chunky shapes, "
+         "bold saturated candy colors, a little magical sparkle, playful and joyful. The object is centered, fills about two thirds of the frame, "
+         "slightly tilted for personality, soft studio lighting from the upper left. Consistent app-icon-like composition, square. "
+         "No text, no logos, no people, no trademarked characters.")
+def post(url, body, headers):
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"content-type": "application/json", **headers})
+    return json.load(urllib.request.urlopen(req, timeout=180))
+def openai_image(prompt):
+    j = post("https://api.openai.com/v1/images/generations",
+             {"model": OPENAI_MODEL, "prompt": prompt + " " + STYLE, "size": "1024x1024", "background": "transparent", "output_format": "png", "quality": "medium"},
+             {"authorization": "Bearer " + OPENAI})
+    return Image.open(io.BytesIO(base64.b64decode(j["data"][0]["b64_json"]))).convert("RGBA")
+def gemini(parts):
+    j = post(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
+             {"contents": [{"parts": parts}], "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1"}}},
+             {"x-goog-api-key": GEMINI})
+    data = next(p["inlineData"]["data"] for p in j["candidates"][0]["content"]["parts"] if "inlineData" in p)
+    return Image.open(io.BytesIO(base64.b64decode(data))).convert("RGB")
+def gemini_matte(prompt):
+    white = gemini([{"text": prompt + ". " + STYLE + " Isolated on a perfectly flat, pure white (#FFFFFF) background with no shadow on the background."}])
+    buf = io.BytesIO(); white.save(buf, "PNG")
+    black = gemini([{"inlineData": {"mimeType": "image/png", "data": base64.b64encode(buf.getvalue()).decode()}},
+                    {"text": "Change ONLY the background to perfectly flat pure black (#000000). Keep the object exactly identical: same position, size, pose, colors, lighting and every pixel of the object. Do not add or remove anything."}])
+    black = black.resize(white.size)
+    W = np.asarray(white, dtype=np.float32) / 255; B = np.asarray(black, dtype=np.float32) / 255
+    alpha = np.clip(1 - (W - B).max(axis=2), 0, 1)                    # opaque pixels look the same on white and black
+    alpha[alpha < .04] = 0
+    a3 = np.maximum(alpha[..., None], 1e-4)
+    rgb = np.clip(B / a3, 0, 1)                                       # un-premultiply against black
+    out = np.dstack([rgb, alpha]) * 255
+    if (alpha > .5).mean() < .03 or (alpha > .5).mean() > .9: raise ValueError("matte failed (edit changed the object)")
+    return Image.fromarray(out.astype(np.uint8), "RGBA")
 made = 0
 for it in cat:
     if made >= LIMIT: break
-    if it["slug"] in idx: continue
-    prompt = (f"ONE single iconic object: {HINTS[it['slug']]}" if it["slug"] in HINTS else SUBJECT[it["type"]].format(n=it["name"], p=it["park"])) + ". " + STYLE
-    body = {"contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1"}}}
-    req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
-                                 data=json.dumps(body).encode(), headers={"content-type": "application/json", "x-goog-api-key": KEY})
+    if ONLY and it["slug"] not in ONLY: continue
+    if it["slug"] in idx and not ONLY: continue
+    prompt = f"ONE single iconic object: {HINTS[it['slug']]}" if it["slug"] in HINTS else SUBJECT[it["type"]].format(n=it["name"], p=it["park"])
     try:
-        res = json.load(urllib.request.urlopen(req, timeout=120))
-        parts = res["candidates"][0]["content"]["parts"]
-        data = next(p["inlineData"]["data"] for p in parts if "inlineData" in p)
+        im = openai_image(prompt) if OPENAI else gemini_matte(prompt)
     except Exception as e:
         print("skip", it["name"], e); time.sleep(2); continue
-    im = Image.open(io.BytesIO(base64.b64decode(data))).convert("RGB").resize((640, 640), Image.LANCZOS)
-    fn = it["slug"] + ".webp"
-    im.save("art/" + fn, "WEBP", quality=82)
-    idx[it["slug"]] = fn; made += 1
-    print("made", it["name"])
+    bbox = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+    if bbox:                                                          # centre the object with even breathing room
+        im = im.crop(bbox); side = int(max(im.size) / .78); canvas = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+        canvas.paste(im, ((side - im.width) // 2, (side - im.height) // 2)); im = canvas
+    im = im.resize((512, 512), Image.LANCZOS)
+    fn = it["slug"] + ".webp"; im.save("art/" + fn, "WEBP", quality=86, method=6)
+    idx[it["slug"]] = fn; made += 1; print("made", it["name"], "via", "openai" if OPENAI else "gemini-matte")
     json.dump(idx, open("art/index.json", "w"), indent=0)
 print(f"{made} new images, {len(idx)}/{len(cat)} total")

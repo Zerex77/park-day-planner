@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       limit: {description: "How many new images this run", default: "60"}
+      only: {description: "Comma-separated slugs to (re)make, optional", default: ""}
 permissions: {contents: write}
 jobs:
   art:
@@ -11,11 +12,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install pillow
+      - run: pip install pillow numpy
       - run: python scripts/art.py
         env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ART_LIMIT: ${{ github.event.inputs.limit }}
+          ART_ONLY: ${{ github.event.inputs.only }}
       - run: |
           git config user.name "art-bot"; git config user.email "art-bot@users.noreply.github.com"
           git add art && (git diff --cached --quiet || git commit -m "Studio art") && git pull --rebase && git push
