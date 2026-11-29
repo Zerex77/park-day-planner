@@ -431,6 +431,13 @@ nav button{color:#b9c3d8}nav button[aria-current=true]{color:#1d2a44}
 body[data-view] #horizon svg.scene{height:206px}body[data-view=home] #horizon svg.scene{height:250px}
 
 .stat b{font-size:clamp(17px,5.2vw,24px);white-space:nowrap}
+
+/* same horizon height on every tab so switching never jolts */
+body[data-view=home]{--hz:178px}
+body[data-view=home] #horizon svg.scene{height:206px}
+.htitle{padding:calc(34px + env(safe-area-inset-top)) 16px 0;height:auto;min-height:calc(var(--hz) - 22px + env(safe-area-inset-top))}
+.htitle small{display:block;width:max-content;margin-bottom:6px;font-size:11px;padding:3px 9px}
+.htitle h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:6px}
 </style>
 </head>
 <body data-view="home" data-dir="fwd" data-scene="default">
