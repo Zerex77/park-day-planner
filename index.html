@@ -562,7 +562,7 @@ body.sopen{overflow:hidden}
 .sic svg{width:19px;height:19px}
 .stx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .st{font:600 15.5px/1.3 var(--text);letter-spacing:-.01em;color:var(--ink)}
-.st mark{background:none;color:inherit;box-shadow:inset 0 -.42em 0 light-dark(rgba(255,201,60,.55),rgba(255,201,60,.35));border-radius:2px}
+.st mark,.wex mark{background:none;color:inherit;box-shadow:inset 0 -.42em 0 light-dark(rgba(255,201,60,.55),rgba(255,201,60,.35));border-radius:2px}
 .ss{font:500 13px/1.3 var(--text);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .saf{font:500 12px/1.35 var(--text);color:var(--good)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .saf,:root:not([data-theme=light]) .maf{color:#5FD3A0}}
@@ -633,6 +633,12 @@ body.sopen .srch>*{opacity:1;transition:opacity .2s linear .1s}
 .srch{clip-path:none!important;transform:translateY(100%)!important;transition:transform .5s var(--spring-soft),visibility 0s .5s!important;visibility:hidden}
 body.sopen .srch{transform:none!important;transition:transform .5s var(--spring-soft)!important;visibility:visible}
 .srch>*{opacity:1!important;transition:none!important}
+
+/* where-to-get-it rows */
+.wex{display:block;font:500 13px/1.35 var(--text);color:var(--ink);margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.wpx{color:var(--ink2);font-variant-numeric:tabular-nums}.wmore{color:var(--ink2)}
+.wct{flex:none;min-width:44px;text-align:center;font:800 20px/1 var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.wct small{display:block;font:600 10.5px/1.2 var(--text);color:var(--ink2);margin-top:2px}
 /* ===================== v20: virtual queues ===================== */
 .vqcard{padding:6px 18px!important}
 .vqi{padding:14px 0;border-top:.5px solid var(--hair)}.vqi:first-child{border-top:0}
@@ -1540,12 +1546,12 @@ function buildIndex(){const E=[];const add=(g,t,s,extra,go,meta)=>E.push({g,t,s,
   const P=PARKS[p];for(const n of P.r||[])add("ride",n,`${p} · Ride`,p,{k:"ride",park:p,n},{c:P.c});for(const n of P.s||[])add("ride",n,`${p} · Show`,p,{k:"ride",park:p,n},{c:P.c,ic:"star"})}
  const seenR=new Set();
  for(const [n,r] of Object.entries(MENU?.r||{})){seenR.add(menuNameKey(n));add("rest",n,[r.park,r.style,r.cuisine].filter(Boolean).join(" · "),r.park+" "+r.cuisine,{k:"menu",n},{c:PARKS[r.park]?.c});
-  for(const per of r.periods)for(const s of per.s)for(const i of s.i){if(i.note)continue;add("item",i.n,`${n} · ${r.park}`,(i.d||"")+" "+s.n+" "+n,{k:"menu",n,focus:i.n},{p:i.p,af:i.af,ut:i.ut,ip:i})}}
+  for(const per of r.periods)for(const s of per.s)for(const i of s.i){if(i.note)continue;add("item",i.n,`${n} · ${r.park}`,(i.d||"")+" "+s.n,{k:"menu",n,focus:i.n},{p:i.p,af:i.af,ut:i.ut,ip:i})}}
  for(const p of Object.keys(PARKS))for(const n of [...(PARKS[p].d||[]),...(PARKS[p].f||[])])if(!seenR.has(menuNameKey(n))){seenR.add(menuNameKey(n));add("rest",n,`${p} · Dining`,p,{k:"dining",park:p,n},{c:PARKS[p].c})}
  for(const [cat,items] of Object.entries(S.pack))for(const x of items)add("list",x.t,`Lists · ${cat}${x.d?" · checked":""}`,cat,{k:"list",t:x.t});
  for(const e of S.budget.exp)add("budget",e.n,`Budget · ${e.c} · ${money(+e.a||0)}`,e.c,{k:"budget"});
  return E}
-const SGROUPS=[["plan","Your plans"],["park","Parks"],["ride","Rides & shows"],["rest","Restaurants"],["item","On the menu"],["list","Lists"],["budget","Budget"]];
+const SGROUPS=[["plan","Your plans"],["park","Parks"],["ride","Rides & shows"],["where","Where to get it"],["rest","Restaurants"],["item","On the menu"],["list","Lists"],["budget","Budget"]];
 const ALG_WORDS=[["Gluten/Wheat",/\b(gluten|wheat|celiac|coeliac)\b/],["Milk",/\b(milk|dairy|lactose)\b/],["Egg",/\beggs?\b/],["Peanut",/\bpeanuts?\b/],["Tree Nut",/\b(tree ?nuts?|nuts?)\b/],["Fish",/\bfish\b/],["Shellfish",/\b(shellfish|shrimp|crab|lobster)\b/],["Soy",/\bsoy\b/],["Sesame",/\bsesame\b/]];
 function parseQ(raw){let s=" "+raw.toLowerCase()+" ";const algs=[];
  if(/\b(free|friendly|allerg\w*|safe|sensitive|without|no|intoleran\w*)\b/.test(s)){for(const [a,re] of ALG_WORDS)if(re.test(s)){algs.push(a);s=s.replace(re," ")}s=s.replace(/\b(free|friendly|allerg\w*|safe|sensitive|without|no|intoleran\w*|menu|options?|food|for|and|or|with)\b/g," ")}
@@ -1559,10 +1565,19 @@ function searchRun(){const raw=$("sq").value.trim();SQ=raw;const box=$("sRes");$
   if(toks.length&&!toks.every(t=>e.q.includes(" "+t)))continue;if(!toks.length&&!algs.length)continue;
   let sc=0;const tj=" "+toks.join(" ");if(e.tq.startsWith(tj+" ")||e.tq===tj+" ")sc+=120;else if(e.tq.startsWith(tj))sc+=90;if(toks.every(t=>e.tq.includes(" "+t)))sc+=50;sc-=e.t.length*.15;if(e.g==="plan")sc+=15;
   (hits[e.g]=hits[e.g]||[]).push([sc,e])}
+ /* group matching dishes by restaurant, so "pizza" answers "where can we get pizza" */
+ if(hits.item&&hits.item.length){const W=new Map();
+  for(const [sc,e] of hits.item){const n=e.go.n,base=n.replace(/\s+Pickup$/i,""),r=MENU.r[n]||{};let w=W.get(base);
+   if(!w){w={g:"where",t:base,park:r.park,c:PARKS[r.park]?.c,style:r.style,items:new Map(),best:-1e9,go:{k:"menu",n}};W.set(base,w)}
+   if(!/Pickup$/i.test(n))w.go.n=n;const ik=e.t.toLowerCase();const it=w.items.get(ik);if(!it||sc>it.sc)w.items.set(ik,{sc,t:e.t,p:e.p});w.best=Math.max(w.best,sc)}
+  const L=[...W.values()].map(w=>{const its=[...w.items.values()].sort((a,b)=>b.sc-a.sc);w.its=its;w.go={...w.go,focus:its[0].t};return[its.length*10+w.best/10,w]});
+  hits.where=L;const inW=new Set(L.map(([,w])=>menuNameKey(w.t)));if(hits.rest)hits.rest=hits.rest.filter(([,e])=>!inW.has(menuNameKey(e.t.replace(/\s+Pickup$/i,""))));if(hits.rest&&!hits.rest.length)delete hits.rest}
  let html=algs.length?`<div class="sfilter">Showing dishes the parks list as allergy-friendly for <b>${esc(algs.join(", "))}</b>. Always confirm with your server.</div>`:"";let any=false;
- for(const [g,label] of SGROUPS){const L=(hits[g]||[]).sort((a,b)=>b[0]-a[0]);if(!L.length)continue;any=true;const lim=SOPEN[g]?60:(g==="item"?6:4);
-  html+=`<section class="sgrp"><div class="sgh"><span>${label}</span><span class="sct">${L.length>999?"999+":L.length}</span></div>${L.slice(0,lim).map(([,e])=>srow(e,toks)).join("")}${L.length>lim?`<button class="smore nf" data-more="${g}">Show ${Math.min(60,L.length)-lim>0?"more":"all"} (${L.length})</button>`:""}</section>`}
+ for(const [g,label] of SGROUPS){const L=(hits[g]||[]).sort((a,b)=>b[0]-a[0]);if(!L.length)continue;any=true;const lim=SOPEN[g]?60:(g==="item"?6:g==="where"?5:4);
+  html+=`<section class="sgrp"><div class="sgh"><span>${label}</span><span class="sct">${L.length>999?"999+":L.length}</span></div>${L.slice(0,lim).map(([,e])=>g==="where"?wrow(e,toks):srow(e,toks)).join("")}${L.length>lim?`<button class="smore nf" data-more="${g}">Show ${Math.min(60,L.length)-lim>0?"more":"all"} (${L.length})</button>`:""}</section>`}
  box.innerHTML=any?html:`${html}<div class="sempty"><p class="shint"><b>No matches for “${esc(raw)}”</b><br>Try fewer words, or check the spelling.</p></div>`}
+function wrow(w,toks){const n=w.its.length,ex=w.its.slice(0,2).map(i=>`${hl(i.t,toks)}${i.p?` <span class="wpx">${money2(i.p)}</span>`:""}`).join(" · ");
+ return`<button class="srow2 nf" data-go='${esc(JSON.stringify(w.go))}'><span class="sic" style="${w.c?`--ic:${w.c}`:""}">${icon("fork")}</span><span class="stx"><span class="st">${esc(w.t)}</span><span class="ss">${esc([w.park,w.style].filter(Boolean).join(" · "))}</span><span class="wex">${ex}${n>2?` <span class="wmore">+${n-2} more</span>`:""}</span></span><span class="wct">${n}<small>${n===1?"dish":"dishes"}</small></span></button>`}
 function srow(e,toks){const k=e.ic||TYPES_ICON[e.g];const right=e.g==="item"&&e.p?`<span class="sp">${money2(e.p)}</span>`:"";
  const al=e.af?`<span class="saf">Allergy-friendly: ${e.af.map(esc).join(", ")}</span>`:e.ut?`<span class="saf">${e.ut.map(t=>esc(t.replace(/^Notes items that are /i,""))).join(" · ")}</span>`:"";
  return`<button class="srow2 nf" data-go='${esc(JSON.stringify(e.go))}'><span class="sic" style="${e.c?`--ic:${e.c}`:""}">${icon(k)}</span><span class="stx"><span class="st">${hl(e.t,toks)}</span><span class="ss">${esc(e.s)}</span>${al}</span>${right}</button>`}
