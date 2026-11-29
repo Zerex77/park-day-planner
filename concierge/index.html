@@ -273,6 +273,33 @@ body:not(.cat) #dock{transition:opacity .2s linear .16s,transform .5s var(--spri
 /* once the conversation has moved on, old choices are settled */
 .msg:has(~ .msg) .choice[data-ask]{opacity:.45;pointer-events:none;box-shadow:none}
 .msg:has(~ .msg) .choice.pri[data-ask]{background:var(--fill,rgba(27,26,31,.06));color:var(--ink)}
+
+/* tappable restaurant cards → menu */
+.pk[data-menu]{cursor:pointer}
+.pk .mview{margin:6px 6px 0;padding:0;font:650 13px var(--text);color:var(--sun-deep,#8A5A00)}
+@media (prefers-color-scheme:dark){.pk .mview{color:#FFC93C}}
+/* menu sheet */
+.mseg{display:flex;gap:2px;background:var(--fill);border-radius:14px;padding:3px;margin:16px 0 4px}
+.mseg button{flex:1;min-height:38px;border-radius:11px;font:600 14px var(--text);color:var(--ink2);background:none}
+.mseg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-1)}
+.malg{display:flex;gap:8px;overflow-x:auto;margin:12px -20px 4px;padding:2px 20px 6px;scrollbar-width:none;align-items:center}.malg::-webkit-scrollbar{display:none}
+.malg span{flex:none;font:650 11.5px var(--text);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-right:2px}
+.malg button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;background:var(--fill);color:var(--ink);font:600 14px var(--text)}
+.malg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.msec{margin-top:18px}.msec h4{margin:0 0 4px;font:650 11.5px/1.3 var(--text);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.mitem{padding:11px 0;border-bottom:1px solid var(--hair)}.mitem:last-child{border:0}
+.mitem.focus{margin:0 -12px;padding:11px 12px;border-radius:14px;background:light-dark(#FFF4CC,#2A2312);border:0}
+.mrow{display:flex;gap:12px;align-items:baseline}.mrow b{flex:1;font:650 16px/1.3 var(--text);color:var(--ink)}.mp{flex:none;font:800 15px var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.mitem p{margin:3px 0 0;font:400 14px/1.4 var(--text);color:var(--ink2)}
+.maf{display:block;margin-top:4px;font:600 12.5px/1.35 var(--text);color:light-dark(#1E7550,#5FD3A0)}
+.mnote{margin:6px 0;padding:10px 12px;border-radius:12px;background:var(--fill);font:500 13px/1.4 var(--text);color:var(--ink2)}
+.mfil{margin-top:14px;padding:10px 12px;border-radius:12px;background:light-dark(#E6F3EC,#16271F);font:500 13px/1.4 var(--text);color:var(--ink)}
+.mempty{margin:18px 0;font:500 14px/1.4 var(--text);color:var(--ink2)}.mempty b{display:block;color:var(--ink);margin-bottom:4px}
+.msrc{margin:18px 0 0;font:500 12.5px/1.45 var(--text);color:var(--ink2)}
+.mfoot{position:sticky;bottom:calc(-1 * (var(--safe-b) + 20px));display:flex;gap:8px;margin:14px -20px 0;padding:12px 20px calc(var(--safe-b) + 20px);background:light-dark(#F9F8F5,#1A1A1F);box-shadow:0 -1px 0 var(--hair);z-index:2}
+.mfoot .tog{flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.madd{background:var(--sun)!important;color:#1B1A1F!important}.madd.on{background:var(--fill)!important;color:var(--ink)!important}
+.mother{flex:1;align-self:center;text-align:center;font:600 14px var(--text);color:var(--ink2)}
 /* ===== Sunny the mascot ===== */
 .sun{display:inline-block;position:relative;flex:none;width:40px;height:40px;cursor:pointer}
 .sun svg{width:100%;height:100%;overflow:visible;display:block;animation:sunbob 3.2s ease-in-out infinite;transform-origin:50% 80%}
@@ -720,7 +747,7 @@ const TOOLS={
    const here=L.filter(h=>h.park===day.park),near=L.filter(h=>h.park!==day.park&&resort.includes(h.park));
    const show=(here.length?here:near).slice(0,6);
    const sub=h=>{const its=[...h.items.values()].sort((a,b)=>b.sc-a.sc);const f=its[0];return`${f.n}${f.p?` $${(+f.p).toFixed(2).replace(/\.00$/,"")}`:""}${its.length>1?` +${its.length-1} more`:""}${h.park!==day.park?` · ${h.park}`:""}`};
-   return{here:here.length,near:near.length,text:show.length?show.map(h=>`${h.n} (${sub(h)})`).join(", "):"No matches.",cards:show.length?[{type:"picks",items:show.map(h=>({n:h.n,t:/ice|cream|whip|icee|churro|cookie|pretzel|treat|snack|popcorn|coffee|pop/i.test(a.query)?"snack":"dining",sub:sub(h),park:h.park}))}]:[]}}},
+   return{here:here.length,near:near.length,text:show.length?show.map(h=>`${h.n} (${sub(h)})`).join(", "):"No matches.",cards:show.length?[{type:"picks",items:show.map(h=>({f:[...h.items.values()].sort((a,b)=>b.sc-a.sc)[0]?.n||"",n:h.n,t:/ice|cream|whip|icee|churro|cookie|pretzel|treat|snack|popcorn|coffee|pop/i.test(a.query)?"snack":"dining",sub:sub(h),park:h.park}))}]:[]}}},
  find_dining:{d:"Restaurants and snack spots at this park with their style of food (service style, cuisine, price). Optional query matches the name, cuisine or dishes; optional meal (breakfast, lunch or dinner).",p:{query:{type:"string"},meal:{type:"string",enum:["breakfast","lunch","dinner"]}},
   run:async(day,a)=>{await loadMenus();const q=nk(a.query||""),meal=(a.meal||"").toLowerCase();const seen=new Set(),rows=[];
    const consider=(n,t)=>{if(/pick ?up$/i.test(n.replace(/[™®]/g,"").trim()))return;const k=nk(n.normalize("NFD").replace(/[\u0300-\u036f]/g,""));if(seen.has(k))return;seen.add(k);const m=menuInfo(n,day.park);rows.push({n,t,m})};
@@ -804,7 +831,7 @@ if(/\b(bathrooms?|restrooms?|toilets?|potty|changing table|baby care|nursing)\b/
  if(fq&&fq.length>1&&!isPlace&&!/^(quick |good |cheap |healthy |a |some )*(lunch|dinner|breakfast|food|something( sweet| to eat| cold)?|snacks?|desserts?|treats?|restaurants?|places? to eat|a bite|bite to eat|ride|rides|the bathroom|bathrooms?|restrooms?|wifi|lockers?|strollers?|first aid|shade|fast ?pass(es)?|lightning lane.*)$/.test(fq)){
   const key=Object.keys(FOODSYN).find(k=>fq===k||fq===k+"s"||fq+"s"===k),[strict,rel]=key?FOODSYN[key]:[[],[]];const nice=fq==="icee"?"an ICEE":fq==="drink"?"drinks":fq==="water"?"bottled water":fq;
   const r=await call("find_food",{query:fq,alts:strict});
-  if(r.here){out.text=`${pick(["You can get","Here's where to get","Good news, you can get"])} ${nice} at ${day.park}. Tap + to add a stop:`;return out}
+  if(r.here){out.text=`${pick(["You can get","Here's where to get","Good news, you can get"])} ${nice} at ${day.park}. Tap a spot for its menu, or + to add it:`;return out}
   if(rel.length){const keep=[...out.cards];out.cards.length=0;const r2=await call("find_food",{query:rel[0],alts:rel});
    if(r2.here){const f0=out.cards[0]?.items?.[0];const dish=(f0?.sub||"").split(/ \$| \+| ·/)[0];out.text=`No ${nice} on the ${day.park} menus, but ${f0?.n||"this spot"} has ${dish||"something close"}.${r.near?` For real ${nice}, these spots are nearby:`:""}`;if(r.near&&keep[0]?.items&&out.cards[0]?.items){out.cards[0].items=out.cards[0].items.concat(keep[0].items).slice(0,6)}return out}out.cards.length=0;out.cards.push(...keep);out.steps.pop()}
   if(r.near){out.text=`No ${nice} on the ${day.park} menus, but ${r.near===1?"this spot nearby has it":"these spots nearby have it"}:`;return out}
@@ -845,6 +872,44 @@ for(let i=0;i<6;i++){const r=await fetch(AGENT_URL,{method:"POST",headers:{"cont
 return out}
 async function think(day,text){if(AGENT_URL){try{return await claudeBrain(day,text)}catch(e){console.warn(e)}}return localBrain(day,text)}
 const STEP_LABEL={live_waits:"Checking live waits",best_time:"Looking at wait history",crowd_forecast:"Reading the crowd forecast",ride_height_check:"Checking heights",park_hours:"Getting park hours",find_dining:"Finding food",showtimes:"Checking showtimes",plan_route:"Mapping your route",add_to_plan:"Updating your day",remove_from_plan:"Updating your day",set_time:"Updating your day",set_park:"Switching parks",get_day_plan:"Reading your plan",virtual_queues:"Checking virtual queues",find_food:"Searching the menus"};
+
+/* ===================== restaurant menus inside Sunny (same official data as the planner) ===================== */
+const M_ALGS=["Gluten/Wheat","Milk","Egg","Peanut","Tree Nut","Fish","Shellfish","Soy","Sesame"];
+const M_UTAG={"Gluten/Wheat":/gluten/i,"Milk":/dairy|milk/i,"Egg":/\begg/i,"Peanut":/peanut/i,"Tree Nut":/tree ?nut/i,"Fish":/^fish/i,"Shellfish":/shellfish/i,"Soy":/\bsoy/i,"Sesame":/sesame/i};
+let M_SEL=[];try{M_SEL=JSON.parse(localStorage.getItem("pdp.alg")||"[]").filter(a=>M_ALGS.includes(a))}catch(e){}
+const mSaveAlg=()=>{try{localStorage.setItem("pdp.alg",JSON.stringify(M_SEL))}catch(e){}};
+/* only what the park's own menu says: Disney allergy-friendly lists, Universal's tags */
+const mFits=(it,algs)=>!algs.length||(it.af?algs.every(a=>it.af.includes(a)):it.ut?algs.every(a=>it.ut.some(t=>M_UTAG[a].test(t))):false);
+function menuRecord(name,park){const R=MENUS?.r||{};const k=nk(String(name).replace(/\s+pick ?up$/i,""));let best=null;
+ for(const [n,r] of Object.entries(R)){if(park&&r.park!==park)continue;const kk=nk(n.replace(/\s+pick ?up$/i,""));if(kk===k&&!/pick ?up$/i.test(n))return[n,r];if(kk===k&&!best)best=[n,r];
+  if(!best&&kk.length>4&&k.length>4&&(kk.includes(k)||k.includes(kk)))best=[n,r]}
+ return best||(park?menuRecord(name,null):null)}
+const mMoney=p=>p==null||p===""?"":"$"+(+p).toFixed(2).replace(/\.00$/,"");
+const mNoteItem=i=>i.note||(!i.p&&/allergen note|allergy|please note|notice/i.test(i.n));
+function foodMenuSheet(day,name,focus){loadMenus().then(()=>{const hit=menuRecord(name,day.park);
+ if(!hit){toast(`No published menu for ${esc(name)}`);return}
+ const [rn,r]=hit,here=r.park===day.park,label=menuInfo(rn,r.park)?.label||"";let per=0;
+ if(focus){const f=nk(focus);const pi=r.periods.findIndex(p=>p.s.some(s=>s.i.some(i=>nk(i.n)===f)));if(pi>0)per=pi}
+ const added=()=>day.items.some(x=>nk(x.t)===nk(name));
+ const body=()=>{const P=r.periods[per];let shown=0;
+  const secs=P.s.map(s=>{const its=s.i.filter(i=>mNoteItem(i)?!M_SEL.length:mFits(i,M_SEL));if(!its.length)return"";
+   return`<section class="msec"><h4>${esc(s.n)}</h4>${its.map(i=>{if(mNoteItem(i))return`<div class="mnote">${esc(i.d||i.n)}</div>`;shown++;
+    const tags=i.af?`<span class="maf">Allergy-friendly: ${i.af.map(esc).join(", ")}</span>`:"";
+    return`<div class="mitem ${focus&&nk(i.n)===nk(focus)?"focus":""}"><div class="mrow"><b>${esc(i.n)}</b>${i.p?`<span class="mp">${mMoney(i.p)}</span>`:""}</div>${i.d?`<p>${esc(i.d)}</p>`:""}${tags}</div>`}).join("")}</section>`}).join("");
+  return(M_SEL.length?`<div class="mfil">${shown} item${shown===1?"":"s"} the ${esc(r.src||"park")} menu ${r.af!==undefined||r.src==="Walt Disney World"?"lists as allergy-friendly":"marks"} for ${esc(M_SEL.join(", "))}. Always tell your server, every time.</div>`:"")
+   +(secs||`<div class="mempty"><b>Nothing here is listed for ${esc(M_SEL.join(", "))}</b>Chefs can often adapt a dish. Ask a cast or team member.</div>`)};
+ openSheet(`<div class="sh-title">${esc(rn.replace(/\s+pick ?up$/i,""))}</div><div class="sh-sub">${label?`<span class="tag">${esc(label)}</span>`:""}<span>${esc(r.park)}</span></div>
+ ${r.periods.length>1?`<div class="mseg" role="tablist">${r.periods.map((p,k)=>`<button class="press" data-mper="${k}" aria-pressed="${k===per}">${esc(p.n)}</button>`).join("")}</div>`:""}
+ <div class="malg"><span>Allergies</span>${M_ALGS.map(a=>`<button class="press" data-malg="${esc(a)}" aria-pressed="${M_SEL.includes(a)}">${esc(a)}</button>`).join("")}</div>
+ <div id="mBody">${body()}</div>
+ <p class="msrc">From the official ${esc(r.src||"park")} menu${MENUS.updated?`, checked ${new Date(MENUS.updated).toLocaleDateString(undefined,{month:"short",day:"numeric"})}`:""}. Menus and recipes change, so confirm allergies when you order.</p>
+ <div class="mfoot">${r.url?`<a class="tog press mlink" href="${esc(r.url)}" target="_blank" rel="noopener">Official menu ↗</a>`:""}${here?`<button class="tog press madd ${added()?"on":""}" id="mAdd">${added()?"In your plan ✓":"Add to plan"}</button>`:`<span class="mother">At ${esc(r.park)}</span>`}</div>`,sh=>{
+  const re=()=>{sh.querySelector("#mBody").innerHTML=body()};
+  sh.onclick=e=>{const pb=e.target.closest("[data-mper]");if(pb){per=+pb.dataset.mper;sh.querySelectorAll("[data-mper]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.mper===per));re();haptic();return}
+   const ab=e.target.closest("[data-malg]");if(ab){const a=ab.dataset.malg;M_SEL=M_SEL.includes(a)?M_SEL.filter(x=>x!==a):[...M_SEL,a];mSaveAlg();ab.setAttribute("aria-pressed",M_SEL.includes(a));re();haptic();return}
+   if(e.target.closest("#mAdd")&&here&&!added()){const res=TOOLS.add_to_plan.run(day,{name:rn.replace(/\s+pick ?up$/i,""),type:/quick|counter|table|buffet|family|prix|character/i.test(r.style||"")?"dining":"snack"});const b=e.target.closest("#mAdd");b.classList.add("on");b.textContent="In your plan ✓";haptic();toast(res.text);
+    document.querySelectorAll(`.pk[data-menu="${CSS.escape(name)}"]`).forEach(pk=>{pk.classList.add("added");const pl=pk.querySelector(".plus");if(pl)pl.textContent="✓"});pending=true;setTimeout(()=>{if(!busy){pending=false;renderDay(day.id,true)}},900)}};
+  if(focus)setTimeout(()=>sh.querySelector(".mitem.focus")?.scrollIntoView({block:"center",behavior:"smooth"}),450)})})}
 
 /* ===== Sunny, the mascot: a little sun who blinks, waves, thinks and cheers ===== */
 let SUNNY_N=0;
@@ -937,7 +1002,7 @@ function cardHTML(day,c,i){const st=`style="--i:${i}"`;
  if(c.type==="crowd"){if(!day.date||!PARKADJ.hasOwnProperty(day.park))return"";const cc=crowd(day.date,day.park),[bi,bn]=cband(cc.lvl);
   return`<div class="crowd glass" ${st}><div class="row"><span><b>${cc.lvl}</b><span class="of"> / 10</span></span><span class="tag">${bn}</span></div><div class="meter" style="--c:${CCOL[bi]}">${Array.from({length:10},(_,k)=>`<i class="${k<cc.lvl?"on":""}" style="--i:${k}"></i>`).join("")}</div></div>`}
  if(c.type==="choices")return`<div class="choices" ${st}>${c.opts.map((o,k)=>o.day?`<button class="choice glass press" data-go="${daysSorted().findIndex(d=>d.id===o.day)}">${esc(o.label)} →</button>`:`<button class="choice glass press ${k===0?"pri":""}" data-ask="${esc(o.ask)}">${esc(o.label)}</button>`).join("")}</div>`;
- if(c.type==="picks")return`<div class="picks" ${st}>${c.items.map(p=>{const has=day.items.some(x=>nk(x.t)===nk(p.n));return`<div class="pk glass ${has?"added":""}">${artHTML(p.n,p.t,day.park,"",p.sub||"")}<div class="t">${esc(p.n)}</div><div class="sub">${esc(p.sub||TYPE_LABEL[p.t]||"")}</div>${p.park&&p.park!==day.park?"":`<button class="plus glass" data-add="${esc(p.n)}" data-t="${p.t}" aria-label="Add">${has?"✓":"+"}</button>`}</div>`}).join("")}</div>`;
+ if(c.type==="picks")return`<div class="picks" ${st}>${c.items.map(p=>{const has=day.items.some(x=>nk(x.t)===nk(p.n));const mm=(p.t==="dining"||p.t==="snack")&&MENUS&&menuRecord(p.n,p.park||day.park);return`<div class="pk glass ${has?"added":""} ${mm?"press":""}" ${mm?`data-menu="${esc(p.n)}" data-focus="${esc(p.f||"")}" role="button" tabindex="0" aria-label="${esc(p.n)} menu"`:""}>${artHTML(p.n,p.t,day.park,"",p.sub||"")}<div class="t">${esc(p.n)}</div><div class="sub">${esc(p.sub||TYPE_LABEL[p.t]||"")}</div>${mm?`<div class="mview">Menu ›</div>`:""}${p.park&&p.park!==day.park?"":`<button class="plus glass" data-add="${esc(p.n)}" data-t="${p.t}" aria-label="Add">${has?"✓":"+"}</button>`}</div>`}).join("")}</div>`;
  return""}
 
 /* ---------- the conversation ---------- */
@@ -985,7 +1050,8 @@ function itemSheet(day,id){const it=day.items.find(x=>x.id===id);if(!it)return;c
  ${b?`<div style="margin-top:10px">${cardHTML(day,{type:"best",name:it.t},0)}</div>`:""}
  <div class="field"><label>Time</label><input class="inp" type="time" id="shTime" value="${it.time||""}"></div>
  <div class="sh-row"><button class="tog press ${it.ll?"on":""}" id="shLL">Lightning Lane</button><button class="tog press ${it.d?"on":""}" id="shDone">${it.d?"Done ✓":"Mark done"}</button></div>
- <div class="sh-row"><button class="tog press danger" id="shDel">Remove from day</button></div>`,sh=>{
+ ${(it.type==="dining"||it.type==="snack")&&MENUS&&menuRecord(it.t,day.park)?`<div class="sh-row"><button class="tog press" id="shMenu">View menu</button></div>`:""}<div class="sh-row"><button class="tog press danger" id="shDel">Remove from day</button></div>`,sh=>{
+ sh.querySelector("#shMenu")?.addEventListener("click",()=>{closeSheet();setTimeout(()=>foodMenuSheet(day,it.t),380)});
  const save=()=>{persist("days/"+day.id);pending=true;if(!busy)renderDay(day.id,true)};
  sh.querySelector("#shTime").onchange=e=>{it.time=e.target.value;it.fx=!!it.time;save()};
  sh.querySelector("#shLL").onclick=e=>{it.ll=!it.ll;e.target.classList.toggle("on",it.ll);haptic();save()};
@@ -1090,11 +1156,13 @@ function init(){$("catBtn").innerHTML=ICON.grid;$("send").innerHTML=ICON.up;$("c
  $("pager").addEventListener("scroll",()=>onPage(),{passive:true});addEventListener("resize",()=>goTo(cur,false));
  $("msg").addEventListener("input",updSend);$("composer").onsubmit=e=>{e.preventDefault();send($("msg").value)};
  $("catBtn").onclick=openCatalog;$("catClose").onclick=()=>closeCatalog();$("tripBtn").onclick=menuSheet;$("scrim").onclick=closeSheet;
- document.addEventListener("click",e=>{const t=e.target.closest("[data-ask],[data-item],[data-act],[data-go],[data-add],[data-jump]");if(!t)return;
+ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches?.(".pk[data-menu]")){e.preventDefault();e.target.click()}});
+ document.addEventListener("click",e=>{const t=e.target.closest("[data-ask],[data-item],[data-act],[data-go],[data-add],[data-jump],[data-menu]");if(!t)return;
   if(t.closest("#catalog")){if(t.dataset.jump!=null)closeCatalog(+t.dataset.jump,t);return}
   const day=activeDay();
   if(t.dataset.add!=null&&day){const r=TOOLS.add_to_plan.run(day,{name:t.dataset.add,type:t.dataset.t});const pk=t.closest(".pk");pk?.classList.add("added");t.textContent="✓";haptic();toast(r.text);
    const g=pk?.querySelector(".art");if(g)revealArt(g);sunnyDo(t.closest(".msg")?.querySelector(".sun"),"cheer");pending=true;setTimeout(()=>{if(!busy){pending=false;renderDay(day.id,true)}},1300);return}
+  if(t.dataset.menu!=null&&day){haptic();return foodMenuSheet(day,t.dataset.menu,t.dataset.focus||"")}
   if(t.dataset.ask!=null){const m=t.closest(".msg");if(t.closest(".choices")&&m&&m.nextElementSibling)return;return send(t.dataset.ask)}
   if(t.dataset.go!=null)return goTo(+t.dataset.go);
   if(t.dataset.item&&day)return itemSheet(day,t.dataset.item);
