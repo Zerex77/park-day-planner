@@ -675,12 +675,30 @@ const nDown=L.filter(r=>r.status==="DOWN").length;
 const longer=hist.filter(d=>d>el);let est=null,soon=null;
 if(hist.length>=5&&longer.length>=3){est=Math.max(5,med(longer)-el);soon=Math.round(longer.filter(d=>d<=el+30).length/longer.length*100)}
 const parts=[`Down ${mm(el)}`];
-if(est!=null)parts.push(`usually back in ~${mm(Math.round(est/5)*5||5)}`);
-let note=est!=null?`${soon}% of past breakdowns that lasted this long were fixed within 30 more minutes (from ${hist.length} logged).`
-:hist.length?`Only ${hist.length} past breakdown${hist.length>1?"s":""} logged for this ride so far. Estimates get sharper as more families use the app.`
-:"No breakdown history for this ride yet. Estimates appear once a few have been logged.";
+parts.push(est!=null?`usually back in ~${mm(Math.round(est/5)*5||5)}`:"");
+let note;if(est!=null&&hist.length>=10)note=`${soon}% of past breakdowns that lasted this long were fixed within 30 more minutes (from ${hist.length} logged by families using the app).`;
+else{const P=priorFor(x.name),pr=priorRemain(el,P);est=pr.rem;soon=pr.soon;parts.splice(1,1,`likely back in ~${mm(Math.round(est/5)*5||5)}`);
+note=`About ${soon}% chance it's back within 30 min. Estimate based on ${SRC[P.src]}${P.src==="default"?"":` (typical ${P.md} min)`}${hist.length?`, plus ${hist.length} breakdown${hist.length>1?"s":""} logged so far`:""}.`}
 if(nDown>=4)note=`${nDown} rides are down in this park at once, which usually means weather or a park-wide issue. They often reopen together once it clears. `+note;
-return{el,est,soon,short:parts.join(" · "),note}}
+return{el,est,soon,short:parts.filter(Boolean).join(" · "),note}}
+
+
+/* ===== starting downtime estimates (used until a ride has 10+ breakdowns logged) =====
+   Disney: per-ride median/mean closure length published by TouringPlans (2018 data).
+   Universal: per-ride median breakdown length from ThemePark Shark (last 30 days, Nov 2026).
+   Everything else: a general 20-minute typical breakdown. */
+const PRIOR={"Pirates of the Caribbean":[21,50,"tp"],"The Many Adventures of Winnie the Pooh":[28,34,"tp"],"Seven Dwarfs Mine Train":[46,55,"tp"],"Space Mountain":[49,58,"tp"],"The Magic Carpets of Aladdin":[15,37,"tp"],"Buzz Lightyear's Space Ranger Spin":[7,20,"tp"],"Peter Pan's Flight":[8,21,"tp"],"Big Thunder Mountain Railroad":[60,71,"tp"],"The Barnstormer":[39,49,"tp"],"Jungle Cruise":[38,59,"tp"],"Haunted Mansion":[13,29,"tp"],"Astro Orbiter":[53,63,"tp"],"Under the Sea ~ Journey of The Little Mermaid":[18,31,"tp"],"Dumbo the Flying Elephant":[52,60,"tp"],"\"it's a small world\"":[15,52,"tp"],
+"Test Track":[22,53,"tp"],"Frozen Ever After":[46,59,"tp"],"Spaceship Earth":[12,27,"tp"],"Journey Into Imagination with Figment":[21,35,"tp"],"Gran Fiesta Tour Starring The Three Caballeros":[33,179,"tp"],"Living with the Land":[13,24,"tp"],"The Seas with Nemo & Friends":[15,35,"tp"],"Mission: SPACE":[11,16,"tp"],"Soarin'":[25,93,"tp"],
+"The Twilight Zone Tower of Terror":[28,50,"tp"],"Toy Story Mania!":[44,51,"tp"],"Star Tours – The Adventures Continue":[29,46,"tp"],
+"Kali River Rapids":[14,45,"tp"],"Na'vi River Journey":[11,38,"tp"],"Expedition Everest":[38,59,"tp"],"Avatar Flight of Passage":[27,72,"tp"],"Kilimanjaro Safaris":[7,30,"tp"],
+"Hagrid's Magical Creatures Motorbike Adventure":[55,0,"tps"],"Jurassic World VelociCoaster":[15,0,"tps"],"Mario Kart: Bowser's Challenge":[20,0,"tps"],"Harry Potter and the Battle at the Ministry":[11,0,"tps"],"Stardust Racers":[11,0,"tps"],"Mine-Cart Madness":[16,0,"tps"]};
+const PK=Object.fromEntries(Object.entries(PRIOR).map(([k,v])=>[nk(k),v]));
+function priorFor(name){const k=nk(name);let p=PK[k];if(!p)for(const [kk,v] of Object.entries(PK))if(kk.length>5&&k.length>5&&(k.includes(kk)||kk.includes(k))){p=v;break}
+const [md,mean,src]=p||[20,0,"default"];const sg=mean>md?Math.min(1.6,Math.max(.5,Math.sqrt(2*Math.log(mean/md)))):1;return{mu:Math.log(md),sg,src,md}}
+const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y};
+const surv=(d,P)=>d<=0?1:.5*(1-erf((Math.log(d)-P.mu)/(P.sg*Math.SQRT2)));
+function priorRemain(el,P){const se=surv(el,P),target=se/2;let lo=el,hi=el+2000;for(let i=0;i<50;i++){const m=(lo+hi)/2;surv(m,P)>target?lo=m:hi=m}return{rem:Math.max(3,lo-el),soon:Math.round((1-surv(el+30,P)/se)*100)}}
+const SRC={tp:"published TouringPlans closure data",tps:"ThemePark Shark's recent breakdown data",default:"a typical ride breakdown"};
 
 /* ===== rendering ===== */
 function renderHome(){const t=S.trip;if(document.activeElement!==$("tName"))$("tName").value=t.name;$("tDate").value=t.date;
