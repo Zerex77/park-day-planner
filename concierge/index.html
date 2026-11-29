@@ -194,6 +194,55 @@ body.cat #catClose{opacity:1;transform:none;pointer-events:auto}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .hint{font-size:12px;color:var(--ink3);text-align:center;margin-top:26px;letter-spacing:.02em}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+/* ===================== candy colours ===================== */
+:root{--c1:#ff6b57;--c2:#ff5fa2;--c3:#ffc23d;--c4:#16b8a6;--c5:#8b5cf6;--c6:#3b82f6;--candy:linear-gradient(135deg,#ff7a59,#ff5fa2)}
+.msg.a{grid-template-columns:36px 1fr}.msg.a .sun{width:36px;height:36px;margin-top:-6px}
+.msg.u{background:var(--candy);color:#fff;box-shadow:0 10px 22px -10px rgba(255,95,130,.7)}
+#send{background:var(--candy);color:#fff;box-shadow:0 8px 18px -8px rgba(255,95,130,.8)}
+.cta{background:var(--candy);color:#fff;box-shadow:0 14px 26px -12px rgba(255,95,130,.8)}
+.chip{color:var(--cc);background:color-mix(in srgb,var(--cc) 14%,var(--glass2))}
+.chip:nth-child(5n+1){--cc:#e8533f}.chip:nth-child(5n+2){--cc:#7c4ddb}.chip:nth-child(5n+3){--cc:#0e9e8e}.chip:nth-child(5n+4){--cc:#2f6fe0}.chip:nth-child(5n+5){--cc:#d6418a}
+.kicker{color:var(--pc)}.kicker .cd{background:color-mix(in srgb,var(--pc) 18%,transparent);color:color-mix(in srgb,var(--pc),#000 25%)}
+.hero h1 em{color:var(--pc);filter:saturate(1.2)}
+.parkbtn{color:color-mix(in srgb,var(--pc),#000 30%)}
+.tag{color:var(--pc)}
+.step{color:color-mix(in srgb,var(--pc) 70%,var(--ink3))}
+.wchip b{color:#0e9e8e}.wchip:nth-child(n+3) b{color:#e7a516}.wchip:nth-child(n+5) b{color:#e0533f}
+.ptile.on{outline:0;background:color-mix(in srgb,var(--pc) 22%,var(--glass2));box-shadow:0 0 0 2.5px var(--pc),var(--shadow)}
+#dots button.on{box-shadow:0 0 10px var(--c)}
+.spread .num{background:linear-gradient(135deg,var(--pc),#ff5fa2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mast h1 em{background:var(--candy);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tog.on{background:var(--candy);color:#fff}
+.pk.added .plus{background:var(--candy);color:#fff}
+@media (prefers-color-scheme:dark){.parkbtn{color:color-mix(in srgb,var(--pc),#fff 30%)}.kicker .cd{color:color-mix(in srgb,var(--pc),#fff 30%)}}
+/* ===== Sunny the mascot ===== */
+.sun{display:inline-block;position:relative;flex:none;width:40px;height:40px;cursor:pointer}
+.sun svg{width:100%;height:100%;overflow:visible;display:block;animation:sunbob 3.2s ease-in-out infinite;transform-origin:50% 80%}
+.sun .rays{transform-origin:50px 50px;animation:sunspin 22s linear infinite}
+.sun .eyes{transform-origin:50px 51px;animation:sunblink 4.6s infinite}
+.sun .look{transition:transform .25s ease-out}
+.sun .happy,.sun .open,.sun .spark{opacity:0;transition:opacity .15s}
+.sun .armL{transform-origin:22px 62px;transform:rotate(18deg);transition:transform .4s}.sun .armR{transform-origin:78px 62px;transform:rotate(-18deg);transition:transform .4s}
+@keyframes sunbob{50%{transform:translateY(-3%) rotate(-2deg)}}
+@keyframes sunspin{to{transform:rotate(360deg)}}
+@keyframes sunblink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+/* waving hello */
+.sun.wave .armR{animation:sunwave .42s ease-in-out 3 alternate}
+.sun.wave .open{opacity:1}.sun.wave .smile{opacity:0}
+@keyframes sunwave{from{transform:rotate(-30deg)}to{transform:rotate(-95deg)}}
+/* thinking: looks up, rays whirl, little bounce */
+.sun.think .rays{animation-duration:2.2s}.sun.think .look{transform:translate(1.5px,-3px)!important}
+.sun.think svg{animation:sunthink 1.1s ease-in-out infinite}
+@keyframes sunthink{50%{transform:translateY(-6%) scale(1.04)}}
+/* cheering: jumps, happy eyes, both arms up, sparkles */
+.sun.cheer svg{animation:sunjump .8s cubic-bezier(.3,1.7,.5,1)}
+.sun.cheer .eyes{opacity:0}.sun.cheer .happy,.sun.cheer .open,.sun.cheer .spark{opacity:1}.sun.cheer .smile{opacity:0}
+.sun.cheer .armL{transform:rotate(80deg)}.sun.cheer .armR{transform:rotate(-80deg)}
+.sun.cheer .spark{animation:sunspark .8s ease-out}
+@keyframes sunjump{0%{transform:scale(1)}30%{transform:translateY(-22%) scale(1.12) rotate(-6deg)}60%{transform:translateY(0) scale(.94,1.06)}100%{transform:none}}
+@keyframes sunspark{from{transform:scale(.3);transform-origin:50px 50px}to{transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.sun svg,.sun .rays,.sun .eyes{animation:none!important}}
 </style></head><body>
 <canvas id="bg"></canvas>
 <div id="app">
@@ -470,8 +519,8 @@ void main(){vec2 uv=v;float asp=res.x/res.y;vec2 q=vec2(uv.x*asp,uv.y);
  vec3 base=mix(vec3(.972,.965,.952),vec3(.045,.047,.06),dark);
  float b1=smoothstep(.35,.95,n)*(1.-uv.y*.55);float b2=smoothstep(.45,1.,fbm(q*2.1-w+7.))*.8;
  vec3 col=base;
- col=mix(col,mix(hue*1.08,hue*.9,dark),b1*mix(.5,.6,dark));
- col=mix(col,mix(hue2,hue2*.8,dark),b2*mix(.32,.4,dark));
+ col=mix(col,mix(hue*1.08,hue*.9,dark),b1*mix(.68,.62,dark));
+ col=mix(col,mix(hue2,hue2*.8,dark),b2*mix(.45,.42,dark));
  /* the "listening" glow that rises behind the composer while the concierge thinks */
  float g=exp(-pow((uv.y-.02)*3.2,2.))*(.55+.45*sin(uv.x*6.+t*2.4))*glow;col+=mix(hue*.30,hue*.55,dark)*g;
  col+=vec3(wave*.06);
@@ -650,6 +699,28 @@ return out}
 async function think(day,text){if(AGENT_URL){try{return await claudeBrain(day,text)}catch(e){console.warn(e)}}return localBrain(day,text)}
 const STEP_LABEL={live_waits:"Checking live waits",best_time:"Looking at wait history",crowd_forecast:"Reading the crowd forecast",ride_height_check:"Checking heights",park_hours:"Getting park hours",find_dining:"Finding food",showtimes:"Checking showtimes",plan_route:"Mapping your route",add_to_plan:"Updating your day",remove_from_plan:"Updating your day",set_time:"Updating your day",set_park:"Switching parks",get_day_plan:"Reading your plan"};
 
+/* ===== Sunny, the mascot: a little sun who blinks, waves, thinks and cheers ===== */
+let SUNNY_N=0;
+function sunnySVG(){const i="sn"+(SUNNY_N++);return`<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+<radialGradient id="${i}b" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffc93c"/><stop offset="1" stop-color="#ff8a3d"/></radialGradient>
+<linearGradient id="${i}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84d"/><stop offset="1" stop-color="#ff9f43"/></linearGradient></defs>
+<g class="rays">${Array.from({length:10},(_,k)=>`<path d="M50 4 C54 10 54 14 50 17 C46 14 46 10 50 4Z" fill="url(#${i}r)" transform="rotate(${k*36} 50 50)"/>`).join("")}</g>
+<g class="body"><path class="armL" d="M22 62 q-9 2 -11 -6" fill="none" stroke="#ff9f43" stroke-width="6" stroke-linecap="round"/>
+<path class="armR" d="M78 62 q9 2 11 -6" fill="none" stroke="#ff9f43" stroke-width="6" stroke-linecap="round"/>
+<circle cx="50" cy="54" r="31" fill="url(#${i}b)"/><ellipse cx="40" cy="38" rx="11" ry="6.5" fill="#fff" opacity=".55" transform="rotate(-25 40 38)"/>
+<ellipse cx="34.5" cy="62" rx="5.5" ry="3.6" fill="#ff6f91" opacity=".55"/><ellipse cx="65.5" cy="62" rx="5.5" ry="3.6" fill="#ff6f91" opacity=".55"/>
+<g class="eyes"><g class="look"><ellipse cx="41" cy="51" rx="3.6" ry="4.8" fill="#2b1b2e"/><ellipse cx="59" cy="51" rx="3.6" ry="4.8" fill="#2b1b2e"/><circle cx="42.3" cy="49.2" r="1.4" fill="#fff"/><circle cx="60.3" cy="49.2" r="1.4" fill="#fff"/></g></g>
+<path class="happy" d="M37 52 q4 -6 8 0 M55 52 q4 -6 8 0" fill="none" stroke="#2b1b2e" stroke-width="3" stroke-linecap="round"/>
+<path class="smile" d="M43.5 61.5 q6.5 6.5 13 0" fill="none" stroke="#2b1b2e" stroke-width="2.8" stroke-linecap="round"/>
+<path class="open" d="M42 60 q8 1 16 0 q-1 10 -8 10 q-7 0 -8 -10Z" fill="#7a2b3a"/><path class="open" d="M45 66.5 q5 -3.5 10 0 q-2 3 -5 3 q-3 0 -5 -3Z" fill="#ff7a8a"/>
+<g class="spark"><path d="M14 22 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#fff6b0"/><path d="M86 18 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5Z" fill="#fff6b0"/><circle cx="88" cy="40" r="2" fill="#fff6b0"/></g></g></svg>`}
+function sunnyHTML(cls=""){return`<span class="sun ${cls}">${sunnySVG()}</span>`}
+function sunnyDo(el,state,ms=1600){if(!el)return;const els=el.length!=null?[...el]:[el];for(const e of els){e.classList.remove("wave","cheer","think");void e.offsetWidth;e.classList.add(state);clearTimeout(e._st);if(ms)e._st=setTimeout(()=>e.classList.remove(state),ms)}}
+/* eyes follow your finger a little */
+addEventListener("pointermove",e=>{for(const s of document.querySelectorAll(".sun")){const r=s.getBoundingClientRect();if(!r.width)continue;const dx=e.clientX-(r.x+r.width/2),dy=e.clientY-(r.y+r.height/2),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/300);
+ const l=s.querySelector(".look");if(l)l.style.transform=`translate(${(dx/d*2.2*k).toFixed(2)}px,${(dy/d*1.8*k).toFixed(2)}px)`}},{passive:true});
+document.addEventListener("click",e=>{const s=e.target.closest(".sun");if(s)sunnyDo(s,Math.random()<.5?"wave":"cheer")});
+
 /* ===================== the app ===================== */
 const ICON={grid:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>`,
 up:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`,
@@ -683,7 +754,7 @@ function heroHTML(day,i){const n=daysUntil(day.date);const cd=!day.date?"":n===0
  ${items.length?`<div class="glance">${items.map((it,k)=>`<button class="g ${it.d?"done":""}" style="--i:${k}" data-item="${it.id}">${artHTML(it.t,it.type,day.park)}${it.time?fmtTime(it.time).replace(" ",""):"—"}</button>`).join("")}</div>`:""}</div>`}
 function msgHTML(day,m,k){if(m.role==="user")return`<div class="msg u">${esc(m.text)}</div>`;
  const steps=[...new Set((m.steps||[]).map(s=>STEP_LABEL[s]).filter(Boolean))];
- return`<div class="msg a" data-k="${k}"><div class="orb"></div><div><div class="atext">${esc(m.text).replace(/\n/g,"<br>")}</div>${steps.length?`<div class="steps" style="margin-top:6px">${steps.map(s=>`<span class="step">${ICON.check}${s}</span>`).join("")}</div>`:""}
+ return`<div class="msg a" data-k="${k}">${sunnyHTML("av")}<div><div class="atext">${esc(m.text).replace(/\n/g,"<br>")}</div>${steps.length?`<div class="steps" style="margin-top:6px">${steps.map(s=>`<span class="step">${ICON.check}${s}</span>`).join("")}</div>`:""}
  ${(m.cards||[]).length?`<div class="cards">${m.cards.map((c,i)=>cardHTML(day,c,i)).join("")}</div>`:""}</div></div>`}
 function threadHTML(day,i){const chat=day.chat.length?day.chat:[{role:"assistant",text:greeting(day)}];
  return`<div class="thread"><div class="col">${heroHTML(day,i)}<div class="msgs">${chat.map((m,k)=>msgHTML(day,m,k)).join("")}</div></div></div>`}
@@ -730,14 +801,14 @@ function streamInto(el,text){return new Promise(done=>{const words=text.split(/(
 async function send(text){text=text.trim();const day=activeDay();if(!text||busy||!day)return;busy=true;$("composer").classList.add("busy");$("msg").value="";updSend();haptic();
  const r=$("send").getBoundingClientRect();ripple(r.x+r.width/2,r.y+r.height/2);
  day.chat.push({role:"user",text,ts:Date.now()});const sec=pages()[cur],box=sec.querySelector(".msgs");
- box.insertAdjacentHTML("beforeend",`<div class="msg u">${esc(text)}</div><div class="msg a thinking"><div class="orb"></div><div><div class="steps"><span class="step live">Thinking</span></div><div class="atext"></div><div class="cards"></div></div></div>`);
+ box.insertAdjacentHTML("beforeend",`<div class="msg u">${esc(text)}</div><div class="msg a thinking">${sunnyHTML("av think")}<div><div class="steps"><span class="step live">Thinking</span></div><div class="atext"></div><div class="cards"></div></div></div>`);
  const th=sec.querySelector(".thread");th.scrollTo({top:th.scrollHeight,behavior:"smooth"});FX.glowT=1;
  const node=box.lastElementChild,stepsEl=node.querySelector(".steps");let res;
  const t0=performance.now();try{res=await think(day,text)}catch(e){res={text:"Hmm, I lost my connection for a second. Try that again?",steps:[],cards:[]}}
  for(const s of [...new Set(res.steps.map(x=>STEP_LABEL[x]).filter(Boolean))]){stepsEl.innerHTML=`<span class="step live">${s}</span>`;await new Promise(r=>setTimeout(r,520))}
  if(performance.now()-t0<600)await new Promise(r=>setTimeout(r,600-(performance.now()-t0)));
  const labels=[...new Set(res.steps.map(x=>STEP_LABEL[x]).filter(Boolean))];stepsEl.innerHTML=labels.map(s=>`<span class="step">${ICON.check}${s}</span>`).join("");if(!labels.length)stepsEl.remove();
- node.classList.remove("thinking");await streamInto(node.querySelector(".atext"),res.text);
+ node.classList.remove("thinking");const av=node.querySelector(".sun");av.classList.remove("think");sunnyDo(av,res.cards.some(c=>c.fresh)||res.steps.includes("plan_route")?"cheer":"wave",1800);await streamInto(node.querySelector(".atext"),res.text);
  const cards=node.querySelector(".cards");cards.innerHTML=res.cards.map((c,i)=>cardHTML(day,c,i)).join("");
  cards.querySelectorAll(".art.fresh").forEach(a=>{revealArt(a)});res.cards.filter(c=>c.fresh).forEach(c=>revealed.add(c.id));
  FX.glowT=0;day.chat.push({role:"assistant",text:res.text,steps:res.steps,cards:res.cards.map(c=>({...c,fresh:false})),ts:Date.now()});day.chat=day.chat.slice(-80);persist("days/"+day.id);
@@ -756,7 +827,7 @@ function onPage(force){const pg=$("pager"),p=pg.scrollLeft/innerWidth,days=daysS
  const h=k=>{const d=days[k];return d?PARK_HUE[d.park]||[.6,.6,.7]:[.72,.7,.78]};FX.hueA=h(i);FX.hueB=h(i+1);FX.mix=f;
  pages().forEach((el,k)=>{const d=k-p;el.style.setProperty("--d",d.toFixed(3));el.style.setProperty("--ad",Math.min(1,Math.abs(d)).toFixed(3))});
  const r=Math.round(p);if(r!==cur||force){const changed=r!==cur;cur=r;renderDots();renderChips();const day=activeDay();
-  $("dock").style.opacity=day?1:0;$("dock").style.pointerEvents=day?"":"none";document.documentElement.style.setProperty("--pc",day?pc(day.park):"#999");if(day){paintWaits(day);if(changed)haptic()}}}
+  $("dock").style.opacity=day?1:0;$("dock").style.pointerEvents=day?"":"none";document.documentElement.style.setProperty("--pc",day?pc(day.park):"#999");if(day){paintWaits(day);if(changed)haptic();const av=pages()[cur]?.querySelectorAll(".msg.a .sun");if(av&&av.length&&(changed||force))sunnyDo(av[av.length-1],"wave",1500)}}}
 function goTo(i,smooth=true){$("pager").scrollTo({left:i*innerWidth,behavior:smooth?"smooth":"instant"})}
 
 /* ---------- item sheet ---------- */
@@ -843,7 +914,7 @@ function init(){$("catBtn").innerHTML=ICON.grid;$("send").innerHTML=ICON.up;$("c
   if(t.closest("#catalog")){if(t.dataset.jump!=null)closeCatalog(+t.dataset.jump,t);return}
   const day=activeDay();
   if(t.dataset.add!=null&&day){const r=TOOLS.add_to_plan.run(day,{name:t.dataset.add,type:t.dataset.t});const pk=t.closest(".pk");pk?.classList.add("added");t.textContent="✓";haptic();toast(r.text);
-   const g=pk?.querySelector(".art");if(g)revealArt(g);pending=true;setTimeout(()=>{if(!busy){pending=false;renderDay(day.id,true)}},1300);return}
+   const g=pk?.querySelector(".art");if(g)revealArt(g);sunnyDo(t.closest(".msg")?.querySelector(".sun"),"cheer");pending=true;setTimeout(()=>{if(!busy){pending=false;renderDay(day.id,true)}},1300);return}
   if(t.dataset.ask!=null)return send(t.dataset.ask);
   if(t.dataset.go!=null)return goTo(+t.dataset.go);
   if(t.dataset.item&&day)return itemSheet(day,t.dataset.item);
