@@ -93,6 +93,18 @@ def update_locations(ids):
     loc = load("locations.json", {})
     today = datetime.now(TZ).date().isoformat()
     if loc.get("_day") == today and loc.get("_v") == 3:
+        # retry restrooms/water/first aid for parks that came back empty (the free server rate-limits)
+        missing = [p for p in ids if p in loc and not loc[p].get("amen")]
+        tries = loc.get("_amen_try", 0)
+        if missing and tries < 8:
+            for park in missing:
+                try:
+                    loc[park]["amen"] = amenities(loc[park]["rides"])
+                except Exception as e:
+                    print("amenities retry failed", park, e)
+                time.sleep(8)
+            loc["_amen_try"] = tries + 1
+            save("locations.json", loc)
         return
     for park, pid in ids.items():
         try:
@@ -111,12 +123,13 @@ def update_locations(ids):
             old = (loc.get(park) or {}).get("amen", [])
             try:
                 amen = amenities(rides)
-                time.sleep(2)  # be polite to the free Overpass server
+                time.sleep(8)  # be polite to the free Overpass server
             except Exception as e:
                 print("amenities failed", park, e)
                 amen = old
             loc[park] = {"center": [c.get("latitude"), c.get("longitude")], "rides": rides, "amen": amen}
     loc["_day"] = today
+    loc["_amen_try"] = 0
     loc["_v"] = 3  # v2 adds restaurants, v3 adds restrooms / water / first aid
     save("locations.json", loc)
 
