@@ -766,6 +766,11 @@ body.msub #v-more .bar .mback{display:inline-flex}
 body.msub #v-more .bar small{display:none}
 #mPageTitle{display:none}
 .mseg2 button{flex:0 0 auto!important;white-space:nowrap}
+.dhits{display:block;margin-top:3px;font:500 13px/1.35 var(--text);color:var(--ink2)}.dhits b{font-weight:650;color:var(--ink)}.dhits em{font-style:normal}
+.dsum{margin:2px 2px 10px;font:600 13px/1.35 var(--text);color:var(--ink2)}
+.foodhint{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin:0 0 12px;padding:10px 14px 10px 10px;border-radius:18px;background:var(--surface)!important;color:var(--ink)!important;box-shadow:var(--shadow-1)!important;text-align:left}
+.foodhint .mic{background:var(--sun);color:#1B1A1F}
+.fhgo{flex:none;font:650 14px var(--text);color:var(--ink)}
 </style>
 </head>
 <body data-view="home" data-dir="fwd" data-scene="default">
@@ -886,7 +891,7 @@ body.msub #v-more .bar small{display:none}
 <label class="toggle" style="margin:0 0 12px" id="wFitRow"><input type="checkbox" class="chk" id="wFit"> Only rides everyone is tall enough for</label>
 <div class="row" style="margin-bottom:12px"><span class="lab">Tap the bell on a ride and we'll alert you when its wait drops under</span><select id="wMax" class="nf" style="width:96px"><option>15</option><option>20</option><option>30</option><option>45</option></select></div>
 <div class="offl" id="wOff" hidden></div>
-<input id="wSearch" type="search" placeholder="Search rides" style="margin-bottom:12px">
+<input id="wSearch" type="search" placeholder="Search rides or food" style="margin-bottom:12px">
 <div class="card" id="wList"></div>
 </div>
 </div>
@@ -1610,11 +1615,22 @@ renderDining=function(){const park=W.park;const q=nk($("dSearch").value);
  for(const [n,r] of Object.entries(MENU.r))if(r.park===park&&!names.has(menuNameKey(n)))names.set(menuNameKey(n),n);
  for(const n of [...(PARKS[park]?.d||[]),...(PARKS[park]?.f||[])])if(![...names.keys()].some(k=>k===menuNameKey(n)))names.set(menuNameKey(n),n);
  const mine=new Set(Object.values(S.days).filter(d=>d.park===park).flatMap(d=>d.items.map(i=>nk(i.t))));
- const rows=[...names.values()].filter(n=>menuFor(n,park)||!/premium seating|cabana|private dining|rental|locker|reserved seating|lounge chairs?|vip/i.test(n)).filter(n=>!q||nk(n).includes(q)).sort((a,b)=>a.localeCompare(b)).map(n=>{const m=menuFor(n,park);const r=m?.[1];
+ const raw=$("dSearch").value.trim(),dq=dishQuery(raw);const hitsFor=r=>dq&&r?dishHits(r,dq,MALG):[];
+ const rows=[...names.values()].filter(n=>menuFor(n,park)||!/premium seating|cabana|private dining|rental|locker|reserved seating|lounge chairs?|vip/i.test(n)).map(n=>{const r=menuFor(n,park)?.[1];return{n,hits:hitsFor(r),nm:!q||nk(n).includes(q)||nk(r?.cuisine||"").includes(q)}})
+  .filter(x=>x.nm||x.hits.length).filter((x,_,A)=>{const k=menuFor(x.n,park)?.[0];if(!k)return true;const same=A.filter(y=>menuFor(y.n,park)?.[0]===k);return same.length<2||x===same.reduce((b,y)=>y.n.replace(/[™®]/g,"")===k.replace(/[™®]/g,"")?y:b,same[0])}).sort((a,b)=>(b.hits.length&&!q?0:0)||(b.hits.length-a.hits.length)||a.n.localeCompare(b.n)).map(({n,hits})=>{const m=menuFor(n,park);const r=m?.[1];
   const items=r?r.periods.flatMap(p=>p.s.flatMap(s=>s.i)):[];const fit=MALG.length?items.filter(i=>itemFits(i,MALG)).length:0;const hasAF=items.some(i=>i.af||i.ut);
   const sub=[r?.style,r?.cuisine,r?.price?.split(" ")[0]].filter(Boolean).join(" · ");
-  return`<div class="drow"><button class="dmain" ${r?`data-menu="${esc(m[0])}"`:""} ${r?"":"disabled"}><span class="dn">${esc(n)}</span><span class="ds">${r?esc(sub||"Menu"):"No menu published"}</span>${r?`<span class="dbadges">${MALG.length?`<span class="tag ${fit?"ok":""}">${fit} for ${MALG.length>1?"your allergies":esc(MALG[0])}</span>`:hasAF?`<span class="tag">Allergy menu</span>`:""}</span>`:""}</button>${mine.has(nk(n))?'<span class="mine">In plans</span>':`<button class="addsq nf" data-act="wAdd" data-type="dining" data-name="${esc(n)}" aria-label="Add ${esc(n)} to my plan">+</button>`}</div>`});
- $("dList").innerHTML=`<div class="algbar">${algChips("d")}</div>`+(rows.join("")||'<div class="empty"><b>Nothing found</b>Try another word.</div>')};
+  return`<div class="drow"><button class="dmain" ${r?`data-menu="${esc(m[0])}"`:""} ${hits.length?`data-focus="${esc(hits[0].n)}"`:""} ${r?"":"disabled"}><span class="dn">${esc(n.replace(/[™®]/g,""))}</span><span class="ds">${r?esc(sub||"Menu"):"No menu published"}</span>${hits.length?`<span class="dhits">${hits.slice(0,2).map(i=>`<b>${esc(i.n)}</b>${i.p?` ${money2(i.p)}`:""}`).join(" · ")}${hits.length>2?` <em>+${hits.length-2} more</em>`:""}</span>`:""}${r?`<span class="dbadges">${MALG.length?`<span class="tag ${fit?"ok":""}">${fit} for ${MALG.length>1?"your allergies":esc(MALG[0])}</span>`:hasAF?`<span class="tag">Allergy menu</span>`:""}</span>`:""}</button>${mine.has(nk(n))?'<span class="mine">In plans</span>':`<button class="addsq nf" data-act="wAdd" data-type="dining" data-name="${esc(n)}" aria-label="Add ${esc(n)} to my plan">+</button>`}</div>`});
+ const nDish=rows.length&&dq?rows.filter(r=>r.includes('class="dhits"')).length:0;
+ $("dList").innerHTML=`<div class="algbar">${algChips("d")}</div>`+(nDish?`<div class="dsum">${nDish} place${nDish>1?"s":""} here serve${nDish>1?"":"s"} ${esc(raw)}${MALG.length?` for ${esc(MALG.join(", "))}`:""}</div>`:"")+(rows.join("")||`<div class="empty"><b>Nothing found for ${esc(raw)}</b>${dq?"No dish by that name on this park's official menus. Try another word, or search all parks with the magnifying glass.":"Try another word."}</div>`)};
+/* dish search shared by the park page: whole words, simple plurals, the item's own name ranks first */
+const DSYN={"ice cream":["ice cream","soft serve","sundae","gelato","cone","shake","float","dole whip"],"icee":["icee","slush","frozen drink"],"coffee":["coffee","latte","cold brew","espresso","cappuccino"],"drink":["drink","beverage","soda","lemonade","fountain","juice"],"burger":["burger","cheeseburger"],"hot dog":["hot dog","corn dog","footlong"],"fries":["fries","french fry"],"nuggets":["nugget","chicken tender","chicken finger"]};
+const dTok=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(Boolean).map(w=>w.length>3?w.replace(/ies$/,"y").replace(/([sxz]|ch|sh)es$/,"$1").replace(/([^s])s$/,"$1"):w);
+function dishQuery(raw){const q=String(raw||"").toLowerCase().trim().replace(/^(an? |some |the )/,"");if(q.length<2)return null;const key=Object.keys(DSYN).find(k=>q===k||q===k+"s"||q+"s"===k)||(/^(iced?|icees?|slush(ie|y)?)$/.test(q)?"icee":null);return(key?DSYN[key]:[q]).map(dTok).filter(x=>x.length)}
+function dishHits(r,alts,algs){const out=new Map();const has=(str,ws)=>{const s=" "+str.join(" ")+" ";return ws.every(w=>s.includes(" "+w+" "))};
+ for(const p of r.periods)for(const s of p.s)for(const i of s.i){if(i.note||!i.n)continue;const own=dTok(i.n),all=own.concat(dTok(i.d),dTok(s.n));if(!alts.some(ws=>has(all,ws)))continue;if(algs&&algs.length&&!itemFits(i,algs))continue;
+  const sc=alts.some(ws=>has(own,ws))?2:1;const k=i.n.toLowerCase();if(!out.has(k)||out.get(k).sc<sc)out.set(k,{n:i.n,p:i.p,sc})}
+ const L=[...out.values()].sort((a,b)=>b.sc-a.sc);return L.some(x=>x.sc===2)?L.filter(x=>x.sc===2):L.length>1?L:[]}
 function algChips(scope){return`<div class="achips" data-scope="${scope}"><span class="alab">Allergies</span>${ALGS.map(a=>`<button class="achip nf" data-alg="${esc(a)}" aria-pressed="${MALG.includes(a)}">${esc(a)}</button>`).join("")}</div>`}
 
 /* ---------- Menu sheet ---------- */
@@ -1718,7 +1734,7 @@ function sGo(g){closeSearch();remember(SQ);
  document.addEventListener("click",e=>{const a=e.target.closest("[data-alg]");if(a){const v=a.dataset.alg;MALG=MALG.includes(v)?MALG.filter(x=>x!==v):[...MALG,v];saveAlg();
    document.querySelectorAll(`[data-alg]`).forEach(x=>x.setAttribute("aria-pressed",MALG.includes(x.dataset.alg)));
    if(b.classList.contains("mopen"))renderMenu();if(b.classList.contains("sopen"))searchRun();if(view==="waits"&&W.mode==="dining")renderDining();return}
-  const m=e.target.closest("[data-menu]");if(m){openMenu(m.dataset.menu);return}
+  const m=e.target.closest("[data-menu]");if(m){openMenu(m.dataset.menu,m.dataset.focus||"");return}
   if(e.target.closest("[data-mclose]")){closeMenu();return}
   const mp=e.target.closest("[data-mper]");if(mp){MS.per=+mp.dataset.mper;renderMenu();$("mSheet").scrollTop=0;return}
   const g=e.target.closest("[data-go]");if(g&&b.classList.contains("sopen")){sGo(JSON.parse(g.dataset.go));return}
@@ -1926,7 +1942,7 @@ const parts={book:takeSec("Booking dates"),crew:takeSec("Your crew"),trip:takeSe
 if(parts.tips){parts.tips.open=true;parts.tips.querySelector("summary")?.remove()}
 const row=(k,icon,label,sub,extra="")=>`<button class="mrow nf" data-mp="${k}"><span class="mic">${mi(MI[icon])}</span><span class="mtx"><b>${label}</b>${sub?`<small id="ms-${k}">${sub}</small>`:""}</span>${extra||chev}</button>`;
 const sec=document.createElement("section");sec.className="view";sec.id="v-more";
-sec.innerHTML=`<div class="bar"><div class="row"><div><button class="link mback nf" id="mBackBtn">‹ Menu</button><small id="mTrip"></small><h1 id="mTitle">Menu</h1></div></div></div>
+sec.innerHTML=`<div class="bar"><div class="row"><div><button class="link mback nf" id="mBackBtn">‹ Menu</button><small id="mTrip"></small><h1 id="mnTitle">Menu</h1></div></div></div>
 <div class="wrap"><div class="mstack">
 <div class="mpane on" id="mMain">
  <button class="mhero nf" data-mp="trip"><span class="mhs">${typeof sunnyHTML==="function"?sunnyHTML("mhsun"):""}</span><span class="mtx"><b id="mHeroName"></b><small id="mHeroSub"></small></span>${chev}</button>
@@ -1953,13 +1969,13 @@ const staticPage=k=>({
  help:`<div class="card mhelp"><h3>Trip</h3><p>Your countdown, today's plan, live virtual queues and the next booking date to remember.</p><h3>Plans</h3><p>Build each park day in <b>Schedule</b>, pack with <b>Lists</b>, and track spending in <b>Budget</b>. Switch between them at the top.</p><h3>Parks</h3><p>Live waits, shows, dining menus, the map and the crowd calendar for every Orlando park. Tap a park to dive in.</p><h3>Search</h3><p>The magnifying glass finds anything: rides, restaurants, single dishes and allergy-friendly food. Try “gluten free pizza”.</p><h3>Sunny</h3><p>Chat to plan a day: “where can I get a Dole Whip?”, “what's short right now?”, “plan my day”.</p><h3>Plan together</h3><p>In <b>Your crew</b>, invite everyone going so your plans stay in sync on every phone.</p></div>`,
  data:`<div class="card mhelp"><h3>Live waits and hours</h3><p>From ThemeParks.wiki, refreshed while you use the app, with hourly history for best-time tips.</p><h3>Menus and allergy info</h3><p>Official Walt Disney World and Universal Orlando menus, collected every night${typeof MENU!=="undefined"&&MENU?.updated?` (last checked ${esc(ago2(MENU.updated))})`:""}. Allergy-friendly labels are the parks' own; we never guess.</p><h3>Virtual queues</h3><p>Checked every hour from live park data, plus published opening times.</p><h3>Heights, rides and booking rules</h3><p>Checked November 2026. Always confirm in the park's official app.</p></div>`})[k];
 let mCur="";
-function mOpen(k){const body=$("mPageBody");$("mPageTitle").textContent=PAGES[k]||"";$("mTitle").textContent=PAGES[k]||"Menu";
+function mOpen(k){const body=$("mPageBody");$("mPageTitle").textContent=PAGES[k]||"";$("mnTitle").textContent=PAGES[k]||"Menu";
  const back=$("mStore");if(mCur){const old=body.firstElementChild;if(old&&old.dataset.page)back.append(old)}body.innerHTML="";
  const kept=back.querySelector(`[data-page="${k}"]`);if(kept)body.append(kept);else body.innerHTML=staticPage(k)||"";
  mCur=kept?k:"";$("mMain").classList.remove("on");$("mPage").classList.add("on");document.body.classList.add("msub");scrollTo({top:0});
  if(k==="crew"||k==="trip"||k==="book")renderHome()}
 function mBack(instant){const body=$("mPageBody");const old=body.firstElementChild;if(old&&old.dataset.page)$("mStore").append(old);mCur="";body.innerHTML="";
- $("mPage").classList.remove("on");$("mMain").classList.add("on");document.body.classList.remove("msub");$("mTitle").textContent="Menu";if(!instant)scrollTo({top:0});renderMore()}
+ $("mPage").classList.remove("on");$("mMain").classList.add("on");document.body.classList.remove("msub");$("mnTitle").textContent="Menu";if(!instant)scrollTo({top:0});renderMore()}
 function renderMore(){const t=S.trip,n=Object.keys(S.days||{}).length;$("mTrip").textContent=t.name||"Our trip";$("mHeroName").textContent=t.name||"Our trip";
  const du=t.date?daysUntil(t.date):null;$("mHeroSub").textContent=[t.date?fmtDate(t.date,{month:"short",day:"numeric",year:"numeric"}):"Set your first day",n?`${n} park day${n===1?"":"s"}`:"",du>0?`${du} day${du===1?"":"s"} to go`:du===0?"Today!":""].filter(Boolean).join(" · ");
  const a=$("ms-alg");if(a)a.textContent=MALG.length?MALG.join(", "):"None set";const w=$("ms-alerts");if(w)w.textContent=`Under ${WMAX} min`;
@@ -1978,6 +1994,13 @@ sec.addEventListener("click",e=>{const r=e.target.closest("[data-mp]");if(r){con
 $("tkNext")?.closest(".ticket")?.addEventListener("click",()=>{show("more");mOpen("book")});
 {const _rh=renderHome;renderHome=function(){_rh.apply(this,arguments);if($("v-more"))renderMore()}}
 renderMore();{const h=location.hash.slice(1);if(VIEWS.includes(h))show(h);else show(view)}
+/* the rides search also knows food: "pizza" in Live waits points to the places here that serve it */
+{const _rw2=renderWaits;renderWaits=function(){_rw2.apply(this,arguments);if(!W.hub||W.mode!=="live")return;const L=$("wList");if(!L)return;L.querySelector(".foodhint")?.remove();
+ const raw=(W.q||"").trim();const dq=raw.length>2&&dishQuery(raw);if(!dq)return;if(!MENU){loadMenus().then(()=>{if(view==="waits"&&W.mode==="live")renderWaits()});return}
+ const places=Object.entries(MENU.r).filter(([,r])=>r.park===W.park).map(([n,r])=>[n.replace(/\s+pick ?up$/i,""),dishHits(r,dq,MALG).length]).filter(x=>x[1]);
+ const seen=new Set(),U=places.filter(([n])=>!seen.has(n)&&seen.add(n));if(!U.length)return;
+ L.insertAdjacentHTML("afterbegin",`<button class="foodhint nf" data-foodq="${esc(raw)}"><span class="mic">${mi(MI.dining)}</span><span class="mtx"><b>${esc(raw[0].toUpperCase()+raw.slice(1))} at ${U.length} place${U.length>1?"s":""} here</b><small>${esc(U.slice(0,3).map(x=>x[0]).join(", "))}${U.length>3?"…":""}</small></span><span class="fhgo">See food ›</span></button>`)}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-foodq]");if(!b)return;const q=b.dataset.foodq;W.mode="dining";renderWaits();setTimeout(()=>{const s=$("dSearch");if(s){s.value=q;renderDining()}},60)});
 }
 </script>
 </body>
