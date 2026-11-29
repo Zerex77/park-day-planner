@@ -438,6 +438,25 @@ body[data-view=home] #horizon svg.scene{height:206px}
 .htitle{padding:calc(34px + env(safe-area-inset-top)) 16px 0;height:auto;min-height:calc(var(--hz) - 22px + env(safe-area-inset-top))}
 .htitle small{display:block;width:max-content;margin-bottom:6px;font-size:11px;padding:3px 9px}
 .htitle h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:6px}
+
+/* ---------- one fixed sky; tabs pan along a panorama; a tram rides to each tab's stop ---------- */
+body[data-view]{--sx:82%;--sy:30%}
+body[data-view] #horizon .sky{opacity:0}body[data-view] #horizon .k-plans{opacity:1}
+body[data-view=home]{--pan:0}body[data-view=plans]{--pan:.25}body[data-view=waits]{--pan:.5}body[data-view=lists]{--pan:.75}body[data-view=budget]{--pan:1}
+body[data-view] #horizon svg.scene{left:0;right:auto;width:auto;height:206px;aspect-ratio:1000/220;transform:translateX(calc(var(--pan,0) * (100vw - 100%)));transition:opacity .8s ease,visibility 0s .8s,transform 1s cubic-bezier(.45,.05,.25,1)}
+body[data-scene=default] #horizon .s-default,body[data-scene=disney] #horizon .s-disney,body[data-scene=universal] #horizon .s-universal,body[data-scene=seaworld] #horizon .s-seaworld,body[data-scene=lego] #horizon .s-lego{transition:opacity .8s ease,visibility 0s,transform 1s cubic-bezier(.45,.05,.25,1)}
+#horizon .scene .far{transform:translateX(calc(var(--pan,0) * 280px));transition:transform 1s cubic-bezier(.45,.05,.25,1)}
+#horizon .sign{fill:#f2b134}
+#track{position:absolute;left:0;right:0;bottom:28px;height:4px;z-index:2;background:repeating-linear-gradient(90deg,var(--edge) 0 12px,transparent 12px 18px)}
+#track i{position:absolute;bottom:-4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--sun);border:2.5px solid var(--edge)}
+#track i:nth-child(1){left:calc(18px + (100% - 36px)*.1)}#track i:nth-child(2){left:calc(18px + (100% - 36px)*.3)}#track i:nth-child(3){left:calc(18px + (100% - 36px)*.5)}#track i:nth-child(4){left:calc(18px + (100% - 36px)*.7)}#track i:nth-child(5){left:calc(18px + (100% - 36px)*.9)}
+#tram{position:absolute;bottom:31px;width:64px;height:30px;margin-left:-32px;z-index:3;left:calc(18px + (100% - 36px)*(var(--ti,0)*.2 + .1));transition:left 1s cubic-bezier(.45,.05,.25,1)}
+#tram svg{width:100%;height:100%;overflow:visible;transition:transform .3s}
+body[data-dir=back] #tram svg{transform:scaleX(-1)}
+body.moving #tram .wheels{animation:bump .18s linear infinite}
+@keyframes bump{50%{transform:translateY(-1px)}}
+@media (min-width:660px){#track i,#tram{display:none}}
+@media(prefers-reduced-motion:reduce){body[data-view] #horizon svg.scene,#horizon .scene .far,#tram{transition:none!important}}
 </style>
 </head>
 <body data-view="home" data-dir="fwd" data-scene="default">
@@ -445,89 +464,68 @@ body[data-view=home] #horizon svg.scene{height:206px}
 <div id="horizon" aria-hidden="true"><div class="sky k-home"></div><div class="sky k-plans"></div><div class="sky k-waits"></div><div class="sky k-lists"></div><div class="sky k-budget"></div><div class="sky k-night"></div><div id="stars"></div><div id="sun"></div><div id="rays"></div>
 <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
 <pattern id="ht" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.25" class="dot"/></pattern>
-<pattern id="ht2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.5" cy="2.5" r="1" class="dot"/></pattern>
 <g id="pPalm"><path d="M-2 0 C1 -22 2 -44 -1 -70 L3 -70 C5 -44 4 -22 2 0Z" class="ink"/><path d="M0 -70 L-34 -62 L-6 -74Z M0 -70 L34 -64 L6 -75Z M0 -70 L-24 -88 L-3 -76Z M0 -70 L22 -90 L4 -76Z M0 -70 L-2 -94 L3 -78Z" class="l3"/></g>
 <g id="pTree"><rect x="-1.5" y="-10" width="3" height="10" class="ink"/><circle cy="-18" r="11" class="l2"/><path d="M-11 -18 A11 11 0 0 1 0 -29 V-7 A11 11 0 0 1 -11 -18Z" class="l3" opacity=".35"/></g>
 <g id="pBurst"><path d="M0 -14V-6M0 6V14M-14 0H-6M6 0H14M-10 -10L-4 -4M4 4L10 10M10 -10L4 -4M-4 4L-10 10" class="fw" stroke-width="2.6" stroke-linecap="round"/><circle r="2.5" class="acc2"/></g>
-</defs></svg>
-
-<!-- DEFAULT: Ferris wheel & coaster -->
-<svg class="scene s-default" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<path d="M0 170 L60 150 L120 162 L190 140 L260 158 L330 136 L400 152 V220 H0Z" class="l1"/><path d="M0 170 L60 150 L120 162 L190 140 L260 158 L330 136 L400 152 V220 H0Z" fill="url(#ht)"/>
-<path d="M150 206 C175 120 205 110 222 170 C236 214 262 120 292 150" fill="none" class="ink-s" stroke-width="4"/>
-<path d="M170 206V150M205 206V128M238 206V180" class="ink-s" stroke-width="2.5"/>
-<g transform="translate(322 112)"><circle r="60" fill="none" class="cream-s" stroke-width="6"/><circle r="60" fill="none" class="ink-s" stroke-width="1.5"/>
+<g id="pGate"><rect x="0" y="120" width="18" height="70" class="cream"/><rect x="112" y="120" width="18" height="70" class="cream"/><path d="M-4 120 h26 l-13 -16z M108 120 h26 l-13 -16z" class="acc"/>
+<path d="M18 132 Q65 96 112 132 V140 Q65 106 18 140Z" class="cream"/><rect x="26" y="102" width="78" height="24" rx="5" class="ink"/><text x="65" y="119" text-anchor="middle" font-family="Shrikhand,serif" font-size="14" class="sign">Park Day</text>
+<path d="M9 104V86M121 104V86" class="ink-s" stroke-width="2"/><path d="M9 86l12 4-12 4z" class="acc2"/><path d="M121 86l12 4-12 4z" class="acc3"/>
+<g class="ink" opacity=".2"><rect x="9" y="120" width="9" height="70"/><rect x="121" y="120" width="9" height="70"/></g>
+<rect x="150" y="150" width="46" height="40" class="cream"/><path d="M146 150 h54 l-8 -14 h-38z" class="acc3"/><rect x="160" y="160" width="26" height="14" class="ink"/><text x="173" y="171" text-anchor="middle" font-family="Jost,sans-serif" font-weight="700" font-size="8" class="sign">TICKETS</text></g>
+<g id="pCoaster"><path d="M0 200 C30 90 70 80 96 150 C116 204 140 110 172 100 C204 92 220 170 260 140" fill="none" class="ink-s" stroke-width="4"/>
+<path d="M22 200V130M52 200V96M84 200V128M128 200V140M170 200V102M214 200V128M248 200V146" class="ink-s" stroke-width="2.2"/>
+<rect x="160" y="88" width="22" height="12" rx="4" class="acc"/><rect x="138" y="96" width="20" height="12" rx="4" class="acc2" transform="rotate(-18 148 102)"/></g>
+<g id="pHotel"><rect x="0" y="92" width="74" height="112" class="cream"/><rect x="0" y="92" width="74" height="12" class="acc"/><path d="M-6 92 L37 70 L80 92Z" class="l3"/>
+<g class="win"><rect x="10" y="112" width="10" height="12"/><rect x="32" y="112" width="10" height="12"/><rect x="54" y="112" width="10" height="12"/><rect x="10" y="134" width="10" height="12"/><rect x="32" y="134" width="10" height="12"/><rect x="54" y="134" width="10" height="12"/><rect x="10" y="156" width="10" height="12"/><rect x="54" y="156" width="10" height="12"/></g>
+<rect x="28" y="176" width="18" height="28" class="ink"/><rect x="74" y="92" width="10" height="112" class="ink" opacity=".18"/></g>
+<g id="pFerris"><circle r="60" fill="none" class="cream-s" stroke-width="6"/><circle r="60" fill="none" class="ink-s" stroke-width="1.5"/>
 <path d="M0 -60V60M-60 0H60M-42 -42L42 42M42 -42L-42 42" class="cream-s" stroke-width="2.5"/><circle r="10" class="cream"/><circle r="4" class="acc"/>
-<g><rect x="-7" y="-68" width="14" height="14" rx="4" class="acc"/><rect x="-7" y="54" width="14" height="14" rx="4" class="acc"/><rect x="53" y="-7" width="14" height="14" rx="4" class="l2"/><rect x="-67" y="-7" width="14" height="14" rx="4" class="l2"/><rect x="35" y="-49" width="13" height="13" rx="4" class="acc2"/><rect x="-48" y="36" width="13" height="13" rx="4" class="acc2"/><rect x="-48" y="-49" width="13" height="13" rx="4" class="acc3"/><rect x="35" y="36" width="13" height="13" rx="4" class="acc3"/></g>
+<rect x="-7" y="-68" width="14" height="14" rx="4" class="acc"/><rect x="-7" y="54" width="14" height="14" rx="4" class="acc"/><rect x="53" y="-7" width="14" height="14" rx="4" class="l2"/><rect x="-67" y="-7" width="14" height="14" rx="4" class="l2"/><rect x="35" y="-49" width="13" height="13" rx="4" class="acc2"/><rect x="-48" y="36" width="13" height="13" rx="4" class="acc2"/><rect x="-48" y="-49" width="13" height="13" rx="4" class="acc3"/><rect x="35" y="36" width="13" height="13" rx="4" class="acc3"/>
 <path d="M-6 8L-34 96H-26L0 18L26 96H34L6 8Z" class="cream"/></g>
-<path d="M0 190 Q100 176 200 188 T400 182 V220 H0Z" class="l2"/>
-<use href="#pPalm" x="40" y="212"/><use href="#pPalm" x="88" y="216" transform="scale(.8) translate(22 54)"/>
-<g class="burst"><use href="#pBurst" x="226" y="36"/><use href="#pBurst" x="384" y="30"/></g>
-</svg>
-
-<!-- DISNEY DAYS: storybook castle -->
-<svg class="scene s-disney" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<path d="M110 176 L180 108 L222 150 L262 112 L330 176Z" class="l1"/><path d="M110 176 L180 108 L222 150 L262 112 L330 176Z" fill="url(#ht)"/>
-<path d="M180 108 L195 123 L188 120 L180 126 L172 120 L166 122Z" class="cream" opacity=".8"/>
-<g transform="translate(236 0)">
+</defs></svg>
+<svg class="scene s-default" viewBox="0 0 1000 220" preserveAspectRatio="xMinYMax meet" aria-hidden="true"><g class="far"><path d="M0 170 L80 150 L160 162 L250 138 L340 158 L430 132 L520 152 L610 136 L700 156 L790 140 L880 154 L1000 142 L1300 150 V220 H0Z" class="l1"/><path d="M0 170 L80 150 L160 162 L250 138 L340 158 L430 132 L520 152 L610 136 L700 156 L790 140 L880 154 L1000 142 L1300 150 V220 H0Z" fill="url(#ht)"/></g><g transform="translate(440 112)"><use href="#pFerris"/></g><use href="#pTree" x="330" y="200"/><use href="#pTree" x="356" y="204"/><use href="#pTree" x="540" y="202"/><path d="M0 192 Q120 178 250 190 T500 186 T750 190 T1000 184 V220 H0Z" class="l2"/><use href="#pGate" transform="translate(40 52) scale(.78)"/>
+<use href="#pCoaster" x="640" y="6"/><use href="#pHotel" x="900" y="2"/>
+<use href="#pPalm" x="18" y="214"/><use href="#pPalm" x="252" y="214"/><use href="#pPalm" x="604" y="214"/><use href="#pPalm" x="872" y="214"/><g class="burst"><use href="#pBurst" x="300" y="40"/><use href="#pBurst" x="520" y="30"/><use href="#pBurst" x="760" y="46"/><use href="#pBurst" x="960" y="34"/></g></svg>
+<svg class="scene s-disney" viewBox="0 0 1000 220" preserveAspectRatio="xMinYMax meet" aria-hidden="true"><g class="far"><path d="M0 170 L80 150 L160 162 L250 138 L340 158 L430 132 L520 152 L610 136 L700 156 L790 140 L880 154 L1000 142 L1300 150 V220 H0Z" class="l1"/><path d="M0 170 L80 150 L160 162 L250 138 L340 158 L430 132 L520 152 L610 136 L700 156 L790 140 L880 154 L1000 142 L1300 150 V220 H0Z" fill="url(#ht)"/><path d="M470 176 L560 96 L610 140 L660 104 L740 176Z" class="l1"/><path d="M470 176 L560 96 L610 140 L660 104 L740 176Z" fill="url(#ht)"/><path d="M560 96 L576 112 L568 109 L560 116 L552 109 L545 112Z" class="cream" opacity=".8"/></g><g transform="translate(330 0)">
 <rect x="14" y="150" width="134" height="56" class="cream"/><path d="M14 150h134" class="ink-s" stroke-width="2.5"/>
 <path d="M14 150 v-8 h10 v8 h10 v-8 h10 v8 h10 v-8 h10 v8 h10 v-8 h10 v8 h10 v-8 h10 v8 h10 v-8 h10 v8 h10 v-8 h14 v8" class="cream"/>
 <rect x="58" y="84" width="44" height="70" class="cream"/><path d="M52 88 L80 22 L108 88Z" class="acc"/><path d="M80 22 L80 88 L108 88Z" class="ink" opacity=".18"/><path d="M80 22V8" class="ink-s" stroke-width="2"/><path d="M80 8 l15 5 -15 5z" class="acc2"/>
 <rect x="20" y="110" width="28" height="44" class="cream"/><path d="M16 112 L34 70 L52 112Z" class="acc3"/><path d="M34 70 L34 112 L52 112Z" class="ink" opacity=".18"/><path d="M34 70V58" class="ink-s" stroke-width="2"/><path d="M34 58 l11 4 -11 4z" class="l2"/>
 <rect x="114" y="116" width="26" height="38" class="cream"/><path d="M110 118 L127 82 L144 118Z" class="l2"/><path d="M127 82 L127 118 L144 118Z" class="ink" opacity=".18"/>
 <path d="M68 206 v-28 a12 12 0 0 1 24 0 v28z" class="ink"/>
-<g class="ink"><rect x="74" y="100" width="12" height="16" rx="6"/><rect x="29" y="124" width="10" height="14" rx="5"/><rect x="122" y="128" width="10" height="14" rx="5"/></g>
-<g class="win"><rect x="76" y="104" width="8" height="10" rx="4"/></g>
-</g>
-<path d="M0 192 Q120 178 240 190 T400 186 V220 H0Z" class="l2"/>
-<use href="#pTree" x="36" y="198"/><use href="#pTree" x="62" y="202"/><use href="#pTree" x="210" y="200"/><use href="#pTree" x="390" y="200"/>
-<g class="burst"><use href="#pBurst" x="252" y="30"/><use href="#pBurst" x="374" y="44"/><use href="#pBurst" x="200" y="58"/></g>
-</svg>
-
-<!-- UNIVERSAL DAYS: studio lot -->
-<svg class="scene s-universal" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<path d="M246 206 L196 0 L224 0Z" class="beam"/><path d="M252 206 L330 0 L356 6Z" class="beam"/>
-<path d="M0 172 L80 160 L160 168 L240 152 L320 162 L400 150 V220 H0Z" class="l1"/><path d="M0 172 L80 160 L160 168 L240 152 L320 162 L400 150 V220 H0Z" fill="url(#ht)"/>
-<path d="M176 206 v-44 q32 -28 64 0 v44z" class="cream"/><path d="M176 162 q32 -28 64 0" fill="none" class="acc-s" stroke-width="6"/>
-<path d="M232 206 v-58 q36 -32 72 0 v58z" class="cream"/><path d="M232 148 q36 -32 72 0" fill="none" class="acc-s" stroke-width="6"/><text x="268" y="186" text-anchor="middle" font-family="Shrikhand,serif" font-size="15" class="ink">Stage 7</text>
-<rect x="196" y="176" width="16" height="30" class="ink" opacity=".8"/>
-<g transform="translate(346 0)"><path d="M-14 206 L-8 134 M14 206 L8 134 M-11 172 H11 M-12 152 L12 188 M12 152 L-12 188" class="ink-s" stroke-width="3"/>
+<g class="ink"><rect x="74" y="100" width="12" height="16" rx="6"/><rect x="29" y="124" width="10" height="14" rx="5"/><rect x="122" y="128" width="10" height="14" rx="5"/></g><rect x="76" y="104" width="8" height="10" rx="4" class="win"/></g>
+<use href="#pTree" x="310" y="200"/><use href="#pTree" x="500" y="202"/><use href="#pTree" x="526" y="198"/><path d="M0 192 Q120 178 250 190 T500 186 T750 190 T1000 184 V220 H0Z" class="l2"/><use href="#pGate" transform="translate(40 52) scale(.78)"/>
+<use href="#pCoaster" x="640" y="6"/><use href="#pHotel" x="900" y="2"/>
+<use href="#pPalm" x="18" y="214"/><use href="#pPalm" x="252" y="214"/><use href="#pPalm" x="604" y="214"/><use href="#pPalm" x="872" y="214"/><g class="burst"><use href="#pBurst" x="300" y="40"/><use href="#pBurst" x="520" y="30"/><use href="#pBurst" x="760" y="46"/><use href="#pBurst" x="960" y="34"/></g></svg>
+<svg class="scene s-universal" viewBox="0 0 1000 220" preserveAspectRatio="xMinYMax meet" aria-hidden="true"><g class="far"><path d="M0 170 L80 150 L160 162 L250 138 L340 158 L430 132 L520 152 L610 136 L700 156 L790 140 L880 154 L1000 142 L1300 150 V220 H0Z" class="l1"/><path d="M0 170 L80 150 L160 162 L250 138 L340 158 L430 132 L520 152 L610 136 L700 156 L790 140 L880 154 L1000 142 L1300 150 V220 H0Z" fill="url(#ht)"/></g><path d="M386 206 L336 0 L364 0Z" class="beam"/><path d="M392 206 L470 0 L496 6Z" class="beam"/>
+<path d="M300 206 v-44 q32 -28 64 0 v44z" class="cream"/><path d="M300 162 q32 -28 64 0" fill="none" class="acc-s" stroke-width="6"/>
+<path d="M356 206 v-58 q36 -32 72 0 v58z" class="cream"/><path d="M356 148 q36 -32 72 0" fill="none" class="acc-s" stroke-width="6"/><text x="392" y="186" text-anchor="middle" font-family="Shrikhand,serif" font-size="15" class="ink">Stage 7</text>
+<rect x="320" y="176" width="16" height="30" class="ink" opacity=".8"/>
+<g transform="translate(500 0)"><path d="M-14 206 L-8 134 M14 206 L8 134 M-11 172 H11 M-12 152 L12 188 M12 152 L-12 188" class="ink-s" stroke-width="3"/>
 <rect x="-26" y="106" width="52" height="30" rx="6" class="l2"/><path d="M-26 118 H26" class="cream-s" stroke-width="2"/><path d="M-30 108 L0 86 L30 108Z" class="acc"/><path d="M0 86V76" class="ink-s" stroke-width="2"/></g>
-<circle cx="384" cy="168" r="26" fill="none" class="acc3-s" stroke-width="5"/>
-<path d="M0 194 Q130 180 260 192 T400 188 V220 H0Z" class="l2"/>
-<use href="#pPalm" x="30" y="214"/><use href="#pPalm" x="150" y="214"/>
-<g class="burst"><use href="#pBurst" x="300" y="40"/><use href="#pBurst" x="216" y="72"/></g>
-</svg>
-
-<!-- SEAWORLD DAYS: seaside -->
-<svg class="scene s-seaworld" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<path d="M0 172 L100 160 L200 168 L300 156 L400 162 V220 H0Z" class="l1"/><path d="M0 172 L100 160 L200 168 L300 156 L400 162 V220 H0Z" fill="url(#ht)"/>
-<path d="M196 206 C220 120 250 120 270 176 C282 206 310 130 340 152" fill="none" class="ink-s" stroke-width="4"/>
-<g transform="translate(362 0)"><path d="M-11 206 L-7 112 H7 L11 206Z" class="cream"/><path d="M-10 186 H10 V174 H-10Z M-9 158 H9 V146 H-9Z M-8 132 H8 V122 H-8Z" class="acc"/><rect x="-10" y="96" width="20" height="16" class="win"/><path d="M-13 96 L0 80 L13 96Z" class="acc"/><path d="M-14 112 H14" class="ink-s" stroke-width="3"/></g>
-<path d="M0 186 q12.5 -10 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 V220 H0Z" class="l2"/>
-<g transform="translate(286 186)"><path d="M0 0 C-5 -18 -2 -30 -15 -44 C-2 -43 5 -36 2 -26 C6 -36 14 -43 28 -44 C13 -30 9 -18 5 0Z" class="ink"/><path d="M-26 -4 q8 -12 16 -4 M22 -6 q9 -8 15 2" fill="none" class="cream-s" stroke-width="2.5"/></g>
-<path d="M0 200 q12.5 -8 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 V220 H0Z" class="l3"/>
-<path d="M206 60 l7 6 l7 -6 M246 44 l6 5 l6 -5" fill="none" class="ink-s" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<use href="#pPalm" x="34" y="196"/>
-<g class="burst"><use href="#pBurst" x="320" y="40"/></g>
-</svg>
-
-<!-- LEGOLAND DAYS: toy blocks -->
-<svg class="scene s-lego" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<path d="M0 172 L90 158 L190 168 L290 152 L400 160 V220 H0Z" class="l1"/><path d="M0 172 L90 158 L190 168 L290 152 L400 160 V220 H0Z" fill="url(#ht)"/>
-<g transform="translate(278 0)">
+<circle cx="566" cy="166" r="26" fill="none" class="acc3-s" stroke-width="5"/><path d="M0 192 Q120 178 250 190 T500 186 T750 190 T1000 184 V220 H0Z" class="l2"/><use href="#pGate" transform="translate(40 52) scale(.78)"/>
+<use href="#pCoaster" x="640" y="6"/><use href="#pHotel" x="900" y="2"/>
+<use href="#pPalm" x="18" y="214"/><use href="#pPalm" x="252" y="214"/><use href="#pPalm" x="604" y="214"/><use href="#pPalm" x="872" y="214"/><g class="burst"><use href="#pBurst" x="300" y="40"/><use href="#pBurst" x="520" y="30"/><use href="#pBurst" x="760" y="46"/><use href="#pBurst" x="960" y="34"/></g></svg>
+<svg class="scene s-seaworld" viewBox="0 0 1000 220" preserveAspectRatio="xMinYMax meet" aria-hidden="true"><g class="far"><path d="M0 170 L80 150 L160 162 L250 138 L340 158 L430 132 L520 152 L610 136 L700 156 L790 140 L880 154 L1000 142 L1300 150 V220 H0Z" class="l1"/><path d="M0 170 L80 150 L160 162 L250 138 L340 158 L430 132 L520 152 L610 136 L700 156 L790 140 L880 154 L1000 142 L1300 150 V220 H0Z" fill="url(#ht)"/></g><g transform="translate(440 0)"><path d="M-11 206 L-7 112 H7 L11 206Z" class="cream"/><path d="M-10 186 H10 V174 H-10Z M-9 158 H9 V146 H-9Z M-8 132 H8 V122 H-8Z" class="acc"/><rect x="-10" y="96" width="20" height="16" class="win"/><path d="M-13 96 L0 80 L13 96Z" class="acc"/><path d="M-14 112 H14" class="ink-s" stroke-width="3"/></g>
+<path d="M330 60 l7 6 l7 -6 M370 44 l6 5 l6 -5 M520 70 l6 5 l6 -5" fill="none" class="ink-s" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 186 q12.5 -10 25 0  t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 V220 H0Z" class="l2"/>
+<g transform="translate(560 188)"><path d="M0 0 C-5 -18 -2 -30 -15 -44 C-2 -43 5 -36 2 -26 C6 -36 14 -43 28 -44 C13 -30 9 -18 5 0Z" class="ink"/><path d="M-26 -4 q8 -12 16 -4 M22 -6 q9 -8 15 2" fill="none" class="cream-s" stroke-width="2.5"/></g>
+<path d="M0 200 q12.5 -8 25 0  t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 V220 H0Z" class="l3"/><use href="#pGate" transform="translate(40 52) scale(.78)"/>
+<use href="#pCoaster" x="640" y="6"/><use href="#pHotel" x="900" y="2"/>
+<use href="#pPalm" x="18" y="214"/><use href="#pPalm" x="252" y="214"/><use href="#pPalm" x="604" y="214"/><use href="#pPalm" x="872" y="214"/><g class="burst"><use href="#pBurst" x="300" y="40"/><use href="#pBurst" x="520" y="30"/><use href="#pBurst" x="760" y="46"/><use href="#pBurst" x="960" y="34"/></g></svg>
+<svg class="scene s-lego" viewBox="0 0 1000 220" preserveAspectRatio="xMinYMax meet" aria-hidden="true"><g class="far"><path d="M0 170 L80 150 L160 162 L250 138 L340 158 L430 132 L520 152 L610 136 L700 156 L790 140 L880 154 L1000 142 L1300 150 V220 H0Z" class="l1"/><path d="M0 170 L80 150 L160 162 L250 138 L340 158 L430 132 L520 152 L610 136 L700 156 L790 140 L880 154 L1000 142 L1300 150 V220 H0Z" fill="url(#ht)"/></g><g transform="translate(350 0)">
 <rect x="0" y="176" width="72" height="30" rx="3" class="acc"/><rect x="10" y="148" width="52" height="28" rx="3" class="acc2"/><rect x="4" y="120" width="40" height="28" rx="3" class="l2"/><rect x="34" y="120" width="32" height="28" rx="3" class="acc3"/><rect x="16" y="92" width="38" height="28" rx="3" class="acc"/><rect x="22" y="66" width="26" height="26" rx="3" class="acc2"/>
 <g class="cream" opacity=".5"><rect x="4" y="180" width="64" height="4" rx="2"/><rect x="14" y="152" width="44" height="4" rx="2"/><rect x="20" y="96" width="30" height="4" rx="2"/></g>
 <g class="ink" opacity=".18"><rect x="50" y="176" width="22" height="30"/><rect x="48" y="148" width="14" height="28"/></g>
-<rect x="82" y="180" width="34" height="26" rx="3" class="l2"/><rect x="88" y="156" width="22" height="24" rx="3" class="acc"/>
-</g>
-<path d="M168 206 C190 130 214 130 238 190" fill="none" class="ink-s" stroke-width="4"/>
-<path d="M0 194 Q120 180 240 192 T400 188 V220 H0Z" class="l2"/>
-<g transform="translate(218 206)"><rect x="-5" y="-28" width="10" height="28" class="ink"/><rect x="-18" y="-50" width="36" height="24" rx="3" class="l2"/><rect x="-12" y="-68" width="24" height="20" rx="3" class="l3"/></g>
-<use href="#pTree" x="44" y="200"/><use href="#pTree" x="70" y="204"/>
-<g class="burst"><use href="#pBurst" x="240" y="44"/><use href="#pBurst" x="384" y="60"/></g>
-</svg>
-</div>
+<rect x="82" y="180" width="34" height="26" rx="3" class="l2"/><rect x="88" y="156" width="22" height="24" rx="3" class="acc"/></g>
+<g transform="translate(540 206)"><rect x="-5" y="-28" width="10" height="28" class="ink"/><rect x="-18" y="-50" width="36" height="24" rx="3" class="l2"/><rect x="-12" y="-68" width="24" height="20" rx="3" class="l3"/></g><path d="M0 192 Q120 178 250 190 T500 186 T750 190 T1000 184 V220 H0Z" class="l2"/><use href="#pGate" transform="translate(40 52) scale(.78)"/>
+<use href="#pCoaster" x="640" y="6"/><use href="#pHotel" x="900" y="2"/>
+<use href="#pPalm" x="18" y="214"/><use href="#pPalm" x="252" y="214"/><use href="#pPalm" x="604" y="214"/><use href="#pPalm" x="872" y="214"/><g class="burst"><use href="#pBurst" x="300" y="40"/><use href="#pBurst" x="520" y="30"/><use href="#pBurst" x="760" y="46"/><use href="#pBurst" x="960" y="34"/></g></svg>
+<div id="track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="tram" aria-hidden="true"><svg viewBox="0 0 64 30"><path d="M14 4 L20 -2 M44 4 L38 -2" class="ink-s" stroke-width="2"/>
+<rect x="2" y="4" width="28" height="20" rx="6" class="cream" stroke-width="2.5" style="stroke:#1d2a44"/><rect x="34" y="4" width="28" height="20" rx="6" class="cream" stroke-width="2.5" style="stroke:#1d2a44"/>
+<rect x="2" y="16" width="28" height="4" class="acc"/><rect x="34" y="16" width="28" height="4" class="acc"/><rect x="29" y="11" width="6" height="4" style="fill:#1d2a44"/>
+<g style="fill:#1d2a44"><rect x="7" y="8" width="7" height="6" rx="2"/><rect x="17" y="8" width="7" height="6" rx="2"/><rect x="39" y="8" width="7" height="6" rx="2"/><rect x="49" y="8" width="7" height="6" rx="2"/></g>
+<path d="M58 8 h4 v6 h-4z" class="acc2"/><g class="wheels" style="fill:#1d2a44"><circle cx="10" cy="26" r="3.2"/><circle cx="22" cy="26" r="3.2"/><circle cx="42" cy="26" r="3.2"/><circle cx="54" cy="26" r="3.2"/></g></svg></div></div>
 <!-- HOME -->
 <section class="view on" id="v-home">
 <div class="htitle"><small>Home Making Trip Taking</small><h1 id="tripTitle">Park Day Planner</h1></div>
@@ -1300,7 +1298,7 @@ $("dlgNo").onclick=()=>$("dlg").classList.remove("on");
 $("dlgYes").onclick=()=>{S=norm(blank());sel="";if(tripId)persistAll();ls.set(KEY,JSON.stringify(S));renderAll();$("dlg").classList.remove("on");show("home")};
 
 let view="home";const VIEWS=["home","plans","waits","lists","budget"];
-function show(v){setTimeout(setScene,0);{const oi=VIEWS.indexOf(view),ni=VIEWS.indexOf(v);document.body.dataset.dir=ni>=oi?"fwd":"back";document.body.dataset.view=v;$("nav").style.setProperty("--i",ni)}view=v;document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));$("fab").classList.toggle("on",v==="plans"&&!!S.days[sel]);if(v==="waits"){renderWaits();loadLive(W.park)}if(v==="plans")renderPlans();scrollTo({top:0});if(location.hash.slice(1)!==v)history.replaceState(null,"",location.pathname+location.search+"#"+v)}
+function show(v){setTimeout(setScene,0);{const oi=VIEWS.indexOf(view),ni=VIEWS.indexOf(v);document.body.dataset.dir=ni>=oi?"fwd":"back";document.body.dataset.view=v;$("nav").style.setProperty("--i",ni);document.body.style.setProperty("--ti",ni);if(ni!==oi){document.body.classList.add("moving");clearTimeout(window._mv);window._mv=setTimeout(()=>document.body.classList.remove("moving"),1000)}}view=v;document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));$("fab").classList.toggle("on",v==="plans"&&!!S.days[sel]);if(v==="waits"){renderWaits();loadLive(W.park)}if(v==="plans")renderPlans();scrollTo({top:0});if(location.hash.slice(1)!==v)history.replaceState(null,"",location.pathname+location.search+"#"+v)}
 $("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(VIEWS.includes(h))show(h)});
 renderAll();{const h=location.hash.slice(1);if(VIEWS.includes(h))show(h)}
