@@ -8,7 +8,7 @@ Runs in GitHub Actions. Samples live waits from the free ThemeParks.wiki API and
   data/state.json     - rides currently down (so breakdown lengths can be measured)
 Standard library only.
 """
-import json, os, re, sys, time, urllib.request
+import json, os, re, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -57,10 +57,42 @@ def park_ids():
     return ids
 
 
+def amenities(rides):
+    """Restrooms, water refill and first aid inside the park, from OpenStreetMap (Overpass API)."""
+    lats = [v[0] for v in rides.values()]; lons = [v[1] for v in rides.values()]
+    lats.sort(); lons.sort()
+    # trim outliers (parking lots, backstage) then pad a little
+    lo_i, hi_i = len(lats) // 20, len(lats) - 1 - len(lats) // 20
+    s, n = lats[lo_i] - 0.002, lats[hi_i] + 0.002
+    w, e = lons[lo_i] - 0.002, lons[hi_i] + 0.002
+    q = f"""[out:json][timeout:25];
+(node["amenity"="toilets"]({s},{w},{n},{e});
+ node["amenity"="drinking_water"]({s},{w},{n},{e});
+ node["amenity"="first_aid"]({s},{w},{n},{e});
+ node["healthcare"="first_aid"]({s},{w},{n},{e});
+ way["amenity"="toilets"]({s},{w},{n},{e}););
+out center;"""
+    data = urllib.parse.urlencode({"data": q}).encode()
+    req = urllib.request.Request("https://overpass-api.de/api/interpreter", data=data,
+                                 headers={"User-Agent": "park-day-planner-collector"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        els = json.load(r).get("elements", [])
+    out = []
+    for el in els:
+        tags = el.get("tags", {})
+        la = el.get("lat") or (el.get("center") or {}).get("lat")
+        lo = el.get("lon") or (el.get("center") or {}).get("lon")
+        if la is None:
+            continue
+        kind = "t" if tags.get("amenity") == "toilets" else "w" if tags.get("amenity") == "drinking_water" else "f"
+        out.append([round(la, 6), round(lo, 6), kind])
+    return out
+
+
 def update_locations(ids):
     loc = load("locations.json", {})
     today = datetime.now(TZ).date().isoformat()
-    if loc.get("_day") == today and loc.get("_v") == 2:
+    if loc.get("_day") == today and loc.get("_v") == 3:
         return
     for park, pid in ids.items():
         try:
@@ -76,9 +108,16 @@ def update_locations(ids):
             if k.get("entityType") in ("ATTRACTION", "SHOW", "RESTAURANT") and l.get("latitude"):
                 rides[k["name"]] = [round(l["latitude"], 6), round(l["longitude"], 6), k["entityType"][0]]
         if rides:
-            loc[park] = {"center": [c.get("latitude"), c.get("longitude")], "rides": rides}
+            old = (loc.get(park) or {}).get("amen", [])
+            try:
+                amen = amenities(rides)
+                time.sleep(2)  # be polite to the free Overpass server
+            except Exception as e:
+                print("amenities failed", park, e)
+                amen = old
+            loc[park] = {"center": [c.get("latitude"), c.get("longitude")], "rides": rides, "amen": amen}
     loc["_day"] = today
-    loc["_v"] = 2  # v2 adds restaurants
+    loc["_v"] = 3  # v2 adds restaurants, v3 adds restrooms / water / first aid
     save("locations.json", loc)
 
 

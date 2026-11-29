@@ -197,6 +197,16 @@ ol.route li b{min-width:64px}ol.route li span{flex:1;font-weight:700}
 .rnum span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ff6f59;color:#fff;font:700 13px Fredoka;box-shadow:0 0 0 2px #fff}
 .leaflet-popup-content{font:14px/1.4 Nunito,sans-serif;color:#2b1d2e}
 .shbest{font-size:13px;font-weight:700;color:var(--teal);margin-top:6px}
+.pgroup{margin:18px 2px 8px;font:600 14px Fredoka;color:var(--soft)}
+.pcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--ink);border-radius:18px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--sh);min-height:0;font-weight:400}
+.pcard .pc{flex:none;width:8px;align-self:stretch;border-radius:6px}.pcard .pm{flex:1}.pcard h3{font-size:18px}
+.pcard .pcrowd{flex:none;width:52px;height:46px;border-radius:14px;display:grid;place-items:center;align-content:center;color:#fff;font:700 20px/1 Fredoka}.pcard .pcrowd small{font:800 10px Nunito}
+.hubhead{display:flex;gap:12px;align-items:center;margin-bottom:12px}.hubhead h2{margin:0;font-size:26px}
+.seg.five button{font-size:13px;padding:0 4px}
+.srow{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.srow:last-child{border:0}
+.srow .st{flex:none;min-width:70px;font:700 18px Fredoka}.srow .st small{display:block;font:800 11px Nunito;color:var(--soft)}.srow>span{flex:1;font-weight:700}
+.qd{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.qd:last-child{border:0}.qd b{flex:1}
+.amen{display:grid;place-items:center;width:18px;height:18px;border-radius:6px;border:2px solid #fff;color:#fff;font:800 9px Nunito;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .note{font-size:13px;color:var(--soft);text-align:center;margin:18px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -325,10 +335,14 @@ ol.route li b{min-width:64px}ol.route li span{flex:1;font-weight:700}
 
 <!-- WAITS -->
 <section class="view" id="v-waits">
-<div class="bar"><div class="row"><div><small id="wUpd">Live from the parks</small><h1>Wait times</h1></div><button class="ghost nf" id="wRefresh">Refresh</button></div></div>
+<div class="bar"><div class="row"><div><button class="link" id="wBack" hidden>‹ All parks</button><small id="wUpd">Live from the parks</small><h1 id="wTitle">Parks</h1></div><button class="ghost nf" id="wRefresh">Refresh</button></div></div>
 <div class="wrap">
-<div class="seg" id="wMode" style="margin-bottom:12px"><button data-mode="live" aria-pressed="true">Live waits</button><button data-mode="cal">Crowds</button><button data-mode="map">Map</button></div>
+<div id="wDash"></div>
+<div id="wHub">
 <div class="pchips" id="wParks"></div>
+<div class="seg five" id="wMode" style="margin-bottom:12px"><button data-mode="live" aria-pressed="true">Rides</button><button data-mode="shows">Shows</button><button data-mode="dining">Dining</button><button data-mode="map">Map</button><button data-mode="cal">Crowds</button></div>
+<div id="wShows" hidden></div>
+<div id="wDining" hidden><input id="dSearch" type="search" placeholder="Search restaurants and snacks" style="margin-bottom:12px"><div class="card" id="dList"></div></div>
 <div id="wCal" hidden></div>
 <div id="wMapWrap" hidden><div class="mcats" id="mCats"></div><div id="wMapMsg" class="card empty" hidden></div><div id="wMapBox"></div><p class="attr">Ride dots show live waits: green short, yellow medium, red long. Outlined pins are in your plans. Tap anything for details.</p></div>
 <div id="wLive">
@@ -340,6 +354,7 @@ ol.route li b{min-width:64px}ol.route li span{flex:1;font-weight:700}
 <div class="offl" id="wOff" hidden></div>
 <input id="wSearch" type="search" placeholder="Search rides" style="margin-bottom:12px">
 <div class="card" id="wList"></div>
+</div>
 </div>
 <p class="attr">Wait times from <a href="https://themeparks.wiki/">ThemeParks.wiki</a>. Posted standby waits; always check the official park app.</p>
 </div>
@@ -372,7 +387,7 @@ ol.route li b{min-width:64px}ol.route li span{flex:1;font-weight:700}
 <nav id="nav">
 <button data-v="home" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 0 8v3h18v-3a2 2 0 0 1 0-8V5H3z"/><path d="M14 5v14" stroke-dasharray="2 3"/></svg>Trip</button>
 <button data-v="plans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plans</button>
-<button data-v="waits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Waits</button>
+<button data-v="waits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Parks</button>
 <button data-v="lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="7" width="16" height="14" rx="3"/><path d="M9 7V4h6v3M4 13h16"/></svg>Lists</button>
 <button data-v="budget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/></svg>Budget</button>
 </nav>
@@ -541,15 +556,19 @@ const waitFor=(name,park)=>{const L=W.live[park];if(!L)return null;const k=nk(na
 const wcls=w=>w==null?"w-x":w<20?"w-lo":w<45?"w-md":"w-hi";
 const wBadge=x=>{if(!x)return"";if(x.status==="DOWN"){const e=downEst(x.park||"",x);return`<span class="wb" style="background:#5b4a63">${esc(e.short)}</span>`}if(x.status!=="OPERATING")return`<span class="wb" style="background:var(--soft)">Closed now</span>`;return x.wait==null?"":`<span class="wb ${wcls(x.wait)}">${x.wait} min now</span>`};
 function renderWaits(){const parks=Object.keys(WT_PARKS);if(!W.park)W.park=WT_PARKS[S.days[sel]?.park]?S.days[sel].park:"Magic Kingdom";
+$("wDash").hidden=!!W.hub;$("wHub").hidden=!W.hub;if(!W.hub){renderDash();return}
+$("wBack").hidden=false;$("wTitle").textContent=W.park;
 $("wParks").innerHTML=parks.map(p=>`<button class="pchip" data-wpark="${esc(p)}" aria-pressed="${p===W.park}"><i style="background:${PARKS[p].c}"></i>${esc(p)}</button>`).join("");
 document.querySelectorAll("#wSort button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sort===W.sort));$("wMine").checked=W.mine;
-const mode=W.mode||"live";document.querySelectorAll("#wMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));$("wCal").hidden=mode!=="cal";$("wLive").hidden=mode!=="live";$("wMapWrap").hidden=mode!=="map";$("wRefresh").style.visibility=mode==="live"?"visible":"hidden";
+const mode=W.mode||"live";document.querySelectorAll("#wMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));$("wCal").hidden=mode!=="cal";$("wLive").hidden=mode!=="live";$("wMapWrap").hidden=mode!=="map";$("wShows").hidden=mode!=="shows";$("wDining").hidden=mode!=="dining";
+{const hrs=hoursFor(W.park,today());loadHours(W.park);if(mode!=="map"&&mode!=="cal")$("wUpd").textContent=hrs||"Live from the park"}
+if(mode==="shows"){renderShows();return}if(mode==="dining"){renderDining();return}$("wRefresh").style.visibility=mode==="live"||mode==="shows"?"visible":"hidden";
 if(mode==="cal"){$("wUpd").textContent="Estimated crowd levels";renderCal();return}
 if(mode==="map"){$("wUpd").textContent=W.route&&W.route.park===W.park?"Your route":"Park map";renderMap();return}
 {const lc=liveCrowd(W.park),est=crowd(today(),W.park),use=lc||{lvl:est.lvl},[b,nm]=cband(use.lvl);
 $("wNow").innerHTML=`<div class="row"><div><div class="lab">${lc?"Crowd right now":"Expected crowd today"}</div><b style="font-family:Fredoka;font-size:26px">${use.lvl}/10 · ${nm}</b></div><div class="wt nf" style="background:${CCOL[b]}">${use.lvl}<small>of 10</small></div></div><div class="gauge">${Array.from({length:10},(_,i)=>`<i style="${i<use.lvl?"background:"+CCOL[b]:""}"></i>`).join("")}</div><div class="lab" style="margin-top:8px">${lc?`Average posted wait ${lc.avg} min across open rides`:"Estimate from season and weekday; live score appears once waits load"}</div>`}
 const p=W.park,L=W.live[p],mineSet=new Set(Object.values(S.days).filter(d=>d.park===p).flatMap(d=>d.items.map(i=>nk(i.t))));
-$("wUpd").textContent=W.busy[p]?"Updating…":W.at[p]?`Updated ${ago(W.at[p])}`:"Live from the parks";
+$("wUpd").textContent=(hoursFor(p,today())||"Live from the park")+(W.busy[p]?" · updating…":W.at[p]?` · updated ${ago(W.at[p])}`:"");
 if(!L){$("wList").innerHTML=W.err[p]?`<div class="empty"><b>Can't reach live waits right now</b>Check your connection and tap Refresh. Wait times load on the hosted planner, not inside previews.</div>`:`<div class="empty"><b>Loading wait times…</b>Grabbing the latest posted waits for ${esc(p)}.</div>`;return}
 $("wMax").value=String(WMAX);$("wOff").hidden=!(W.stale&&W.stale[p]&&W.at[p]);if(W.stale&&W.stale[p]&&W.at[p])$("wOff").textContent=`No signal right now. Showing waits from ${ago(W.at[p])}.`;
 const isMine=x=>mineSet.has(x.k)||[...mineSet].some(m=>m.length>4&&(x.k.includes(m)||m.includes(x.k)));
@@ -593,11 +612,11 @@ function renderCal(){const p=W.park;if(!C.y){const base=S.trip.date||today();C.y
 const first=new Date(C.y,C.m,1),days=new Date(C.y,C.m+1,0).getDate(),tripDates=new Set(Object.values(S.days).map(d=>d.date)),t0=today();
 let cells="";for(let i=0;i<first.getDay();i++)cells+="<span></span>";
 for(let dd=1;dd<=days;dd++){const ds=iso(new Date(C.y,C.m,dd)),c=crowd(ds,p),[b]=cband(c.lvl);cells+=`<button class="cday c${b} ${ds<t0?"past":""} ${tripDates.has(ds)?"trip":""}" data-cday="${ds}" aria-pressed="${C.pick===ds}" aria-label="${fmtDate(ds)} crowd ${c.lvl} of 10">${dd}<small>${c.lvl}</small></button>`}
-let det="";if(C.pick){const c=crowd(C.pick,p),[b,nm]=cband(c.lvl),alt=lighter(C.pick,p);det=`<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div class="row"><b style="font-family:Fredoka;font-size:19px">${fmtDate(C.pick)}</b><span class="tag nf" style="background:${CCOL[b]};color:#fff">${c.lvl}/10 ${nm}</span></div><div class="lab" style="margin-top:4px">${c.why.length?esc(c.why.join(" · ")):"A typical day"}</div>${alt?`<div style="margin-top:6px;font-weight:700">Lighter pick that day: ${esc(alt.p)} (${alt.lvl}/10)</div>`:""}</div>`}
+let det="";if(C.pick){const c=crowd(C.pick,p),[b,nm]=cband(c.lvl),alt=lighter(C.pick,p);det=`<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div class="row"><b style="font-family:Fredoka;font-size:19px">${fmtDate(C.pick)}</b><span class="tag nf" style="background:${CCOL[b]};color:#fff">${c.lvl}/10 ${nm}</span></div><div class="lab" style="margin-top:4px">${c.why.length?esc(c.why.join(" · ")):"A typical day"}</div>${(()=>{const g=PGROUPS.find(x=>x[1].includes(p));if(!g)return"";return`<div style="margin-top:8px">${g[1].filter(x=>!WATER.has(x)).map(x=>{const l=crowd(C.pick,x).lvl,[bb]=cband(l);return`<div class="qd"><b>${esc(x)}</b><span class="tag" style="background:${CCOL[bb]};color:#fff">${l}/10</span></div>`}).join("")}</div>`})()}</div>`}
 $("wCal").innerHTML=`<div class="card"><div class="row"><button class="ghost nf" data-cnav="-1" aria-label="Previous month">‹</button><h3 style="text-align:center">${first.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h3><button class="ghost nf" data-cnav="1" aria-label="Next month">›</button></div>
 <div class="cgrid" style="margin-top:12px">${["S","M","T","W","T","F","S"].map(x=>`<span class="dw">${x}</span>`).join("")}${cells}</div>${det}
 <div class="legend"><span><i style="background:#14a06f"></i>Light 1–3</span><span><i style="background:#e8a400"></i>Moderate 4–6</span><span><i style="background:#ff7a3d"></i>Busy 7–8</span><span><i style="background:#e2523d"></i>Very busy 9–10</span><span><i style="background:none;box-shadow:inset 0 0 0 2px var(--ink)"></i>Your trip</span></div></div>
-<div class="card"><h3>Beat the crowds</h3><div class="tip"><i></i><div><b>Rope drop is gold.</b> The first hour after opening and the last two hours have the shortest lines most days.</div></div><div class="tip"><i></i><div><b>11 am to 4 pm is peak.</b> Use it for shows, dining, a pool break or a hotel nap.</div></div><div class="tip"><i></i><div><b>Pick the lighter park.</b> On busy days, the calendar suggests a lighter park nearby.</div></div></div>
+${quietCard()}<div class="card"><h3>Beat the crowds</h3><div class="tip"><i></i><div><b>Rope drop is gold.</b> The first hour after opening and the last two hours have the shortest lines most days.</div></div><div class="tip"><i></i><div><b>11 am to 4 pm is peak.</b> Use it for shows, dining, a pool break or a hotel nap.</div></div><div class="tip"><i></i><div><b>Pick the lighter park.</b> On busy days, the calendar suggests a lighter park nearby.</div></div></div>
 <p class="attr">Crowd levels are our estimates from season, holidays, school breaks, weekday and park patterns, not official park data.</p>`}
 function liveCrowd(park){const L=W.live[park];if(!L)return null;const ws=L.filter(x=>x.status==="OPERATING"&&x.wait!=null&&x.wait>0).map(x=>x.wait);if(ws.length<4)return null;const avg=ws.reduce((a,b)=>a+b,0)/ws.length;return{lvl:Math.max(1,Math.min(10,Math.round(avg/5))),avg:Math.round(avg)}}
 
@@ -771,10 +790,11 @@ ${R.left.length?`<p class="lab">Didn't fit before closing: ${esc(R.left.map(x=>x
 let LMAP=null,LLAYER=null,leafletP=null;
 function loadLeaflet(){if(window.L)return Promise.resolve();if(leafletP)return leafletP;leafletP=new Promise((res,rej)=>{const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);
 const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)});return leafletP}
-const MCAT={ride:{n:"Rides",c:"#14a06f"},show:{n:"Shows",c:"#6a5cff"},food:{n:"Food",c:"#e07a1f"},other:{n:"Other fun",c:"#c17ad6"}};
+const MCAT={ride:{n:"Rides",c:"#14a06f"},show:{n:"Shows",c:"#6a5cff"},food:{n:"Food",c:"#e07a1f"},other:{n:"Other fun",c:"#c17ad6"},fac:{n:"Restrooms, water, first aid",c:"#2f7fd6"}};
+const AMEN={t:["WC","#2f7fd6","Restroom"],w:["H₂O","#13a3c4","Water refill"],f:["+","#e2523d","First aid"]};
 const GLYPH={show:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>',food:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M7 3v8a2 2 0 0 0 4 0V3M9 3v18M16 21V3c2.5 1 3.5 4 3.5 7s-1.5 4-3.5 4"/></svg>',other:'<svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="5"/></svg>'};
 const fmtShow=s=>new Date(s).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}).toLowerCase();
-async function renderMap(){const box=$("wMapBox"),P=LOCS?.[W.park];W.cats=W.cats||{ride:1,show:1,food:1,other:1};
+async function renderMap(){const box=$("wMapBox"),P=LOCS?.[W.park];W.cats=W.cats||{ride:1,show:1,food:1,other:1,fac:1};
 $("mCats").innerHTML=Object.entries(MCAT).map(([k,v])=>`<button data-mcat="${k}" aria-pressed="${!!W.cats[k]}"><i style="background:${v.c}"></i>${v.n}</button>`).join("");
 if(!P){$("wMapMsg").textContent=LOCS?"No map data for this park yet.":"Ride locations load on the hosted planner.";$("wMapMsg").hidden=false;box.hidden=true;return}
 try{await loadLeaflet()}catch(e){$("wMapMsg").textContent="Couldn't load the map. Check your connection.";$("wMapMsg").hidden=false;box.hidden=true;return}
@@ -792,11 +812,39 @@ else{m=LF.marker([la,lo],{icon:LF.divIcon({className:"",html:`<div class="pin${i
 if(cat==="show"){const sh=shows.find(x=>x.name===name)||shows.find(x=>nk(x.name)===nk(name));const up=(sh?.times||[]).filter(s=>Date.parse(s)>now-10*60e3).slice(0,4);info=up.length?`Next: ${up.map(fmtShow).join(", ")}`:sh?.status==="CLOSED"?"No more shows today":"Check the park app for times"}
 else if(cat==="food")info="Restaurant or snack spot";else info=lv&&lv.status!=="OPERATING"?"Closed now":"Walk-up fun, no line data"}
 m.addTo(LLAYER).bindPopup(`<b>${esc(name)}</b><br>${info}${isMine?"<br><i>In your plans</i>":`<br><button class="ghost" data-act="wAdd" data-type="${addType}" data-name="${esc(name)}" style="min-height:34px;margin-top:6px;font-size:13px">+ Plan</button>`}`)}
+if(W.cats.fac)for(const [la,lo,ty] of (P.amen||[])){const a=AMEN[ty];if(!a)continue;LF.marker([la,lo],{icon:LF.divIcon({className:"",html:`<div class="amen" style="background:${a[1]}">${a[0]}</div>`,iconSize:[18,18],iconAnchor:[9,9]})}).addTo(LLAYER).bindPopup(`<b>${a[2]}</b>`)}
 let fit=pts;if(W.route&&W.route.park===W.park){const line=W.route.out.map(o=>o.loc).filter(Boolean);if(line.length>1){LF.polyline(line,{color:"#ff6f59",weight:4,dashArray:"6 8"}).addTo(LLAYER);fit=line}
 W.route.out.forEach((o,i)=>{if(o.loc)LF.marker(o.loc,{icon:LF.divIcon({className:"rnum",html:`<span>${i+1}</span>`,iconSize:[24,24]})}).addTo(LLAYER)})}
 // ignore far-away outliers (parking, backstage) when framing the map
 if(fit===pts&&pts.length>8){const c=[med(pts.map(p=>p[0])),med(pts.map(p=>p[1]))],ds=pts.map(p=>hav(p,c)),cut=med(ds)*1.8;fit=pts.filter((p,i)=>ds[i]<=cut)}
 setTimeout(()=>{LMAP.invalidateSize();if(fit.length)LMAP.fitBounds(fit,{padding:[24,24]})},50)}
+
+
+/* ===== parks dashboard, park pages, showtimes, dining, quieter dates ===== */
+const PGROUPS=[["Walt Disney World",["Magic Kingdom","EPCOT","Hollywood Studios","Animal Kingdom"]],["Universal Orlando",["Universal Studios","Islands of Adventure","Epic Universe","Volcano Bay"]],["SeaWorld Orlando",["SeaWorld","Aquatica"]],["LEGOLAND Florida",["LEGOLAND"]]];
+function renderDash(){$("wTitle").textContent="Parks";$("wUpd").textContent="Today across Orlando";$("wBack").hidden=true;$("wRefresh").style.visibility="visible";
+const td=today();W.tried=W.tried||{};for(const [,ps] of PGROUPS)for(const p of ps){if(!W.tried[p]||Date.now()-W.tried[p]>4*60e3){W.tried[p]=Date.now();setTimeout(()=>loadLive(p),0)}loadHours(p)}
+$("wDash").innerHTML=PGROUPS.map(([g,ps])=>`<div class="pgroup">${g}</div>`+ps.map(p=>{const lc=liveCrowd(p),est=crowd(td,p),lvl=(lc||est).lvl,[b,nm]=cband(lvl),L=W.live[p]||[],open=L.filter(x=>x.status==="OPERATING"),down=L.filter(x=>x.status==="DOWN").length,hrs=hoursFor(p,td);
+const st=!L.length?"":open.length?`${open.length} open${down?` · ${down} down`:""}${lc?` · avg ${lc.avg} min`:""}`:"Closed now";
+return`<button class="pcard" data-hub="${esc(p)}"><span class="pc" style="background:${PARKS[p].c}"></span><span class="pm"><h3>${esc(p)}</h3><span class="lab">${esc(hrs||"Hours load soon")}</span><span class="by">${st}</span></span><span class="pcrowd" style="background:${CCOL[b]}">${lvl}<small>${lc?"now":"est."}</small></span></button>`}).join("")).join("")+`<p class="attr">Crowd score is live when waits are in, otherwise our estimate for today. Tap a park for rides, shows, dining and the map.</p>`}
+const fmtST=s=>new Date(s).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"});
+const etHM=s=>{const d=new Date(new Date(s).toLocaleString("en-US",{timeZone:"America/New_York"}));return`${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
+function renderShows(){const p=W.park,sh=(W.shows||{})[p],now=Date.now()-5*60e3;
+if(!sh){$("wShows").innerHTML=`<div class="card empty"><b>Loading showtimes…</b></div>`;return}
+const rows=sh.map(x=>({...x,up:x.times.filter(s=>Date.parse(s)>now)})).sort((a,b)=>(a.up[0]?Date.parse(a.up[0]):9e15)-(b.up[0]?Date.parse(b.up[0]):9e15));
+$("wShows").innerHTML=`<div class="card">${rows.map(x=>`<div class="srow"><div class="st">${x.up[0]?fmtST(x.up[0]).replace(/ (AM|PM)/i,""):"–"}<small>${x.up[0]?/AM/i.test(fmtST(x.up[0]))?"am":"pm":x.times.length?"done today":"no times"}</small></div><span>${esc(x.name)}${x.up.length>1?`<span class="by">Also ${x.up.slice(1,4).map(fmtST).join(", ")}</span>`:""}</span>${x.up[0]?`<button class="ghost nf" data-act="wAdd" data-type="show" data-time="${etHM(x.up[0])}" data-name="${esc(x.name)}" style="min-height:38px;padding:0 12px;font-size:14px">+ Plan</button>`:""}</div>`).join("")||'<div class="empty"><b>No shows listed</b>This park has no entertainment schedule today.</div>'}</div>`}
+function renderDining(){const P=LOCS?.[W.park];const q=nk($("dSearch").value);
+if(!P){$("dList").innerHTML=`<div class="empty"><b>Dining list loads on the hosted planner</b></div>`;return}
+const mine=new Set(Object.values(S.days).filter(d=>d.park===W.park).flatMap(d=>d.items.map(i=>nk(i.t))));
+const rows=Object.entries(P.rides).filter(([n,v])=>v[2]==="R"&&(!q||nk(n).includes(q))).sort((a,b)=>a[0].localeCompare(b[0]));
+$("dList").innerHTML=rows.map(([n])=>`<div class="srow"><span>${esc(n)}</span>${mine.has(nk(n))?'<span class="mine">In plans</span>':`<button class="ghost nf" data-act="wAdd" data-type="dining" data-name="${esc(n)}" style="min-height:38px;padding:0 12px;font-size:14px">+ Plan</button>`}</div>`).join("")||'<div class="empty"><b>Nothing found</b>Try another word.</div>'}
+function quieter(len,group){const ps=group==="all"?PGROUPS.flatMap(g=>g[1]).filter(p=>!WATER.has(p)):PGROUPS.find(g=>g[0]===group)[1].filter(p=>!WATER.has(p));
+const out=[];for(let s=3;s<200;s++){const st=addDays(today(),s);let sum=0;for(let i=0;i<len;i++){const ds=addDays(st,i);sum+=Math.min(...ps.map(p=>crowd(ds,p).lvl))}out.push({st,avg:sum/len})}
+const best=[];for(const o of out.sort((a,b)=>a.avg-b.avg||a.st.localeCompare(b.st))){if(best.every(b=>Math.abs(daysUntil(b.st)-daysUntil(o.st))>=len+2))best.push(o);if(best.length===5)break}return best}
+function quietCard(){const len=W.qlen||4,g=W.qgrp||"Walt Disney World";const best=quieter(len,g);
+return`<div class="card"><h3>Find quieter dates</h3><div class="lab" style="margin:4px 0 10px">Best trip windows in the next 6 months, picking the lightest park each day.</div>
+<div class="row"><select id="qLen">${[2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===len?"selected":""}>${n} park days</option>`).join("")}</select><select id="qGrp">${[...PGROUPS.map(x=>x[0]),"all"].map(x=>`<option value="${x}" ${x===g?"selected":""}>${x==="all"?"All Orlando":x}</option>`).join("")}</select></div>
+<div style="margin-top:8px">${best.map(o=>{const [b,nm]=cband(Math.round(o.avg));return`<div class="qd"><b>${fmtDate(o.st,{month:"short",day:"numeric"})} – ${fmtDate(addDays(o.st,len-1),{month:"short",day:"numeric"})}</b><span class="tag" style="background:${CCOL[b]};color:#fff">${o.avg.toFixed(1)} · ${nm}</span><button class="ghost nf" data-act="useDates" data-st="${o.st}" style="min-height:36px;padding:0 10px;font-size:13px">Use</button></div>`}).join("")}</div></div>`}
 
 /* ===== rendering ===== */
 function renderHome(){const t=S.trip;if(document.activeElement!==$("tName"))$("tName").value=t.name;$("tDate").value=t.date;
@@ -896,6 +944,7 @@ setTimeout(()=>document.querySelector(`.dchip[data-id="${id}"]`)?.scrollIntoView
 
 document.addEventListener("click",async e=>{const go=e.target.closest("[data-go]");if(go){show(go.dataset.go);return}
 const st=e.target.closest("[data-stay]");if(st){S.trip.stay=st.dataset.stay;renderHome();persist("trip");return}
+const hb=e.target.closest("[data-hub]");if(hb){W.hub=true;W.park=hb.dataset.hub;W.mode=W.mode||"live";renderWaits();loadLive(W.park);scrollTo({top:0});return}
 const wp=e.target.closest("[data-wpark]");if(wp){W.park=wp.dataset.wpark;renderWaits();loadLive(W.park);return}
 const mc=e.target.closest("[data-mcat]");if(mc){W.cats[mc.dataset.mcat]=!W.cats[mc.dataset.mcat];renderMap();return}
 const wm=e.target.closest("[data-mode]");if(wm){W.mode=wm.dataset.mode;renderWaits();return}
@@ -905,13 +954,14 @@ const ws=e.target.closest("[data-sort]");if(ws){W.sort=ws.dataset.sort;renderWai
 const b=e.target.closest("[data-act]");if(!b||b.matches("input"))return;const a=b.dataset.act,id=b.dataset.id;
 if(a==="sel"){sel=id;ls.set(SKEY,sel);renderPlans()}
 if(a==="addDay")addDay();
+if(a==="useDates"){S.trip.date=b.dataset.st;persist("trip");renderHome();toast(`Trip start set to ${esc(fmtDate(b.dataset.st))}`)}
 if(a==="route"){const d=S.days[sel];if(WT_PARKS[d.park]){loadHours(d.park);ROUTE={day:d.id,r:buildRoute(d)};renderPlans()}}
 if(a==="routeX"){ROUTE=null;W.route=null;renderPlans()}
 if(a==="routeUse"&&ROUTE){const d=S.days[ROUTE.day];for(const o of ROUTE.r.out){const x=d.items.find(i=>i.id===o.r.id);if(x)x.time=toT(o.arr)}persist("days/"+d.id);ROUTE=null;renderPlans();toast("Times added to your plan")}
-if(a==="routeMap"&&ROUTE){W.route=ROUTE.r;W.park=ROUTE.r.park;W.mode="map";show("waits")}
+if(a==="routeMap"&&ROUTE){W.route=ROUTE.r;W.park=ROUTE.r.park;W.mode="map";W.hub=true;show("waits")}
 if(a==="watch"){const k=wkey(W.park,b.dataset.name);if(WATCH[k])delete WATCH[k];else{const isDown=(W.live[W.park]||[]).find(x=>x.name===b.dataset.name)?.status==="DOWN";WATCH[k]={fired:false,reopen:isDown};toast(isDown?`We'll let you know the moment ${esc(b.dataset.name)} is back up. Keep this app open.`:`We'll let you know when ${esc(b.dataset.name)} drops under ${WMAX} min. Keep this app open.`)}saveWatch();renderWaits()}
 if(a==="addBreak"){const d=S.days[sel];d.items.push(it("Nap / rest at hotel","brk",{time:"13:00"}));persist("days/"+d.id);renderPlans()}
-if(a==="wAdd"){const d=S.days[sel]?.park===W.park?S.days[sel]:daysSorted().find(x=>x.park===W.park);if(d){d.items.push(it(b.dataset.name,b.dataset.type||"ride"));persist("days/"+d.id);renderWaits();renderHome();flash(b,"Added")}}
+if(a==="wAdd"){const d=S.days[sel]?.park===W.park?S.days[sel]:daysSorted().find(x=>x.park===W.park);if(d){d.items.push(it(b.dataset.name,b.dataset.type||"ride",b.dataset.time&&d.date===today()?{time:b.dataset.time}:{}));persist("days/"+d.id);renderWaits();renderHome();flash(b,"Added")}}
 if(a==="edit"){const x=S.days[sel]?.items.find(i=>i.id===id);if(x)openSheet(x)}
 if(a==="dayDel"){delete S.days[sel];persist("days/"+sel);sel="";renderPlans();renderHome()}
 if(a==="me"){const p=S.trip.party[+b.dataset.i];me=me===p?"":p;ls.set(MKEY,me);renderHome()}
@@ -939,6 +989,9 @@ else if(f.dataset.form==="pack"){const v=inp.value.trim(),c=f.closest("[data-cat
 $("wRefresh").onclick=()=>loadLive(W.park,true);
 $("wMine").onchange=e=>{W.mine=e.target.checked;renderWaits()};
 $("wMax").onchange=e=>{WMAX=+e.target.value;ls.set("pdp.watchMax",WMAX);for(const w of Object.values(WATCH))w.fired=false;saveWatch()};
+$("wBack").onclick=()=>{W.hub=false;W.route=null;renderWaits();scrollTo({top:0})};
+$("dSearch").oninput=()=>renderDining();
+document.addEventListener("change",e=>{if(e.target.id==="qLen"){W.qlen=+e.target.value;renderCal()}if(e.target.id==="qGrp"){W.qgrp=e.target.value;renderCal()}});
 $("wFit").onchange=e=>{W.fit=e.target.checked;renderWaits()};
 $("installX").onclick=()=>{ls.set("pdp.noInstall","1");$("installCard").hidden=true};
 $("wSearch").oninput=e=>{W.q=e.target.value;renderWaits()};
