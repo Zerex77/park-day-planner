@@ -633,6 +633,30 @@ body.sopen .srch>*{opacity:1;transition:opacity .2s linear .1s}
 .srch{clip-path:none!important;transform:translateY(100%)!important;transition:transform .5s var(--spring-soft),visibility 0s .5s!important;visibility:hidden}
 body.sopen .srch{transform:none!important;transition:transform .5s var(--spring-soft)!important;visibility:visible}
 .srch>*{opacity:1!important;transition:none!important}
+/* ===================== v20: virtual queues ===================== */
+.vqcard{padding:6px 18px!important}
+.vqi{padding:14px 0;border-top:.5px solid var(--hair)}.vqi:first-child{border-top:0}
+.vqt b{display:block;font:800 18px/1.2 var(--display);letter-spacing:-.02em;color:var(--ink)}
+.vqt span{display:block;margin-top:2px;font:500 13.5px/1.35 var(--text);color:var(--ink2)}
+.vqdrops{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
+.vqlab{font:650 11.5px var(--text);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin-right:2px}
+.vqd{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:14px;background:var(--fill);font:700 13px var(--text);font-variant-numeric:tabular-nums;color:var(--ink)}
+.vqnext{margin-top:10px;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border-radius:15px;background:var(--sun);color:var(--sun-ink);font:650 13.5px var(--text);font-variant-numeric:tabular-nums}
+.vqhow{margin-top:12px}.vqhow summary{min-height:40px;display:flex;align-items:center;font:600 15px var(--text);color:var(--ink);cursor:pointer;list-style:none}
+.vqhow summary::-webkit-details-marker{display:none}.vqhow summary::after{content:"";margin-left:auto;width:8px;height:8px;border:solid var(--ink3);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .3s var(--ease-out)}
+.vqhow[open] summary::after{transform:rotate(225deg)}
+.vqhow ol{margin:2px 0 4px;padding-left:20px;font:400 14.5px/1.5 var(--text);color:var(--ink2)}.vqhow li{margin:4px 0}
+.vqact{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.vqbtn{flex:1;min-width:140px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--fill);color:var(--ink)!important;font:650 15px var(--text);text-decoration:none}
+.vqbtn.primary{background:var(--ink);color:var(--paper)!important}
+.vqnone{padding:12px 0}.vqnone b{display:block;font:650 15.5px/1.35 var(--text);color:var(--ink)}.vqnone span{display:block;margin-top:4px;font:400 14px/1.5 var(--text);color:var(--ink2)}
+.vqline{margin-top:3px;font:600 13px/1.35 var(--text);color:#4F46E5}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .vqline{color:#A5A0FF}}:root[data-theme=dark] .vqline{color:#A5A0FF}
+.wt.w-vq{background:#4F46E5!important;color:#fff!important;font:650 11px/1.1 var(--text)!important;text-align:center}
+.wt.w-vq small{font:600 10px var(--text)!important;opacity:1!important}
+.wb.vqb{background:#4F46E5;color:#fff}
+.vqt .nw{display:inline;white-space:nowrap}.vqbtn{white-space:nowrap}.vqcap{margin-top:8px;font:500 12.5px/1.4 var(--text);color:var(--ink2)}
+.vqhow summary{padding-right:8px}
 </style>
 </head>
 <body data-view="home" data-dir="fwd" data-scene="default">
@@ -660,6 +684,7 @@ body.sopen .srch{transform:none!important;transition:transform .5s var(--spring-
 <button class="stat" data-go="budget"><b id="stLeft">$0</b><span>left</span></button>
 </div>
 
+<div id="vqBox"></div>
 <div class="sec"><h2>Booking dates</h2><span class="lab" id="remSub"></span></div>
 <div class="card">
 <div class="lab" style="margin-bottom:6px">Where are you staying?</div>
@@ -950,7 +975,7 @@ async function loadLive(park,force){if(!WT_PARKS[park]||W.busy[park])return;if(!
 W.busy[park]=true;delete W.err[park];if(view==="waits")renderWaits();
 try{const ids=await wtIds();if(!ids[park])throw new Error("none");const r=await fetch(`${WT_API}/entity/${ids[park]}/live`);if(!r.ok)throw 0;const j=await r.json();
 W.shows=W.shows||{};W.shows[park]=(j.liveData||[]).filter(x=>x.entityType==="SHOW").map(x=>({name:x.name,status:x.status,times:(x.showtimes||[]).map(s=>s.startTime).filter(Boolean)}));
-W.live[park]=(j.liveData||[]).filter(x=>x.entityType==="ATTRACTION").map(x=>({name:x.name,status:x.status,wait:x.queue?.STANDBY?.waitTime??null,k:nk(x.name),since:x.status==="DOWN"&&x.lastUpdated?Date.parse(x.lastUpdated):null}));W.at[park]=Date.now();saveWaits();logDowntime(park,W.live[park]);checkWatch(park)}
+W.live[park]=(j.liveData||[]).filter(x=>x.entityType==="ATTRACTION").map(x=>({name:x.name,status:x.status,wait:x.queue?.STANDBY?.waitTime??null,k:nk(x.name),since:x.status==="DOWN"&&x.lastUpdated?Date.parse(x.lastUpdated):null,vq:vqOf(x)}));W.at[park]=Date.now();saveWaits();logDowntime(park,W.live[park]);checkWatch(park)}
 catch(e){W.err[park]=!W.live[park];W.stale=W.stale||{};W.stale[park]=true}if(W.at[park]&&Date.now()-W.at[park]<60e3&&W.stale)delete W.stale[park];W.busy[park]=false;if(view==="waits")renderWaits();if(view==="plans")renderPlans()}
 const waitFor=(name,park)=>{const L=W.live[park];if(!L)return null;const k=nk(name);if(k.length<3)return null;const r=L.find(x=>x.k===k)||L.find(x=>x.k.length>4&&(x.k.includes(k)||k.includes(x.k)))||null;return r?{...r,park}:null};
 const wcls=w=>w==null?"w-x":w<20?"w-lo":w<45?"w-md":"w-hi";
@@ -977,7 +1002,7 @@ let rows=L.filter(x=>(!W.mine||isMine(x))&&(!W.q||x.k.includes(nk(W.q)))&&(!W.fi
 rows.sort((a,b)=>W.sort==="az"?a.name.localeCompare(b.name):(a.status==="OPERATING"?0:1)-(b.status==="OPERATING"?0:1)||(a.wait??999)-(b.wait??999)||a.name.localeCompare(b.name));
 const target=S.days[sel]?.park===p?S.days[sel]:daysSorted().find(d=>d.park===p);
 $("wList").innerHTML=rows.length?rows.map(x=>{const open=x.status==="OPERATING",m=isMine(x);
-return`<div class="wrow">${x.status==="DOWN"?(()=>{const e=downEst(p,x);return`<div class="wt dn">Down<small>${Math.round(e.el)}m</small></div>`})():`<div class="wt ${open?wcls(x.wait):"w-x"}">${open?(x.wait??"–")+"<small>min</small>":"Closed"}</div>`}<span>${esc(x.name)}${x.status==="DOWN"?(()=>{const e=downEst(p,x);return`<div class="downnote">${esc(e.short)}</div><div class="downnote" style="font-weight:600">${esc(e.note)}</div>`})():""}${m?'<span class="mine">In plans</span>':""}${hBadge(x.name)?`<div class="badges">${hBadge(x.name)}</div>`:""}${bestLine(p,x.name)}</span> <button class="bell" data-act="watch" data-name="${esc(x.name)}" aria-pressed="${!!WATCH[wkey(p,x.name)]}" aria-label="Alert me when ${esc(x.name)} is short"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0"/></svg></button>${target&&!m?`<button class="ghost nf addsq" data-act="wAdd" data-name="${esc(x.name)}" aria-label="Add ${esc(x.name)} to my plan">+</button>`:""}</div>`}).join(""):`<div class="empty"><b>No rides match</b>${W.mine?"Add rides to a "+esc(p)+" day in Plans to see them here.":"Try a different search."}</div>`}
+return`<div class="wrow">${x.vq&&x.status!=="DOWN"?vqTile():x.status==="DOWN"?(()=>{const e=downEst(p,x);return`<div class="wt dn">Down<small>${Math.round(e.el)}m</small></div>`})():`<div class="wt ${open?wcls(x.wait):"w-x"}">${open?(x.wait??"–")+"<small>min</small>":"Closed"}</div>`}<span>${esc(x.name)}${x.vq?vqLine(x.vq):""}${x.status==="DOWN"?(()=>{const e=downEst(p,x);return`<div class="downnote">${esc(e.short)}</div><div class="downnote" style="font-weight:600">${esc(e.note)}</div>`})():""}${m?'<span class="mine">In plans</span>':""}${hBadge(x.name)?`<div class="badges">${hBadge(x.name)}</div>`:""}${bestLine(p,x.name)}</span> <button class="bell" data-act="watch" data-name="${esc(x.name)}" aria-pressed="${!!WATCH[wkey(p,x.name)]}" aria-label="Alert me when ${esc(x.name)} is short"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0"/></svg></button>${target&&!m?`<button class="ghost nf addsq" data-act="wAdd" data-name="${esc(x.name)}" aria-label="Add ${esc(x.name)} to my plan">+</button>`:""}</div>`}).join(""):`<div class="empty"><b>No rides match</b>${W.mine?"Add rides to a "+esc(p)+" day in Plans to see them here.":"Try a different search."}</div>`}
 setInterval(()=>{if(document.hidden)return;if(view==="waits")loadLive(W.park);if(view==="plans"&&S.days[sel])loadLive(S.days[sel].park)},5*60e3);
 
 
@@ -1292,7 +1317,7 @@ $("fab").classList.toggle("on",!!sel&&view==="plans");
 const d=S.days[sel];if(!d){$("dayView").innerHTML=`<div class="card empty"><b>Let's plan your first day</b>Tap + to add a park day, then fill it with rides, dining and breaks.</div>`;return}
 if(WT_PARKS[d.park]&&!W.live[d.park]&&!W.err[d.park])setTimeout(()=>loadLive(d.park),0);if(WT_PARKS[d.park])setTimeout(()=>loadHours(d.park),0);
 const P=PARKS[d.park]||PARKS["Magic Kingdom"],timed=d.items.filter(x=>x.time).sort((a,b)=>a.time.localeCompare(b.time)),any=d.items.filter(x=>!x.time),done=d.items.filter(x=>x.d).length;
-const ev=x=>{const T=TYPES[x.type]||TYPES.other;return`<div class="ev ${x.d?"done":""}" style="--c:${T.c}"><div class="body" data-act="edit" data-id="${esc(x.id)}"><div class="kind">${T.n}${x.ll?'<span class="ll">Lightning Lane</span>':""}</div><div class="tt">${esc(x.t)}</div>${x.conf?`<span class="conf">#${esc(x.conf)}</span>`:""}${x.type==="ride"||x.type==="show"?`<div class="badges">${wBadge(waitFor(x.t,d.park))}${x.type==="ride"?hBadge(x.t):""}</div>`:""}${byLine(x)}</div><input type="checkbox" class="chk" data-act="itemChk" data-id="${esc(x.id)}" ${x.d?"checked":""} aria-label="${esc(x.t)} done"></div>`};
+const ev=x=>{const T=TYPES[x.type]||TYPES.other;return`<div class="ev ${x.d?"done":""}" style="--c:${T.c}"><div class="body" data-act="edit" data-id="${esc(x.id)}"><div class="kind">${T.n}${x.ll?'<span class="ll">Lightning Lane</span>':""}</div><div class="tt">${esc(x.t)}</div>${x.conf?`<span class="conf">#${esc(x.conf)}</span>`:""}${x.type==="ride"||x.type==="show"?`<div class="badges">${vqBadge(x.t,d.park)||wBadge(waitFor(x.t,d.park))}${x.type==="ride"?hBadge(x.t):""}</div>`:""}${byLine(x)}</div><input type="checkbox" class="chk" data-act="itemChk" data-id="${esc(x.id)}" ${x.d?"checked":""} aria-label="${esc(x.t)} done"></div>`};
 $("dayView").innerHTML=`<div class="dayhead" style="--pcol:${P.c}99;background:${P.c}">
 <div class="lab">${fmtDate(d.date,{weekday:"long",month:"long",day:"numeric"})}</div><h2 style="margin:2px 0 ${d.date&&hoursFor(d.park,d.date)?"2px":"12px"};font-size:28px">${esc(d.park)}</h2>${d.date&&hoursFor(d.park,d.date)?`<div class="hours" style="margin:0 0 12px">${esc(hoursFor(d.park,d.date))}</div>`:""}
 <div class="row"><select data-f="park" aria-label="Park">${Object.keys(PARKS).map(p=>`<option ${p===d.park?"selected":""}>${p}</option>`).join("")}</select><input type="date" data-f="date" value="${esc(d.date)}" aria-label="Date"></div>
@@ -1588,6 +1613,59 @@ function sGo(g){closeSearch();remember(SQ);
  const _w=$("wMode");_w&&_w.addEventListener("click",e=>{if(e.target.closest('[data-mode="dining"]'))loadMenus().then(()=>{if(W.mode==="dining")renderDining()})});
  if(location.hash==="#search")setTimeout(openSearch,300);
 })();
+
+/* ===================== v20: virtual queues — opening times, alarms, live detection ===================== */
+var VQ;VQ=VQ||{sched:null,live:null};
+function loadVQ(){return Promise.all([fetch("data/vq.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null),fetch("data/vq_live.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([s,l])=>{VQ=VQ||{};VQ.sched=s||{queues:[],how:{}};VQ.live=l||{parks:{}};if(view==="home")renderVQ()})}
+function vqOf(x){const q=x.queue||{};const bg=q.BOARDING_GROUP,rt=q.RETURN_TIME;
+ if(bg)return{type:"boarding",status:bg.allocationStatus||"",next:bg.nextAllocationTime||null,groups:[bg.currentGroupStart,bg.currentGroupEnd]};
+ if(rt)return{type:"return",state:rt.state||"",ret:[rt.returnStart,rt.returnEnd]};return null}
+const tET=iso=>{try{return new Date(iso).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}).toLowerCase()}catch(e){return""}};
+function vqLine(v){if(!v)return"";let s;
+ if(v.type==="boarding"){const st=String(v.status).toUpperCase();
+  s=/OPEN|AVAILABLE/.test(st)?"Virtual queue open now. Join in the Disney app":v.next?`Virtual queue opens ${tET(v.next)}`:"Uses a virtual queue today";
+  if(v.groups&&v.groups[0]!=null)s+=` · calling groups ${v.groups[0]}–${v.groups[1]??v.groups[0]}`}
+ else{const st=String(v.state).toUpperCase();s=st==="AVAILABLE"?"Virtual Line return times available now":st==="TEMP_FULL"?"Virtual Line full for now. More times may open":st==="FINISHED"?"Virtual Line done for today":"Uses a Virtual Line today";
+  if(v.ret&&v.ret[0])s+=` · return ${tET(v.ret[0])}${v.ret[1]?"–"+tET(v.ret[1]):""}`}
+ return`<div class="vqline">${esc(s)}</div>`}
+const vqTile=()=>`<div class="wt w-vq">Virtual<small>queue</small></div>`;
+function vqToday(name,park){const L=VQ?.live?.parks?.[park];if(!L)return null;const k=nk(name);const hit=Object.entries(L).find(([n])=>nk(n)===k);if(!hit)return null;
+ return(Date.now()-Date.parse(hit[1].seen))<36e5*30?hit[1]:null}
+function vqBadge(name,park){const w=waitFor(name,park);const v=w?.vq||vqToday(name,park);return v?`<span class="wb vqb">${v.type==="return"?"Virtual Line":"Virtual queue"}</span>`:""}
+/* ---------- calendar alarms for every opening time on your trip days ---------- */
+function vqICS(q,dates){const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Park Day Planner//EN","CALSCALE:GREGORIAN"];const how=VQ.sched.how[q.resort]||{};
+ const nowET=new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"}));const nowM=nowET.getHours()*60+nowET.getMinutes();
+ for(const d of dates)for(const t of q.drops){if(d===today()&&(+t.slice(0,2))*60+(+t.slice(3))<=nowM)continue;const ds=d.replace(/-/g,""),[h,m]=t.split(":");const end=String(+m+10).padStart(2,"0");
+  lines.push("BEGIN:VEVENT",`UID:vq-${q.id}-${ds}-${h}${m}@parkdayplanner`,`DTSTART;TZID=America/New_York:${ds}T${h}${m}00`,`DTEND;TZID=America/New_York:${ds}T${h}${end}00`,
+   `SUMMARY:Virtual queue opens: ${q.name}`,`LOCATION:${q.where}`,`DESCRIPTION:Open the ${how.app||"park"} app and join right at ${fmtTime(t)} ${ampm(t)}. Spots can go in seconds.\\n${q.url}`,
+   "BEGIN:VALARM","TRIGGER:-PT2M","ACTION:DISPLAY","DESCRIPTION:Virtual queue opens in 2 minutes","END:VALARM",
+   "BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY","DESCRIPTION:Virtual queue is opening now","END:VALARM","END:VEVENT")}
+ lines.push("END:VCALENDAR");return URL.createObjectURL(new Blob([lines.join("\r\n")],{type:"text/calendar"}))}
+const addD=(s,n)=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+function tripRange(){const ds=daysSorted().map(d=>d.date).filter(Boolean).sort();const t0=today();
+ if(!ds.length)return{start:t0,end:addD(t0,6),label:"the next 7 days"};const s=ds[0]<t0&&ds.at(-1)>=t0?t0:ds[0];return{start:s,end:ds.at(-1),label:"your trip"}}
+function datesIn(a,b){const out=[];for(let d=a;d<=b&&out.length<40;d=addD(d,1))out.push(d);return out}
+const tShort=t=>{const[h,m]=t.split(":").map(Number);return`${h%12||12}${m?":"+String(m).padStart(2,"0"):""}`};
+function nextDrop(q){const now=new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"}));const t0=now.toISOString().slice(0,10);const td=today();
+ for(let k=0;k<30;k++){const d=addD(td,k);if(d<q.from||d>q.to)continue;for(const t of q.drops){const[h,m]=t.split(":").map(Number);const at=new Date(d+"T"+t+":00");
+  const diff=k===0?(h*60+m)-(now.getHours()*60+now.getMinutes()):null;if(k>0||diff>0)return{d,t,diff}}}return null}
+function renderVQ(){const box=$("vqBox");if(!box||!VQ)return;if(!VQ.sched){box.innerHTML="";loadVQ();return}
+ const R=tripRange();const tripParks=new Set(daysSorted().map(d=>d.park));
+ const sched=VQ.sched.queues.filter(q=>q.to>=R.start&&q.from<=R.end);
+ const live=[];for(const [park,rides] of Object.entries(VQ.live.parks||{})){if(tripParks.size&&!tripParks.has(park))continue;for(const [n,v] of Object.entries(rides))if(Date.now()-Date.parse(v.seen)<48*36e5)live.push({park,n,v})}
+ const howBlock=r=>{const h=VQ.sched.how[r];return h?`<details class="vqhow"><summary>How to get a spot</summary><ol>${h.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></details>`:""};
+ const items=sched.map(q=>{const a=q.from>R.start?q.from:R.start,b=q.to<R.end?q.to:R.end;const dates=datesIn(a,b);const nx=nextDrop(q);
+  const when=nx?(nx.d===today()?`Next opens today at ${fmtTime(nx.t)} ${ampm(nx.t)}${nx.diff!=null&&nx.diff<180?` · in ${nx.diff>=60?Math.floor(nx.diff/60)+"h ":""}${nx.diff%60}m`:""}`:`Next opens ${new Date(nx.d+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})} at ${fmtTime(nx.t)} ${ampm(nx.t)}`):"";
+  return`<div class="vqi"><div class="vqt"><b>${esc(q.name)}</b><span>${esc(q.where)} · <span class="nw">${new Date(q.from+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})} – ${new Date(q.to+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})}</span></span></div>
+   <div class="vqdrops"><span class="vqlab">Opens daily at</span>${q.drops.map(t=>`<span class="vqd">${tShort(t)}${+t.split(":")[0]<12?" am":" pm"}</span>`).join("")}</div>
+   ${when?`<div class="vqnext">${esc(when)}</div>`:""}${howBlock(q.resort)}
+   <div class="vqact"><a class="vqbtn primary" href="${vqICS(q,dates)}" download="${esc(q.id)}-alarms.ics">Set alarms</a><a class="vqbtn" href="${esc(q.url)}" target="_blank" rel="noopener">Official page ↗</a></div><div class="vqcap">Adds a phone alarm 2 minutes before each opening on ${dates.length>1?`your ${dates.length} trip days`:"this day"}.</div></div>`});
+ const liveItems=live.map(({park,n,v})=>{const r=/universal|islands|epic|volcano/i.test(park)?"universal":"disney";
+  return`<div class="vqi"><div class="vqt"><b>${esc(n)}</b><span>${esc(park)} · seen ${esc(new Date(v.seen).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"}))}</span></div>${vqLine(v)}${howBlock(r)}<div class="vqact"><a class="vqbtn" href="${esc(VQ.sched.how[r]?.url||"#")}" target="_blank" rel="noopener">Official page ↗</a></div></div>`});
+ const all=[...items,...liveItems];
+ box.innerHTML=`<div class="sec"><h2>Virtual queues</h2><span class="live">Checked hourly</span></div><div class="card vqcard">${all.length?all.join(""):`<div class="vqnone"><b>None needed for ${esc(R.label)} right now.</b><span>Some rides and events make you join a line in the park's app at set times instead of waiting. If any start doing that, they'll show up here with opening times and one-tap alarms.</span></div>`}</div>`}
+(function(){const _show=show;show=function(v){const r=_show.apply(this,arguments);if(v==="home")setTimeout(renderVQ,0);return r};
+ loadVQ();setInterval(()=>{if(view==="home"&&!document.hidden)renderVQ()},60e3)})();
 }
 </script>
 </body>

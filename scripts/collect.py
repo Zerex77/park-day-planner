@@ -9,7 +9,7 @@ Runs in GitHub Actions. Samples live waits from the free ThemeParks.wiki API and
 Standard library only.
 """
 import json, os, re, sys, time, urllib.parse, urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 
 API = "https://api.themeparks.wiki/v1"
@@ -134,7 +134,17 @@ def update_locations(ids):
     save("locations.json", loc)
 
 
-def sample(ids, hist, state):
+def vq_note(x):
+    """A free virtual queue in the live feed: Disney boarding groups or Universal Virtual Line return times."""
+    q = x.get("queue") or {}
+    bg, rt = q.get("BOARDING_GROUP"), q.get("RETURN_TIME")
+    if bg: return {"type": "boarding", "status": bg.get("allocationStatus"), "next": bg.get("nextAllocationTime"),
+                   "groups": [bg.get("currentGroupStart"), bg.get("currentGroupEnd")], "est": bg.get("estimatedWait")}
+    if rt: return {"type": "return", "state": rt.get("state"), "ret": [rt.get("returnStart"), rt.get("returnEnd")]}
+    return None
+
+
+def sample(ids, hist, state, vq=None):
     now = datetime.now(TZ)
     hr, key = now.hour, ("we" if now.weekday() >= 5 else "wd")
     for park, pid in ids.items():
@@ -144,6 +154,10 @@ def sample(ids, hist, state):
             print("live failed", park, e)
             continue
         prides = hist.setdefault(park, {})
+        if vq is not None:
+            for x in live:
+                n = vq_note(x)
+                if n: vq.setdefault(park, {})[x["name"]] = {**n, "seen": now.isoformat(timespec="minutes"), "status": x.get("status"), **({"vqStatus": n.get("status")} if n.get("status") else {})}
         for x in live:
             if x.get("entityType") != "ATTRACTION":
                 continue
@@ -181,8 +195,12 @@ def main():
     update_locations(ids)
     hist = load("history.json", {}).get("parks", {})
     state = load("state.json", {})
+    vq = load("vq_live.json", {}).get("parks", {})
+    cutoff = (datetime.now(TZ) - timedelta(days=7)).isoformat()
+    vq = {p: {n: v for n, v in r.items() if v.get("seen", "") >= cutoff} for p, r in vq.items()}
     for i in range(samples):
-        sample(ids, hist, state)
+        sample(ids, hist, state, vq)
+        save("vq_live.json", {"v": 1, "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "parks": {p: r for p, r in vq.items() if r}})
         save("history.json", {"v": 1, "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "parks": hist})
         save("state.json", state)
         if i < samples - 1:

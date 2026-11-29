@@ -1,0 +1,21 @@
+{
+ "_about": "Virtual queues with published opening times (Eastern). Live use at any ride is detected hourly into vq_live.json. Checked 2026-11-29.",
+ "queues": [
+  {"id": "santa-disney-springs", "name": "Meet Santa Claus", "where": "Santa's Marketplace, Disney Springs", "resort": "disney",
+   "from": "2026-11-11", "to": "2026-12-24", "drops": ["09:00", "11:00", "13:00", "15:00", "17:00"],
+   "url": "https://disneyworld.disney.go.com/guest-services/virtual-queue/"}
+ ],
+ "how": {
+  "disney": {"app": "My Disney Experience", "url": "https://disneyworld.disney.go.com/guest-services/virtual-queue/",
+   "steps": ["The night before, sign in to the My Disney Experience app and make sure everyone in your group is linked to your account.",
+             "Check Disney's virtual queue page that morning for today's rules, such as whether you need to be there in person.",
+             "A minute before it opens, go to the app's Virtual Queue screen and pull down to refresh.",
+             "As soon as it opens, select everyone and tap Join. Spots can be gone in seconds.",
+             "Missed it? Try again at the next opening time."]},
+  "universal": {"app": "Universal Orlando Resort", "url": "https://www.universalorlando.com/web/en/us/plan-your-visit/virtual-line",
+   "steps": ["Sign in to the Universal Orlando Resort app and link everyone's tickets to your account.",
+             "Set up your Travel Party in the app so you can get return times together.",
+             "Virtual Line return times are only offered once you're inside the park.",
+             "Open the attraction in the app and choose a return time. New times can appear throughout the day, so keep checking."]}
+ }
+}

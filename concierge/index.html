@@ -702,6 +702,12 @@ const TOOLS={
    list.sort((x,y)=>(!!y.m-!!x.m)||(meal?(!!y.m?.meals.some(p=>p.includes(meal)))-(!!x.m?.meals.some(p=>p.includes(meal))):0)||(y.t==="dining")-(x.t==="dining")||x.n.localeCompare(y.n));list=list.slice(0,8);
    const sub=x=>x.m?x.m.label:TYPE_LABEL[x.t]||"Dining";
    return{text:list.length?list.map(x=>`${x.n} (${sub(x)})`).join(", "):"No matches.",cards:list.length?[{type:"picks",items:list.map(x=>({n:x.n,t:x.t==="snack"?"snack":"dining",sub:sub(x)}))}]:[]}}},
+ virtual_queues:{d:"Virtual queues (Disney boarding groups, Universal Virtual Lines): scheduled opening times and any ride seen using one in the last two days.",p:{},
+  run:async(day)=>{const [s,l]=await Promise.all([fetch("../data/vq.json").then(r=>r.ok?r.json():null).catch(()=>null),fetch("../data/vq_live.json").then(r=>r.ok?r.json():null).catch(()=>null)]);
+   const d=day.date||today(),out=[];const tf=t=>{const[h,m]=t.split(":").map(Number);return`${h%12||12}${m?":"+String(m).padStart(2,"0"):""}${h<12?"am":"pm"}`};
+   for(const q of s?.queues||[])if(q.from<=d&&q.to>=d)out.push(`${q.name} (${q.where}) opens its virtual queue at ${q.drops.map(tf).join(", ")}`);
+   for(const [park,r] of Object.entries(l?.parks||{}))for(const [n,v] of Object.entries(r))if(Date.now()-Date.parse(v.seen)<48*36e5)out.push(`${n} at ${park} has been using a ${v.type==="return"?"Virtual Line":"virtual queue"}${v.next?` (next opening ${new Date(v.next).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}).toLowerCase()})`:""}`);
+   return{text:out.length?out.join(". ")+".":"No virtual queues are in use right now.",cards:[]}}},
  showtimes:{d:"Today's upcoming showtimes at this park.",p:{},
   run:async(day)=>{await liveFor(day.park);const sh=(SHOWS[day.park]||[]).map(x=>({...x,up:x.times.filter(s=>Date.parse(s)>Date.now()-3e5)})).filter(x=>x.up.length).sort((a,b)=>Date.parse(a.up[0])-Date.parse(b.up[0])).slice(0,6);
    const f=s=>new Date(s).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}).toLowerCase();
@@ -739,6 +745,7 @@ if(/(how tall|height|tall enough|can .{0,25} ride|too short)/.test(s)&&ent){cons
 if(/(best time|when should|when'?s the best|least busy time|shortest time)/.test(s)&&ent){const r=await call("best_time",{ride:ent.n});out.text=r.text;return out}
 if(/(down|broken|closed|not running|breakdown)/.test(s)&&ent){const r=await call("live_waits",{ride:ent.n});out.text=r.text;return out}
 if(/(wait|how long|line|short|quick|walk.?on|right now|what'?s good)/.test(s)&&!/\b(add|put)\b/.test(s)){const r=await call("live_waits",ent?{ride:ent.n}:{});out.text=ent?r.text:r.text.startsWith("Shortest")?`${pick(["Here's what's moving fast","Best bets right now"])} at ${day.park}:`:r.text;return out}
+if(/virtual (queue|line)|boarding group|\bvq\b|virtual q/.test(s)){const r=await call("virtual_queues");out.text=r.text.startsWith("No")?`Good news: no virtual queues are in use right now, so every ride has a regular line. I check every hour, and the planner's Trip tab will show any that start, with one-tap alarms.`:`${r.text} Open the planner's Trip tab and tap "Set alarms" so your phone reminds you 2 minutes before each opening.`;return out}
 if(/(crowd|busy|packed|how many people|quiet)/.test(s)){const r=await call("crowd_forecast");out.text=r.text;return out}
 if(/(hours|open|close|closing|opening)/.test(s)&&!ent){const r=await call("park_hours");out.text=r.text;return out}
 if(/(show|parade|fireworks|showtime|entertainment)/.test(s)&&!/\b(add|put)\b/.test(s)&&!ent){const r=await call("showtimes");out.text=r.text.startsWith("No")?r.text:"Coming up today — tap one to add it:";return out}
@@ -767,7 +774,7 @@ for(let i=0;i<6;i++){const r=await fetch(AGENT_URL,{method:"POST",headers:{"cont
  msgs.push({role:"user",content:results})}
 return out}
 async function think(day,text){if(AGENT_URL){try{return await claudeBrain(day,text)}catch(e){console.warn(e)}}return localBrain(day,text)}
-const STEP_LABEL={live_waits:"Checking live waits",best_time:"Looking at wait history",crowd_forecast:"Reading the crowd forecast",ride_height_check:"Checking heights",park_hours:"Getting park hours",find_dining:"Finding food",showtimes:"Checking showtimes",plan_route:"Mapping your route",add_to_plan:"Updating your day",remove_from_plan:"Updating your day",set_time:"Updating your day",set_park:"Switching parks",get_day_plan:"Reading your plan"};
+const STEP_LABEL={live_waits:"Checking live waits",best_time:"Looking at wait history",crowd_forecast:"Reading the crowd forecast",ride_height_check:"Checking heights",park_hours:"Getting park hours",find_dining:"Finding food",showtimes:"Checking showtimes",plan_route:"Mapping your route",add_to_plan:"Updating your day",remove_from_plan:"Updating your day",set_time:"Updating your day",set_park:"Switching parks",get_day_plan:"Reading your plan",virtual_queues:"Checking virtual queues"};
 
 /* ===== Sunny, the mascot: a little sun who blinks, waves, thinks and cheers ===== */
 let SUNNY_N=0;
