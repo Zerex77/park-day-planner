@@ -12,17 +12,21 @@ cat = json.load(open("art/catalog.json"))
 idx = json.load(open("art/index.json")) if os.path.exists("art/index.json") else {}
 SUBJECT = {"ride": "ONE single iconic object or prop that instantly says what the theme park ride \"{n}\" ({p}) is about, the way an emoji would (for example: a mine cart spilling gems, a glowing futuristic lightcycle, a pirate treasure chest, a ghostly candelabra). Not a model of the ride, track, building or scenery",
            "show": "ONE single iconic object that sums up the theme park show \"{n}\" ({p}), the way an emoji would (for example: a firework burst on a stick, a microphone, a tiny spotlight, a parade drum). No stage, no scenery",
-           "dining": "ONE signature dish you would order at \"{n}\" ({p}), plated simply",
-           "snack": "the signature treat \"{n}\" from {p}, on its own"}
-STYLE = ("Studio product photograph. A single small object centered with plenty of empty space around it on a seamless soft warm-cream paper sweep that fills the entire frame edge to edge (no visible backdrop edges, stands, lights or studio equipment), "
-         "one large soft key light from the upper left, gentle contact shadow, shallow depth of field, "
-         "subtle film grain, editorial magazine still life, muted pastel palette, simple and minimal, square composition. "
-         "No text, no logos, no people, no trademarked characters.")
+           "dining": "ONE signature dish you would order at \"{n}\" ({p}), piled high and over the top, like a fantasy version of it",
+           "snack": "the signature treat \"{n}\" from {p}, made extra magical and whimsical"}
+STYLE = ("Whimsical, fantastical 3D illustration in a glossy collectible toy style, like a premium Pixar-style render: "
+         "rounded chunky shapes, bold saturated candy colors, a little magical sparkle and glow, playful and joyful. "
+         "The object is large, centered and fills about two thirds of the frame, slightly tilted for personality. "
+         "Soft studio lighting from the upper left, gentle contact shadow, on a smooth seamless pastel gradient backdrop (soft peach blending into lavender) that fills the whole frame. "
+         "Clean, simple, consistent app-icon-like composition, square. No text, no logos, no people, no trademarked characters.")
+HINTS = {"tianas-bayou-adventure": "a log flume boat splashing through bayou water with a lily pad and a firefly",
+         "tron-lightcycle-run": "a sleek glowing neon futuristic motorcycle (lightcycle)",
+         "haunted-mansion": "a cute friendly ghost holding a glowing candelabra"}
 made = 0
 for it in cat:
     if made >= LIMIT: break
     if it["slug"] in idx: continue
-    prompt = SUBJECT[it["type"]].format(n=it["name"], p=it["park"]) + ". " + STYLE
+    prompt = (f"ONE single iconic object: {HINTS[it['slug']]}" if it["slug"] in HINTS else SUBJECT[it["type"]].format(n=it["name"], p=it["park"])) + ". " + STYLE
     body = {"contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "1:1"}}}
     req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
