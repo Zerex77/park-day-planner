@@ -183,6 +183,16 @@ nav button[aria-current=true]{color:var(--coralD)}
 .conf{display:block;font-size:12px;font-weight:800;color:var(--teal)}
 .downnote{font-size:12px;color:var(--soft);font-weight:700;margin-top:3px;line-height:1.35}
 .wt.dn{background:#5b4a63;color:#fff;font-size:12px;line-height:1.1}
+.best{display:flex;align-items:flex-end;gap:8px;font-size:12px;font-weight:700;color:var(--soft);margin-top:3px}.best span:first-child{flex:1}
+.spark{display:flex;align-items:flex-end;gap:1px;height:18px;flex:none}.spark i{width:3px;background:var(--line);border-radius:1px}
+.routecta{display:flex;gap:12px;align-items:center;border-left:5px solid var(--coral)}.routecta>div{flex:1}
+ol.route{margin:0;padding:0;list-style:none;counter-reset:r}ol.route li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);counter-increment:r}
+ol.route li::before{content:counter(r);flex:none;width:24px;height:24px;border-radius:50%;background:var(--coral);color:#fff;font:700 13px/24px Fredoka;text-align:center}
+ol.route li b{min-width:64px}ol.route li span{flex:1;font-weight:700}
+#wMapBox{height:62vh;min-height:360px;border-radius:20px;overflow:hidden;box-shadow:var(--sh);margin-bottom:12px}
+.rnum span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ff6f59;color:#fff;font:700 13px Fredoka;box-shadow:0 0 0 2px #fff}
+.leaflet-popup-content{font:14px/1.4 Nunito,sans-serif;color:#2b1d2e}
+.shbest{font-size:13px;font-weight:700;color:var(--teal);margin-top:6px}
 .note{font-size:13px;color:var(--soft);text-align:center;margin:18px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -313,9 +323,10 @@ nav button[aria-current=true]{color:var(--coralD)}
 <section class="view" id="v-waits">
 <div class="bar"><div class="row"><div><small id="wUpd">Live from the parks</small><h1>Wait times</h1></div><button class="ghost nf" id="wRefresh">Refresh</button></div></div>
 <div class="wrap">
-<div class="seg" id="wMode" style="margin-bottom:12px"><button data-mode="live" aria-pressed="true">Live waits</button><button data-mode="cal">Crowd calendar</button></div>
+<div class="seg" id="wMode" style="margin-bottom:12px"><button data-mode="live" aria-pressed="true">Live waits</button><button data-mode="cal">Crowds</button><button data-mode="map">Map</button></div>
 <div class="pchips" id="wParks"></div>
 <div id="wCal" hidden></div>
+<div id="wMapWrap" hidden><div id="wMapMsg" class="card empty" hidden></div><div id="wMapBox"></div><p class="attr">Dots show live waits: green short, yellow medium, red long, purple shows. Bigger dots are in your plans. Tap a dot for details.</p></div>
 <div id="wLive">
 <div class="card" id="wNow"></div>
 <div class="row" style="margin-bottom:12px"><div class="seg" id="wSort"><button data-sort="wait" aria-pressed="true">Shortest wait</button><button data-sort="az">A to Z</button></div></div>
@@ -339,6 +350,7 @@ nav button[aria-current=true]{color:var(--coralD)}
 <div class="types" id="shTypes" style="margin-top:12px"></div>
 <label class="f" for="shPick" id="shPickLab">Pick one</label>
 <select id="shPick"></select>
+<div class="shbest" id="shBest"></div>
 <label class="f" for="shText">Or type your own</label>
 <input id="shText" maxlength="60" placeholder="Name it">
 <label class="f" for="shTime">Time (optional)</label>
@@ -526,8 +538,9 @@ const wBadge=x=>{if(!x)return"";if(x.status==="DOWN"){const e=downEst(x.park||""
 function renderWaits(){const parks=Object.keys(WT_PARKS);if(!W.park)W.park=WT_PARKS[S.days[sel]?.park]?S.days[sel].park:"Magic Kingdom";
 $("wParks").innerHTML=parks.map(p=>`<button class="pchip" data-wpark="${esc(p)}" aria-pressed="${p===W.park}"><i style="background:${PARKS[p].c}"></i>${esc(p)}</button>`).join("");
 document.querySelectorAll("#wSort button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sort===W.sort));$("wMine").checked=W.mine;
-const mode=W.mode||"live";document.querySelectorAll("#wMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));$("wCal").hidden=mode!=="cal";$("wLive").hidden=mode!=="live";$("wRefresh").style.visibility=mode==="live"?"visible":"hidden";
+const mode=W.mode||"live";document.querySelectorAll("#wMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));$("wCal").hidden=mode!=="cal";$("wLive").hidden=mode!=="live";$("wMapWrap").hidden=mode!=="map";$("wRefresh").style.visibility=mode==="live"?"visible":"hidden";
 if(mode==="cal"){$("wUpd").textContent="Estimated crowd levels";renderCal();return}
+if(mode==="map"){$("wUpd").textContent=W.route&&W.route.park===W.park?"Your route":"Park map";renderMap();return}
 {const lc=liveCrowd(W.park),est=crowd(today(),W.park),use=lc||{lvl:est.lvl},[b,nm]=cband(use.lvl);
 $("wNow").innerHTML=`<div class="row"><div><div class="lab">${lc?"Crowd right now":"Expected crowd today"}</div><b style="font-family:Fredoka;font-size:26px">${use.lvl}/10 · ${nm}</b></div><div class="wt nf" style="background:${CCOL[b]}">${use.lvl}<small>of 10</small></div></div><div class="gauge">${Array.from({length:10},(_,i)=>`<i style="${i<use.lvl?"background:"+CCOL[b]:""}"></i>`).join("")}</div><div class="lab" style="margin-top:8px">${lc?`Average posted wait ${lc.avg} min across open rides`:"Estimate from season and weekday; live score appears once waits load"}</div>`}
 const p=W.park,L=W.live[p],mineSet=new Set(Object.values(S.days).filter(d=>d.park===p).flatMap(d=>d.items.map(i=>nk(i.t))));
@@ -540,7 +553,7 @@ let rows=L.filter(x=>(!W.mine||isMine(x))&&(!W.q||x.k.includes(nk(W.q)))&&(!W.fi
 rows.sort((a,b)=>W.sort==="az"?a.name.localeCompare(b.name):(a.status==="OPERATING"?0:1)-(b.status==="OPERATING"?0:1)||(a.wait??999)-(b.wait??999)||a.name.localeCompare(b.name));
 const target=S.days[sel]?.park===p?S.days[sel]:daysSorted().find(d=>d.park===p);
 $("wList").innerHTML=rows.length?rows.map(x=>{const open=x.status==="OPERATING",m=isMine(x);
-return`<div class="wrow">${x.status==="DOWN"?(()=>{const e=downEst(p,x);return`<div class="wt dn">Down<small>${Math.round(e.el)}m</small></div>`})():`<div class="wt ${open?wcls(x.wait):"w-x"}">${open?(x.wait??"–")+"<small>min</small>":"Closed"}</div>`}<span>${esc(x.name)}${x.status==="DOWN"?(()=>{const e=downEst(p,x);return`<div class="downnote">${esc(e.short)}</div><div class="downnote" style="font-weight:600">${esc(e.note)}</div>`})():""}${m?'<span class="mine">In plans</span>':""}${hBadge(x.name)?`<div class="badges">${hBadge(x.name)}</div>`:""}</span> <button class="bell" data-act="watch" data-name="${esc(x.name)}" aria-pressed="${!!WATCH[wkey(p,x.name)]}" aria-label="Alert me when ${esc(x.name)} is short"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0"/></svg></button>${target&&!m?`<button class="ghost nf" data-act="wAdd" data-name="${esc(x.name)}" style="min-height:38px;padding:0 12px;font-size:14px">+ Plan</button>`:""}</div>`}).join(""):`<div class="empty"><b>No rides match</b>${W.mine?"Add rides to a "+esc(p)+" day in Plans to see them here.":"Try a different search."}</div>`}
+return`<div class="wrow">${x.status==="DOWN"?(()=>{const e=downEst(p,x);return`<div class="wt dn">Down<small>${Math.round(e.el)}m</small></div>`})():`<div class="wt ${open?wcls(x.wait):"w-x"}">${open?(x.wait??"–")+"<small>min</small>":"Closed"}</div>`}<span>${esc(x.name)}${x.status==="DOWN"?(()=>{const e=downEst(p,x);return`<div class="downnote">${esc(e.short)}</div><div class="downnote" style="font-weight:600">${esc(e.note)}</div>`})():""}${m?'<span class="mine">In plans</span>':""}${hBadge(x.name)?`<div class="badges">${hBadge(x.name)}</div>`:""}${bestLine(p,x.name)}</span> <button class="bell" data-act="watch" data-name="${esc(x.name)}" aria-pressed="${!!WATCH[wkey(p,x.name)]}" aria-label="Alert me when ${esc(x.name)} is short"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0"/></svg></button>${target&&!m?`<button class="ghost nf" data-act="wAdd" data-name="${esc(x.name)}" style="min-height:38px;padding:0 12px;font-size:14px">+ Plan</button>`:""}</div>`}).join(""):`<div class="empty"><b>No rides match</b>${W.mine?"Add rides to a "+esc(p)+" day in Plans to see them here.":"Try a different search."}</div>`}
 setInterval(()=>{if(document.hidden)return;if(view==="waits")loadLive(W.park);if(view==="plans"&&S.days[sel])loadLive(S.days[sel].park)},5*60e3);
 
 
@@ -670,7 +683,7 @@ if(view==="waits")renderWaits();if(view==="plans")renderPlans();return DT[k]}
 const med=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
 const mm=m=>m<60?`${Math.round(m)} min`:`${Math.floor(m/60)} hr${m%60>=10?` ${Math.round(m%60)} min`:""}`;
 function downEst(park,x){const el=Math.max(0,(Date.now()-(x.since||Date.now()))/60e3),L=W.live[park]||[];
-const k=rk(park,x.name);if(!DT[k])loadDT(park,x.name);const hist=DT[k]?.list||[];
+const k=rk(park,x.name);if(!DT[k])loadDT(park,x.name);const hist=[...(DT[k]?.list||[]),...(histFor(park,x.name)?.dt||[])];
 const nDown=L.filter(r=>r.status==="DOWN").length;
 const longer=hist.filter(d=>d>el);let est=null,soon=null;
 if(hist.length>=5&&longer.length>=3){est=Math.max(5,med(longer)-el);soon=Math.round(longer.filter(d=>d<=el+30).length/longer.length*100)}
@@ -699,6 +712,76 @@ const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152
 const surv=(d,P)=>d<=0?1:.5*(1-erf((Math.log(d)-P.mu)/(P.sg*Math.SQRT2)));
 function priorRemain(el,P){const se=surv(el,P),target=se/2;let lo=el,hi=el+2000;for(let i=0;i<50;i++){const m=(lo+hi)/2;surv(m,P)>target?lo=m:hi=m}return{rem:Math.max(3,lo-el),soon:Math.round((1-surv(el+30,P)/se)*100)}}
 const SRC={tp:"published TouringPlans closure data",tps:"ThemePark Shark's recent breakdown data",default:"a typical ride breakdown"};
+
+
+/* ===== collected park data (from the repo's hourly collector) ===== */
+let HIST=null,LOCS=null;
+try{HIST=JSON.parse(ls.get("pdp.hist")||"null");LOCS=JSON.parse(ls.get("pdp.locs")||"null")}catch(e){}
+async function loadData(){try{const [h,l]=await Promise.all([fetch("data/history.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null),fetch("data/locations.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null)]);
+if(h){HIST=h;ls.set("pdp.hist",JSON.stringify(h))}if(l){LOCS=l;ls.set("pdp.locs",JSON.stringify(l))}if(h||l){if(view==="waits")renderWaits();if(view==="plans")renderPlans()}}catch(e){}}
+const fuzzy=(obj,name)=>{if(!obj)return null;const k=nk(name);let best=null;for(const key of Object.keys(obj)){const kk=nk(key);if(kk===k)return obj[key];if(!best&&kk.length>5&&k.length>5&&(kk.includes(k)||k.includes(kk)))best=obj[key]}return best};
+const histFor=(park,name)=>fuzzy(HIST?.parks?.[park],name);
+const locFor=(park,name)=>fuzzy(LOCS?.[park]?.rides,name);
+const isWkend=ds=>{const d=ds?new Date(ds+"T12:00"):new Date();return d.getDay()===0||d.getDay()===6};
+const hr12=h=>`${h%12||12} ${h<12?"am":"pm"}`;
+function curve(park,name,ds){const r=histFor(park,name);if(!r)return null;const a=r[isWkend(ds)?"we":"wd"]||r.wd||r.we;if(!a)return null;
+const c=a.map(([s,n])=>n>=3?s/n:null);return c.filter(v=>v!=null).length>=5?c:null}
+function bestTimes(park,name,ds){const c=curve(park,name,ds);if(!c)return null;let b=-1,w=-1;
+for(let h=8;h<=22;h++){if(c[h]==null)continue;if(b<0||c[h]<c[b])b=h;if(w<0||c[h]>c[w])w=h}return b<0?null:{c,b,w}}
+function bestLine(park,name,ds){const bt=bestTimes(park,name,ds);if(!bt)return"";const hs=[];for(let h=8;h<=22;h++)hs.push(bt.c[h]);const mx=Math.max(1,...hs.filter(v=>v!=null));
+return`<div class="best"><span>Shortest ~${hr12(bt.b)} (${Math.round(bt.c[bt.b])} min) · busiest ~${hr12(bt.w)} (${Math.round(bt.c[bt.w])})</span><span class="spark" aria-hidden="true">${hs.map((v,i)=>`<i style="height:${v==null?2:Math.max(3,v/mx*18)}px;${i+8===bt.b?"background:#14a06f":i+8===bt.w?"background:#e2523d":""}"></i>`).join("")}</span></div>`}
+// typical shape of a park day, only used where we have no history for a ride yet
+const GEN=[.5,.5,.5,.5,.5,.5,.5,.5,.55,.75,.95,1.1,1.2,1.2,1.2,1.15,1.05,.95,.9,.85,.75,.6,.5,.5];
+function expWait(park,name,h,ds){const c=curve(park,name,ds);if(c&&c[h]!=null)return c[h];
+const L=(W.live[park]||[]).find(x=>nk(x.name)===nk(name));const base=c?c.filter(v=>v!=null).reduce((a,b)=>a+b,0)/c.filter(v=>v!=null).length:L&&L.wait!=null?L.wait/GEN[new Date().getHours()]:20;return base*GEN[h]}
+const hav=(a,b)=>{const R=6371e3,t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]),s=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(s))};
+const walkMin=(a,b)=>a&&b?Math.max(2,Math.round(hav(a,b)*1.35/65)):8;// paths aren't straight; stroller pace ~65 m/min
+
+/* ===== route builder ===== */
+const BLOCK={dining:60,show:30,brk:120,other:30,snack:15};
+const toM=t=>{const[h,m]=t.split(":").map(Number);return h*60+m},toT=m=>`${String(Math.floor(m/60)).padStart(2,"0")}:${String(Math.round(m%60)).padStart(2,"0")}`;
+function buildRoute(d){const park=d.park,ds=d.date;let t=9*60;const op=(()=>{const L=HRS[park];if(!Array.isArray(L))return null;const o=L.find(x=>x.date===ds&&x.type==="OPERATING");if(!o)return null;const z=new Date(o.openingTime);return{o:z.getHours()*60+z.getMinutes(),c:(()=>{const c=new Date(o.closingTime);return c.getHours()*60+c.getMinutes()||1440})()}})();
+if(op)t=op.o;const close=op?.c||22*60;if(ds===today()){const n=new Date();t=Math.max(t,n.getHours()*60+n.getMinutes())}
+const blocks=d.items.filter(x=>x.time&&(x.type!=="ride"||x.ll)).map(x=>({s:toM(x.time),e:toM(x.time)+(x.ll?20:BLOCK[x.type]||30),x})).sort((a,b)=>a.s-b.s);
+let todo=d.items.filter(x=>x.type==="ride"&&!x.ll&&!x.d);let pos=LOCS?.[park]?.center||null;const out=[];let guard=0;
+while(todo.length&&t<close&&guard++<60){const blk=blocks.find(b=>t>=b.s&&t<b.e);if(blk){t=blk.e;pos=locFor(park,blk.x.t)||pos;continue}
+const nb=blocks.find(b=>b.s>t);let best=null;
+for(const r of todo){const loc=locFor(park,r.t),wk=walkMin(pos,loc),arr=t+wk,h=Math.min(23,Math.floor(arr/60)),w=expWait(park,r.t,h,ds);
+const later=Math.max(...[1,2,3].map(k=>expWait(park,r.t,Math.min(22,h+k),ds)));// how much worse it gets if we wait
+const fin=arr+w+8;if(nb&&fin>nb.s)continue;const sc=wk+w-2*(later-w);if(!best||sc<best.sc)best={r,loc,wk,arr,w,fin,sc}}
+if(!best){if(nb){t=nb.e;pos=locFor(park,nb.x.t)||pos;continue}break}
+out.push(best);todo=todo.filter(x=>x!==best.r);t=best.fin;pos=best.loc||pos}
+return{out,left:todo,park,usedHist:out.some(o=>curve(park,o.r.t,ds))}}
+let ROUTE=null;
+function routeCard(d){if(!WT_PARKS[d.park])return"";const rides=d.items.filter(x=>x.type==="ride"&&!x.ll&&!x.d);if(rides.length<2)return"";
+if(!ROUTE||ROUTE.day!==d.id)return`<div class="card routecta"><div><b>Build my best route</b><div class="lab">Orders your ${rides.length} rides by walking distance and when each line is usually shortest.</div></div><button class="nf" data-act="route">Build</button></div>`;
+const R=ROUTE.r,total=R.out.reduce((s,o)=>s+o.w,0),walk=R.out.reduce((s,o)=>s+o.wk,0);
+return`<div class="card"><div class="row"><h3>Your best route</h3><button class="x nf" data-act="routeX" aria-label="Close">×</button></div>
+<div class="lab" style="margin:4px 0 8px">About ${Math.round(total)} min in lines and ${walk} min walking. ${R.usedHist?"Uses your collected wait history.":"Wait history is still building, so this uses a typical park-day pattern."}</div>
+<ol class="route">${R.out.map((o,i)=>`<li><b class="money">${fmtTime(toT(o.arr))} ${ampm(toT(o.arr))}</b><span>${esc(o.r.t)}<span class="by">${o.wk} min walk · ~${Math.round(o.w)} min wait</span></span></li>`).join("")}</ol>
+${R.left.length?`<p class="lab">Didn't fit before closing: ${esc(R.left.map(x=>x.t).join(", "))}</p>`:""}
+<div class="row" style="margin-top:8px"><button data-act="routeUse">Use these times</button><button class="ghost" data-act="routeMap">Show on map</button></div></div>`}
+
+/* ===== park map (Leaflet + OpenStreetMap) ===== */
+let LMAP=null,LLAYER=null,leafletP=null;
+function loadLeaflet(){if(window.L)return Promise.resolve();if(leafletP)return leafletP;leafletP=new Promise((res,rej)=>{const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);
+const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)});return leafletP}
+async function renderMap(){const box=$("wMapBox"),P=LOCS?.[W.park];
+if(!P){$("wMapMsg").textContent=LOCS?"No map data for this park yet.":"Ride locations load on the hosted planner.";$("wMapMsg").hidden=false;box.hidden=true;return}
+try{await loadLeaflet()}catch(e){$("wMapMsg").textContent="Couldn't load the map. Check your connection.";$("wMapMsg").hidden=false;box.hidden=true;return}
+$("wMapMsg").hidden=true;box.hidden=false;
+if(!LMAP){LMAP=L.map(box,{zoomControl:true,attributionControl:true});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(LMAP)}
+if(LLAYER)LLAYER.remove();LLAYER=L.layerGroup().addTo(LMAP);const live=W.live[W.park]||[],pts=[];
+const mine=new Set(Object.values(S.days).filter(d=>d.park===W.park).flatMap(d=>d.items.map(i=>nk(i.t))));
+for(const [name,[la,lo,ty]] of Object.entries(P.rides)){const lv=live.find(x=>x.name===name)||live.find(x=>nk(x.name)===nk(name));
+const col=ty==="S"?"#6a5cff":!lv?"#9a8a96":lv.status==="DOWN"?"#5b4a63":lv.status!=="OPERATING"?"#9a8a96":lv.wait==null?"#14a06f":lv.wait<20?"#14a06f":lv.wait<45?"#e8a400":"#e2523d";
+const isMine=mine.has(nk(name));pts.push([la,lo]);
+const m=L.circleMarker([la,lo],{radius:isMine?11:8,color:isMine?"#2b1d2e":"#fff",weight:isMine?3:2,fillColor:col,fillOpacity:.95}).addTo(LLAYER);
+const bt=bestTimes(W.park,name),hb=ty==="A"?hBadge(name):"";
+m.bindPopup(`<b>${esc(name)}</b><br>${lv?lv.status==="OPERATING"?(lv.wait!=null?lv.wait+" min wait":"Open"):lv.status==="DOWN"?esc(downEst(W.park,lv).short):"Closed":""}${bt?`<br>Shortest ~${hr12(bt.b)}`:""}${hb?`<div class="badges">${hb}</div>`:""}${isMine?"<br><i>In your plans</i>":`<br><button class="ghost" data-act="wAdd" data-name="${esc(name)}" style="min-height:34px;margin-top:6px;font-size:13px">+ Plan</button>`}`)}
+if(W.route&&W.route.park===W.park){const line=W.route.out.map(o=>o.loc).filter(Boolean);if(line.length>1)L.polyline(line,{color:"#ff6f59",weight:4,dashArray:"6 8"}).addTo(LLAYER);
+W.route.out.forEach((o,i)=>{if(o.loc)L.marker(o.loc,{icon:L.divIcon({className:"rnum",html:`<span>${i+1}</span>`,iconSize:[24,24]})}).addTo(LLAYER)})}
+setTimeout(()=>{LMAP.invalidateSize();if(pts.length)LMAP.fitBounds(pts,{padding:[20,20]})},50)}
 
 /* ===== rendering ===== */
 function renderHome(){const t=S.trip;if(document.activeElement!==$("tName"))$("tName").value=t.name;$("tDate").value=t.date;
@@ -744,7 +827,7 @@ ${d.date&&PARKADJ[d.park]!==undefined?(()=>{const c=crowd(d.date,d.park),[b,nm]=
 ${d.items.length?"":`<div class="card empty"><b>Nothing planned yet</b>Tap the + button to add rides, dining, shows and breaks.</div>`}
 ${timed.length?`<div class="sec" style="margin-top:6px"><h3>Schedule</h3></div><ul class="tl">${timed.map(x=>`<li><div class="tm">${fmtTime(x.time)}<small>${ampm(x.time)}</small></div>${ev(x)}</li>`).join("")}</ul>`:""}
 ${any.length?`<div class="sec"><h3>Anytime today</h3><span class="lab">${any.length}</span></div><ul class="tl">${any.map(x=>`<li><div class="tm"><small>any</small></div>${ev(x)}</li>`).join("")}</ul>`:""}
-${dayCheck(d)}<div class="card" style="margin-top:12px"><label class="f" style="margin-top:0">Notes</label><textarea data-f="notes" placeholder="Outfits, meet-up spot, nap plan…">${esc(d.notes)}</textarea>
+${routeCard(d)}${dayCheck(d)}<div class="card" style="margin-top:12px"><label class="f" style="margin-top:0">Notes</label><textarea data-f="notes" placeholder="Outfits, meet-up spot, nap plan…">${esc(d.notes)}</textarea>
 <button class="link" data-act="dayDel" style="margin-top:12px">Remove this day</button></div>`}
 
 function renderLists(){const all=Object.values(S.pack).flat();$("listsSub").textContent=`${all.filter(x=>x.d).length} of ${all.length} checked off`;
@@ -774,10 +857,11 @@ function openSheet(item){sh={type:item?.type||"ride",edit:item||null};fillPick()
 $("shTitle").textContent=item?"Edit plan":"Add to your day";$("shSave").textContent=item?"Save changes":"Add to plan";$("shDel").style.display=item?"block":"none";
 const inList=item&&[...$("shPick").options].some(o=>o.value===item.t);$("shPick").value=inList?item.t:"";$("shText").value=item&&!inList?item.t:"";$("shTime").value=item?.time||"";$("shLL").checked=!!item?.ll;$("shConf").value=item?.conf||"";
 $("shDay").innerHTML=daysSorted().map(d=>`<option value="${esc(d.id)}" ${d.id===sel?"selected":""}>${fmtDate(d.date)} · ${esc(d.park)}</option>`).join("");$("shDayRow").style.display=item?"block":"none";
-document.body.classList.add("open");setTimeout(()=>$("shPick").focus(),300)}
+shHint();document.body.classList.add("open");setTimeout(()=>$("shPick").focus(),300)}
 function closeSheet(){document.body.classList.remove("open");if(dirty){dirty=false;renderAll()}}
 $("shTypes").onclick=e=>{const b=e.target.closest("button");if(b){sh.type=b.dataset.type;fillPick()}};
-$("shPick").onchange=()=>{if($("shPick").value)$("shText").value=""};
+const shHint=()=>{const d=S.days[sel],v=$("shPick").value;const bt=d&&v?bestTimes(d.park,v,d.date):null;$("shBest").textContent=bt?`Usually shortest around ${hr12(bt.b)} (~${Math.round(bt.c[bt.b])} min), busiest around ${hr12(bt.w)}.`:""};
+$("shPick").onchange=()=>{if($("shPick").value)$("shText").value="";shHint()};
 $("shText").oninput=()=>{if($("shText").value)$("shPick").value=""};
 $("shSave").onclick=()=>{const d=S.days[sel],t=($("shPick").value||$("shText").value).trim();if(!d||!t){$("shText").focus();return}
 const o={t,type:sh.type,time:$("shTime").value,ll:(sh.type==="ride"||sh.type==="show")&&$("shLL").checked,conf:$("shConf").value.trim()};
@@ -805,6 +889,10 @@ const ws=e.target.closest("[data-sort]");if(ws){W.sort=ws.dataset.sort;renderWai
 const b=e.target.closest("[data-act]");if(!b||b.matches("input"))return;const a=b.dataset.act,id=b.dataset.id;
 if(a==="sel"){sel=id;ls.set(SKEY,sel);renderPlans()}
 if(a==="addDay")addDay();
+if(a==="route"){const d=S.days[sel];if(WT_PARKS[d.park]){loadHours(d.park);ROUTE={day:d.id,r:buildRoute(d)};renderPlans()}}
+if(a==="routeX"){ROUTE=null;W.route=null;renderPlans()}
+if(a==="routeUse"&&ROUTE){const d=S.days[ROUTE.day];for(const o of ROUTE.r.out){const x=d.items.find(i=>i.id===o.r.id);if(x)x.time=toT(o.arr)}persist("days/"+d.id);ROUTE=null;renderPlans();toast("Times added to your plan")}
+if(a==="routeMap"&&ROUTE){W.route=ROUTE.r;W.park=ROUTE.r.park;W.mode="map";show("waits")}
 if(a==="watch"){const k=wkey(W.park,b.dataset.name);if(WATCH[k])delete WATCH[k];else{const isDown=(W.live[W.park]||[]).find(x=>x.name===b.dataset.name)?.status==="DOWN";WATCH[k]={fired:false,reopen:isDown};toast(isDown?`We'll let you know the moment ${esc(b.dataset.name)} is back up. Keep this app open.`:`We'll let you know when ${esc(b.dataset.name)} drops under ${WMAX} min. Keep this app open.`)}saveWatch();renderWaits()}
 if(a==="addBreak"){const d=S.days[sel];d.items.push(it("Nap / rest at hotel","brk",{time:"13:00"}));persist("days/"+d.id);renderPlans()}
 if(a==="wAdd"){const d=S.days[sel]?.park===W.park?S.days[sel]:daysSorted().find(x=>x.park===W.park);if(d){d.items.push(it(b.dataset.name,"ride"));persist("days/"+d.id);renderWaits();renderHome();flash(b,"Added")}}
@@ -849,6 +937,7 @@ $("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(VIEWS.includes(h))show(h)});
 renderAll();{const h=location.hash.slice(1);if(VIEWS.includes(h))show(h)}
 if(firstRun)$("welcome").classList.add("on");
+loadData();setInterval(()=>{if(!document.hidden)loadData()},60*60e3);
 $("wSample").onclick=()=>{ls.set(KEY,JSON.stringify(S));$("welcome").classList.remove("on")};
 $("wStart").onclick=()=>{S=norm(blank());sel="";ls.set(KEY,JSON.stringify(S));renderAll();$("welcome").classList.remove("on");show("home");setTimeout(()=>{$("tName").scrollIntoView({block:"center"});$("tName").select()},50)};
 // joining someone's link: load their trip first, then listen for changes
