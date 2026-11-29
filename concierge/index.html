@@ -228,6 +228,7 @@ body:not(.cat) #app{transition:transform .6s var(--spring-soft),opacity .22s lin
 body.cat #catClose{transition:opacity .2s linear .14s,transform .5s var(--spring) .1s}
 .thread{padding-top:calc(var(--safe-t) + 84px)}
 body.cat #dock{transition:opacity .11s linear,transform .3s var(--ease-out)}
+.pk .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
 /* ===== Sunny the mascot ===== */
 .sun{display:inline-block;position:relative;flex:none;width:40px;height:40px;cursor:pointer}
 .sun svg{width:100%;height:100%;overflow:visible;display:block;animation:sunbob 3.2s ease-in-out infinite;transform-origin:50% 80%}
@@ -328,6 +329,25 @@ async function loadCollected(){try{const [h,l]=await Promise.all([fetch("../data
 const fuzzyKey=(obj,name)=>{if(!obj)return null;const k=nk(name);let b=null;for(const key of Object.keys(obj)){const kk=nk(key);if(kk===k)return obj[key];if(!b&&kk.length>5&&k.length>5&&(kk.includes(k)||k.includes(kk)))b=obj[key]}return b};
 function bestTimes(park,name,ds){const r=fuzzyKey(HIST?.parks?.[park],name);if(!r)return null;const d=ds?new Date(ds+"T12:00"):new Date();const a=r[d.getDay()%6===0?"we":"wd"]||r.wd||r.we;if(!a)return null;
 const c=a.map(([s,n])=>n>=3?s/n:null);if(c.filter(v=>v!=null).length<5)return null;let b=-1,w=-1;for(let h=8;h<=22;h++){if(c[h]==null)continue;if(b<0||c[h]<c[b])b=h;if(w<0||c[h]>c[w])w=h}return b<0?null:{c,b,w}}
+
+/* ---------- official menus (collected nightly) → each restaurant's style of food ---------- */
+let MENUS=null,MENUS_P=null;
+function loadMenus(){if(MENUS)return Promise.resolve(MENUS);return MENUS_P=MENUS_P||fetch("../data/menus.json").then(r=>r.ok?r.json():{r:{}}).then(j=>(MENUS=j||{r:{}})).catch(()=>(MENUS={r:{}}))}
+const SERVES=[["Pizza",/pizza|flatbread/i],["Burgers",/burger/i],["Mexican",/taco|burrito|nacho|quesadilla|enchilada|carnitas|fajita/i],["BBQ",/bbq|barbecue|brisket|\bribs\b|smoked/i],["Fried chicken",/fried chicken|chicken tender|chicken finger|nugget|wings\b/i],["Seafood",/fish|shrimp|salmon|crab|lobster|seafood|scallop/i],["Sandwiches",/sandwich|wrap\b|panini|hot dog|sausage|sub\b|hoagie|melt\b/i],["Italian",/pasta|spaghetti|lasagna|ravioli|penne|alfredo|bolognese|risotto/i],["Asian",/rice bowl|noodle|ramen|sushi|dumpling|teriyaki|lo mein|bao|bibimbap|curry/i],["Salads",/salad/i],["Steaks",/steak|ribeye|filet|sirloin/i]];
+const TREATS=[["Ice cream",/ice cream|sundae|shake|soft.serve|gelato|whip|cone\b/i],["Bakery",/cookie|cupcake|donut|doughnut|cake|brownie|croissant|muffin|pastry|scone|pretzel|churro/i],["Coffee",/coffee|latte|espresso|cappuccino|cold brew/i],["Drinks",/beer|wine|cocktail|margarita|lager|\bale\b|soda|lemonade|frozen|slush/i]];
+const SIDE_SEC=/drink|beverage|dessert|side|kids|child|beer|wine|cocktail|coffee|bar\b|spirits|non.alcoholic|sweet|treat|add.on|extra/i;
+function menuInfo(name,park){const R=MENUS?.r;if(!R)return null;const k=nk(name);let hit=null;
+ for(const [n,r] of Object.entries(R)){if(r.park!==park)continue;const kk=nk(n);if(kk===k){hit=[n,r];break}if(!hit&&kk.length>4&&k.length>4&&(kk.includes(k)||k.includes(kk)))hit=[n,r]}
+ if(!hit)return null;const r=hit[1];if(r._info)return r._info;
+ const items=r.periods.flatMap(p=>p.s.flatMap(s=>s.i.filter(i=>!i.note)));
+ const style=(r.style||"").replace(/\bDining\b/,"").trim(),cuisine=r.cuisine||"",price=(r.price||"").split(" ")[0];
+ let label=[style,cuisine,price].filter(Boolean).join(" · "),serves="";
+ if(!cuisine){const mains=r.periods.flatMap(p=>p.s.filter(s=>!SIDE_SEC.test(s.n)).flatMap(s=>s.i.filter(i=>!i.note)));
+  const rank=(L,pool)=>L.map(([n,re])=>[n,pool.filter(i=>re.test(i.n)).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  const rk=rank(SERVES,mains.length?mains:items);let top=rk.filter((x,i)=>i===0||x[1]>=Math.max(2,(mains.length||items.length)*.12)).slice(0,2).map(x=>x[0]);
+  if(!top.length)top=rank(TREATS,items).slice(0,1).map(x=>x[0]);
+  serves=top.length===2?`${top[0]} & ${/^(Italian|Mexican|BBQ|Asian)$/.test(top[1])?top[1]:top[1].toLowerCase()}`:top[0]||"";label=[style,serves,price].filter(Boolean).join(" · ")||"Menu available"}
+ return r._info={label,style,cuisine,meals:r.periods.map(p=>p.n.toLowerCase()),text:nk(items.map(i=>i.n).join(" ")+" "+cuisine+" "+serves)}}
 
 const PARKS={
 "Magic Kingdom":{c:"#ff6f59",
@@ -492,7 +512,8 @@ const OBJ={
  bowl:(c)=>`<path d="M36 104 h128 a64 56 0 0 1 -128 0Z" fill="${c.o}"/><path d="M44 112 a56 44 0 0 0 40 40" fill="none" stroke="${c.hi}" stroke-width="5" stroke-linecap="round" opacity=".6"/><ellipse cx="100" cy="104" rx="64" ry="12" fill="#f3d9a6"/>${[[78,98,"#5fae4a"],[100,96,"#d23c2c"],[122,100,"#f2c234"],[90,106,"#d23c2c"],[112,106,"#5fae4a"]].map(([x,y,f])=>`<circle cx="${x}" cy="${y}" r="7" fill="${f}"/>`).join("")}<line x1="120" y1="94" x2="160" y2="40" stroke="${c.d}" stroke-width="4" stroke-linecap="round"/><line x1="128" y1="96" x2="166" y2="46" stroke="${c.d}" stroke-width="4" stroke-linecap="round"/>`,
  plate:(c)=>`<ellipse cx="100" cy="120" rx="66" ry="26" fill="#fbfaf7"/><ellipse cx="100" cy="116" rx="46" ry="16" fill="#efe9df"/><path d="M70 112 q30 -40 60 0Z" fill="${c.o}"/><circle cx="100" cy="96" r="5" fill="${c.a}"/><line x1="24" y1="80" x2="24" y2="150" stroke="${c.d}" stroke-width="5" stroke-linecap="round"/><line x1="176" y1="80" x2="176" y2="150" stroke="${c.d}" stroke-width="5" stroke-linecap="round"/>`,
 };
-function artSVG(name,type,park){const p=palette(name,park),m=motifFor(name,type),c={o:HSL(p.obj[0],58,52),d:HSL(p.obj[0],46,28),hi:HSL(p.obj[0],80,88),a:HSL(...p.acc)};
+const hintMotif=(hint,type)=>{if(!hint||!(type==="dining"||type==="snack"))return null;const h=hint.replace(/quick service|table service|prix fixe|a la carte|family.style|buffet|character dining|menu available|\$+/gi," ");for(const [re,m] of FOOD)if(re.test(h))return m;if(/burger|sandwich|bbq|fried chicken|american|steak/i.test(h))return"burger";if(/italian/i.test(h))return"pizza";if(/asian|seafood|salad|french/i.test(h))return"bowl";return null};
+function artSVG(name,type,park,hint){const p=palette(name,park),m=hintMotif(hint,type)||motifFor(name,type),c={o:HSL(p.obj[0],58,52),d:HSL(p.obj[0],46,28),hi:HSL(p.obj[0],80,88),a:HSL(...p.acc)};
  const tilt=(hash(name)%7)-3;
  return`<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
 <rect width="200" height="200" fill="${HSL(p.bg[0],46,91)}"/><rect y="150" width="200" height="50" fill="${HSL(p.bg[0],36,85)}"/>
@@ -501,8 +522,8 @@ function artSVG(name,type,park){const p=palette(name,park),m=motifFor(name,type)
 /* AI image cache: art/index.json lists which items have a generated studio image */
 let ART_INDEX=null;fetch(ART_BASE+"index.json").then(r=>r.ok?r.json():{}).then(j=>{ART_INDEX=j||{};document.dispatchEvent(new Event("artindex"))}).catch(()=>{ART_INDEX={}});
 const aiArt=name=>ART_INDEX&&ART_INDEX[slug(name)]?ART_BASE+ART_INDEX[slug(name)]:null;
-function artHTML(name,type,park,cls=""){const ai=aiArt(name);
- return`<div class="art ${cls}" data-art="${esc(name)}" data-type="${type}" data-park="${esc(park)}">${artSVG(name,type,park)}${ai?`<img src="${ai}" alt="" loading="lazy" onload="this.parentNode.classList.add('ai');revealArt(this.parentNode)">`:""}</div>`}
+function artHTML(name,type,park,cls="",hint=""){const ai=aiArt(name);
+ return`<div class="art ${cls}" data-art="${esc(name)}" data-type="${type}" data-park="${esc(park)}">${artSVG(name,type,park,hint)}${ai?`<img src="${ai}" alt="" loading="lazy" onload="this.parentNode.classList.add('ai');revealArt(this.parentNode)">`:""}</div>`}
 
 /* ===================== shaders: living backdrop + "developing" image reveal ===================== */
 const FX={hueA:[.98,.47,.40],hueB:[.98,.47,.40],mix:0,glow:0,glowT:0,ripple:-10,rx:.5,ry:.5,dark:matchMedia("(prefers-color-scheme: dark)").matches?1:0,zoom:0,ok:false};
@@ -634,9 +655,16 @@ const TOOLS={
    if(f.m===0)return{text:`${n} has no height requirement — everyone can ride.`,cards:[]};
    return{text:`${n} needs ${f.m}".${f.known?f.short.length?` ${f.short.join(" and ")} ${f.short.length>1?"are":"is"} too short — use rider switch.`:" Everyone in your crew is tall enough.":" Add your kids' heights and I'll check them."}`,cards:[]}}},
  park_hours:{d:"Opening hours for this day's park.",p:{},run:async(day)=>{const h=await hoursFor(day.park,day.date||today());return{text:h?`${day.park}: ${h}.`:"Hours aren't published for that date yet.",cards:[]}}},
- find_dining:{d:"Restaurants and snack spots at this park, optionally matching a word.",p:{query:{type:"string"}},
-  run:(day,a)=>{const q=nk(a.query||"");const list=catalogFor(day.park).filter(c=>c.t==="dining"||c.t==="snack").filter(c=>!q||nk(c.n).includes(q)).slice(0,8);
-   return{text:list.length?list.map(c=>c.n).join(", "):"No matches.",cards:list.length?[{type:"picks",items:list.map(c=>({n:c.n,t:c.t==="snack"?"snack":"dining"}))}]:[]}}},
+ find_dining:{d:"Restaurants and snack spots at this park with their style of food (service style, cuisine, price). Optional query matches the name, cuisine or dishes; optional meal (breakfast, lunch or dinner).",p:{query:{type:"string"},meal:{type:"string",enum:["breakfast","lunch","dinner"]}},
+  run:async(day,a)=>{await loadMenus();const q=nk(a.query||""),meal=(a.meal||"").toLowerCase();const seen=new Set(),rows=[];
+   const consider=(n,t)=>{if(/pick ?up$/i.test(n.replace(/[™®]/g,"").trim()))return;const k=nk(n.normalize("NFD").replace(/[\u0300-\u036f]/g,""));if(seen.has(k))return;seen.add(k);const m=menuInfo(n,day.park);rows.push({n,t,m})};
+   catalogFor(day.park).filter(c=>c.t==="dining"||c.t==="snack").forEach(c=>consider(c.n,c.t));
+   for(const [n,r] of Object.entries(MENUS?.r||{}))if(r.park===day.park)consider(n,/quick|counter|table|buffet|family|prix|character/i.test(r.style||"")||!r.style?"dining":"snack");
+   let list=rows.filter(x=>!q||nk(x.n).includes(q)||nk(x.m?.cuisine).includes(q)||(x.m&&x.m.text.includes(q)));
+   if(meal)list=list.filter(x=>!x.m||x.m.meals.some(p=>p.includes(meal)||/all|menu|mobile/.test(p))||/quick/i.test(x.m.style));
+   list.sort((x,y)=>(!!y.m-!!x.m)||(meal?(!!y.m?.meals.some(p=>p.includes(meal)))-(!!x.m?.meals.some(p=>p.includes(meal))):0)||(y.t==="dining")-(x.t==="dining")||x.n.localeCompare(y.n));list=list.slice(0,8);
+   const sub=x=>x.m?x.m.label:TYPE_LABEL[x.t]||"Dining";
+   return{text:list.length?list.map(x=>`${x.n} (${sub(x)})`).join(", "):"No matches.",cards:list.length?[{type:"picks",items:list.map(x=>({n:x.n,t:x.t==="snack"?"snack":"dining",sub:sub(x)}))}]:[]}}},
  showtimes:{d:"Today's upcoming showtimes at this park.",p:{},
   run:async(day)=>{await liveFor(day.park);const sh=(SHOWS[day.park]||[]).map(x=>({...x,up:x.times.filter(s=>Date.parse(s)>Date.now()-3e5)})).filter(x=>x.up.length).sort((a,b)=>Date.parse(a.up[0])-Date.parse(b.up[0])).slice(0,6);
    const f=s=>new Date(s).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}).toLowerCase();
@@ -677,7 +705,7 @@ if(/(wait|how long|line|short|quick|walk.?on|right now|what'?s good)/.test(s)&&!
 if(/(crowd|busy|packed|how many people|quiet)/.test(s)){const r=await call("crowd_forecast");out.text=r.text;return out}
 if(/(hours|open|close|closing|opening)/.test(s)&&!ent){const r=await call("park_hours");out.text=r.text;return out}
 if(/(show|parade|fireworks|showtime|entertainment)/.test(s)&&!/\b(add|put)\b/.test(s)&&!ent){const r=await call("showtimes");out.text=r.text.startsWith("No")?r.text:"Coming up today — tap one to add it:";return out}
-if(/(eat|food|hungry|lunch|dinner|breakfast|snack|restaurant|dining|treat)/.test(s)&&(!ent||/\b(find|where|somewhere|hungry|ideas?|options?|good)\b/.test(s))){const q=(s.match(/\b(pizza|burger|tacos?|bbq|chicken|ice cream|pretzel|coffee|sushi|pasta|seafood|buffet)\b/)||[])[1]||"";const r=await call("find_dining",{query:q});out.text=r.cards.length?`A few spots at ${day.park}${q?` for ${q}`:""}:`:`I don't have a ${q} spot listed at ${day.park}.`;return out}
+if(/(eat|food|hungry|lunch|dinner|breakfast|snack|restaurant|dining|treat)/.test(s)&&(!ent||/\b(find|where|somewhere|hungry|ideas?|options?|good)\b/.test(s))){const q=(s.match(/\b(pizza|burgers?|tacos?|mexican|italian|asian|chinese|japanese|german|french|american|bbq|barbecue|chicken|ice cream|pretzels?|coffee|sushi|pasta|seafood|steak|buffet|sandwich(?:es)?|salad|vegan|plant.based|dessert)\b/)||[])[1]||"";const meal=(s.match(/\b(breakfast|lunch|dinner)\b/)||[])[1]||"";const r=await call("find_dining",{query:q,meal});out.text=r.cards.length?`${pick(["Here are","Some good","A few"])} ${meal||"food"} spots at ${day.park}${q?` for ${/^(mexican|italian|asian|chinese|japanese|german|french|american)$/.test(q)?q[0].toUpperCase()+q.slice(1)+" food":q}`:""}:`:`I don't have a ${q} spot listed at ${day.park}.`;return out}
 if(/(what'?s|show me|summary|recap).{0,15}(plan|day|schedule|today)|^plan\??$/.test(s)){const r=await call("get_day_plan");out.text=day.items.length?`Here's your ${day.park} day:`:"Nothing planned yet — tell me a must-do and I'll start the day.";return out}
 if(ent||/\b(add|put|book|schedule|let'?s do|we want|we'?d like)\b/.test(s)){
  const parts=text.split(/\s*(?:,|\band\b|&|\bthen\b)\s*/i).filter(Boolean),added=[];
@@ -794,7 +822,7 @@ function cardHTML(day,c,i){const st=`style="--i:${i}"`;
   return`<div class="spark glass" ${st}><div class="hd"><span>${esc(c.name)}</span><span>typical wait</span></div><div class="bars">${hs.map((h,k)=>`<i style="--h:${Math.max(4,(b.c[h]||0)/mx*100)};--i:${k}" class="${h===b.b?"best":h===b.w?"worst":""}"></i>`).join("")}</div><div class="axis"><span>8a</span><span>noon</span><span>4p</span><span>10p</span></div></div>`}
  if(c.type==="crowd"){if(!day.date||!PARKADJ.hasOwnProperty(day.park))return"";const cc=crowd(day.date,day.park),[bi,bn]=cband(cc.lvl);
   return`<div class="crowd glass" ${st}><div class="row"><span><b>${cc.lvl}</b><span class="of"> / 10</span></span><span class="tag">${bn}</span></div><div class="meter" style="--c:${CCOL[bi]}">${Array.from({length:10},(_,k)=>`<i class="${k<cc.lvl?"on":""}" style="--i:${k}"></i>`).join("")}</div></div>`}
- if(c.type==="picks")return`<div class="picks" ${st}>${c.items.map(p=>{const has=day.items.some(x=>nk(x.t)===nk(p.n));return`<div class="pk glass ${has?"added":""}">${artHTML(p.n,p.t,day.park)}<div class="t">${esc(p.n)}</div><div class="sub">${esc(p.sub||TYPE_LABEL[p.t]||"")}</div><button class="plus glass" data-add="${esc(p.n)}" data-t="${p.t}" aria-label="Add">${has?"✓":"+"}</button></div>`}).join("")}</div>`;
+ if(c.type==="picks")return`<div class="picks" ${st}>${c.items.map(p=>{const has=day.items.some(x=>nk(x.t)===nk(p.n));return`<div class="pk glass ${has?"added":""}">${artHTML(p.n,p.t,day.park,"",p.sub||"")}<div class="t">${esc(p.n)}</div><div class="sub">${esc(p.sub||TYPE_LABEL[p.t]||"")}</div><button class="plus glass" data-add="${esc(p.n)}" data-t="${p.t}" aria-label="Add">${has?"✓":"+"}</button></div>`}).join("")}</div>`;
  return""}
 
 /* ---------- the conversation ---------- */
