@@ -14,7 +14,7 @@ SUBJECT = {"ride": "a small, iconic sculptural miniature that evokes the theme p
            "show": "a small sculptural miniature that evokes the theme park show \"{n}\" ({p}): a tiny stage, lights or fireworks, no characters, no text",
            "dining": "an appetizing signature dish you would order at \"{n}\" ({p}), plated beautifully",
            "snack": "the signature treat \"{n}\" from {p}, beautifully presented"}
-STYLE = ("Studio product photograph. Single centered subject on a seamless soft warm-cream paper sweep, "
+STYLE = ("Studio product photograph. Single centered subject on a seamless soft warm-cream paper sweep that fills the entire frame edge to edge (no visible backdrop edges, stands, lights or studio equipment), "
          "one large soft key light from the upper left, gentle contact shadow, shallow depth of field, "
          "subtle film grain, editorial magazine still life, muted pastel palette, square composition. "
          "No text, no logos, no people, no trademarked characters.")
