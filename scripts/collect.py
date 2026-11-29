@@ -134,13 +134,16 @@ def update_locations(ids):
     save("locations.json", loc)
 
 
-def vq_note(x):
+UNI_PARKS = {"Universal Studios", "Islands of Adventure", "Epic Universe", "Volcano Bay"}
+
+def vq_note(x, park=""):
     """A free virtual queue in the live feed: Disney boarding groups or Universal Virtual Line return times."""
     q = x.get("queue") or {}
     bg, rt = q.get("BOARDING_GROUP"), q.get("RETURN_TIME")
     if bg: return {"type": "boarding", "status": bg.get("allocationStatus"), "next": bg.get("nextAllocationTime"),
                    "groups": [bg.get("currentGroupStart"), bg.get("currentGroupEnd")], "est": bg.get("estimatedWait")}
-    if rt: return {"type": "return", "state": rt.get("state"), "ret": [rt.get("returnStart"), rt.get("returnEnd")]}
+    # Disney reuses RETURN_TIME for Lightning Lane, so only Universal return times are Virtual Lines
+    if rt and park in UNI_PARKS: return {"type": "return", "state": rt.get("state"), "ret": [rt.get("returnStart"), rt.get("returnEnd")]}
     return None
 
 
@@ -156,7 +159,7 @@ def sample(ids, hist, state, vq=None):
         prides = hist.setdefault(park, {})
         if vq is not None:
             for x in live:
-                n = vq_note(x)
+                n = vq_note(x, park)
                 if n: vq.setdefault(park, {})[x["name"]] = {**n, "seen": now.isoformat(timespec="minutes"), "status": x.get("status"), **({"vqStatus": n.get("status")} if n.get("status") else {})}
         for x in live:
             if x.get("entityType") != "ATTRACTION":

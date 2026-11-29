@@ -975,7 +975,7 @@ async function loadLive(park,force){if(!WT_PARKS[park]||W.busy[park])return;if(!
 W.busy[park]=true;delete W.err[park];if(view==="waits")renderWaits();
 try{const ids=await wtIds();if(!ids[park])throw new Error("none");const r=await fetch(`${WT_API}/entity/${ids[park]}/live`);if(!r.ok)throw 0;const j=await r.json();
 W.shows=W.shows||{};W.shows[park]=(j.liveData||[]).filter(x=>x.entityType==="SHOW").map(x=>({name:x.name,status:x.status,times:(x.showtimes||[]).map(s=>s.startTime).filter(Boolean)}));
-W.live[park]=(j.liveData||[]).filter(x=>x.entityType==="ATTRACTION").map(x=>({name:x.name,status:x.status,wait:x.queue?.STANDBY?.waitTime??null,k:nk(x.name),since:x.status==="DOWN"&&x.lastUpdated?Date.parse(x.lastUpdated):null,vq:vqOf(x)}));W.at[park]=Date.now();saveWaits();logDowntime(park,W.live[park]);checkWatch(park)}
+W.live[park]=(j.liveData||[]).filter(x=>x.entityType==="ATTRACTION").map(x=>({name:x.name,status:x.status,wait:x.queue?.STANDBY?.waitTime??null,k:nk(x.name),since:x.status==="DOWN"&&x.lastUpdated?Date.parse(x.lastUpdated):null,vq:vqOf(x,park)}));W.at[park]=Date.now();saveWaits();logDowntime(park,W.live[park]);checkWatch(park)}
 catch(e){W.err[park]=!W.live[park];W.stale=W.stale||{};W.stale[park]=true}if(W.at[park]&&Date.now()-W.at[park]<60e3&&W.stale)delete W.stale[park];W.busy[park]=false;if(view==="waits")renderWaits();if(view==="plans")renderPlans()}
 const waitFor=(name,park)=>{const L=W.live[park];if(!L)return null;const k=nk(name);if(k.length<3)return null;const r=L.find(x=>x.k===k)||L.find(x=>x.k.length>4&&(x.k.includes(k)||k.includes(x.k)))||null;return r?{...r,park}:null};
 const wcls=w=>w==null?"w-x":w<20?"w-lo":w<45?"w-md":"w-hi";
@@ -1617,9 +1617,10 @@ function sGo(g){closeSearch();remember(SQ);
 /* ===================== v20: virtual queues — opening times, alarms, live detection ===================== */
 var VQ;VQ=VQ||{sched:null,live:null};
 function loadVQ(){return Promise.all([fetch("data/vq.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null),fetch("data/vq_live.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([s,l])=>{VQ=VQ||{};VQ.sched=s||{queues:[],how:{}};VQ.live=l||{parks:{}};if(view==="home")renderVQ()})}
-function vqOf(x){const q=x.queue||{};const bg=q.BOARDING_GROUP,rt=q.RETURN_TIME;
+const VQ_UNI=/^(Universal Studios|Islands of Adventure|Epic Universe|Volcano Bay)$/;
+function vqOf(x,park){const q=x.queue||{};const bg=q.BOARDING_GROUP,rt=q.RETURN_TIME;
  if(bg)return{type:"boarding",status:bg.allocationStatus||"",next:bg.nextAllocationTime||null,groups:[bg.currentGroupStart,bg.currentGroupEnd]};
- if(rt)return{type:"return",state:rt.state||"",ret:[rt.returnStart,rt.returnEnd]};return null}
+ if(rt&&VQ_UNI.test(park||""))return{type:"return",state:rt.state||"",ret:[rt.returnStart,rt.returnEnd]};return null}
 const tET=iso=>{try{return new Date(iso).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}).toLowerCase()}catch(e){return""}};
 function vqLine(v){if(!v)return"";let s;
  if(v.type==="boarding"){const st=String(v.status).toUpperCase();
