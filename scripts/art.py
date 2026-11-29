@@ -54,6 +54,9 @@ def gemini_matte(prompt):
     rgb = np.clip(B / a3, 0, 1)                                       # un-premultiply against black
     out = np.dstack([rgb, alpha]) * 255
     if (alpha > .5).mean() < .03 or (alpha > .5).mean() > .9: raise ValueError("matte failed (edit changed the object)")
+    solid = alpha > .9; whiteish = solid & (rgb.min(axis=2) > .93)
+    rows = whiteish.mean(axis=1)                                      # a leftover white "floor" shows up as wide flat white rows
+    if whiteish.sum() > .1 * max(1, solid.sum()) or (rows > .35).sum() > 12: raise ValueError("matte left a white backdrop behind")
     return Image.fromarray(out.astype(np.uint8), "RGBA")
 made = 0
 for it in cat:
@@ -61,10 +64,11 @@ for it in cat:
     if ONLY and it["slug"] not in ONLY: continue
     if it["slug"] in idx and not ONLY: continue
     prompt = f"ONE single iconic object: {HINTS[it['slug']]}" if it["slug"] in HINTS else SUBJECT[it["type"]].format(n=it["name"], p=it["park"])
-    try:
-        im = openai_image(prompt) if OPENAI else gemini_matte(prompt)
-    except Exception as e:
-        print("skip", it["name"], e); time.sleep(2); continue
+    im = None
+    for attempt in range(3 if not OPENAI else 1):
+        try: im = openai_image(prompt) if OPENAI else gemini_matte(prompt); break
+        except Exception as e: print("retry" if attempt < 2 else "skip", it["name"], e); time.sleep(2)
+    if im is None: continue
     bbox = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
     if bbox:                                                          # centre the object with even breathing room
         im = im.crop(bbox); side = int(max(im.size) / .78); canvas = Image.new("RGBA", (side, side), (0, 0, 0, 0))
