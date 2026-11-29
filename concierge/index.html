@@ -229,6 +229,42 @@ body.cat #catClose{transition:opacity .2s linear .14s,transform .5s var(--spring
 .thread{padding-top:calc(var(--safe-t) + 84px)}
 body.cat #dock{transition:opacity .11s linear,transform .3s var(--ease-out)}
 .pk .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+/* ===================== v20: cutout art on tinted tiles · image-centric grid · flying tiles ===================== */
+.art{background:var(--tile,var(--fill))}
+@media (prefers-color-scheme:dark){.art{background:var(--tile-d,var(--fill))}}
+.art::after{box-shadow:inset 0 0 0 .5px rgba(0,0,0,.05)}
+.art svg{padding:6%}
+/* grid */
+#catalog{transform:none!important}
+body.cat #app{transform:none!important}
+body.cat-measure #catalog{transition:none!important}
+.ghd{padding:calc(var(--safe-t) + 72px) 20px 6px;max-width:980px;margin:0 auto}
+.ghd h1{font:800 34px/1.05 var(--display);letter-spacing:-.03em;margin:0;color:var(--ink)}
+.ghd p{margin:6px 0 0;font:500 14px var(--text);color:var(--ink2);font-variant-numeric:tabular-nums}
+.gday{max-width:980px;margin:0 auto;padding:10px 12px 6px}
+.gdh{position:sticky;top:calc(var(--safe-t) + 6px);z-index:2;display:flex;align-items:center;gap:10px;width:calc(100% - 52px);min-height:44px;padding:0 14px;margin:0 0 8px;border-radius:22px;text-align:left;
+ background:var(--material);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 0 0 .5px var(--hair)}
+.gdd{font:700 15px var(--text);letter-spacing:-.01em;color:var(--ink)}
+.gdp{display:inline-flex;align-items:center;gap:6px;font:500 14px var(--text);color:var(--ink2);min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.gdp i{flex:none;width:8px;height:8px;border-radius:4px;background:var(--pc)}
+.gdc{margin-left:auto;font:650 13px var(--text);color:var(--ink2);font-variant-numeric:tabular-nums}
+.ggrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px;padding:0 2px}
+@media (min-width:620px){.ggrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.gt{position:relative;display:flex;flex-direction:column;align-items:stretch;padding:0;text-align:left;color:var(--ink);transition:transform .45s var(--spring)}
+.gt:active{transform:scale(.95);transition-duration:.1s}
+.gt .art{width:100%;aspect-ratio:1;border-radius:20px}
+.gtm{position:absolute;top:7px;left:7px;z-index:4;height:22px;padding:0 7px;border-radius:11px;display:flex;align-items:center;font:650 11px var(--text);font-variant-numeric:tabular-nums;color:#1B1A1F;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.gtt{margin:7px 3px 0;font:600 12.5px/1.25 var(--text);letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gempty{aspect-ratio:1;border-radius:20px;box-shadow:inset 0 0 0 1.5px var(--hair);display:grid;place-items:center;font:300 34px var(--display);color:var(--ink3)}
+.gempty span{line-height:1}
+#catClose{z-index:12}
+/* flying tiles */
+#fly{position:fixed;inset:0;z-index:16;pointer-events:none}
+.flyer{position:fixed;margin:0;transform-origin:0 0;will-change:transform;overflow:hidden;z-index:1}
+.flyer .gtm,.flyer .gtt{display:none}
+.art svg{inset:6%;width:88%;height:88%}
+body:not(.cat) #app{transition:transform .6s var(--spring-soft),opacity .2s linear .15s}
+body:not(.cat) #dock{transition:opacity .2s linear .16s,transform .5s var(--spring-soft) .1s}
 /* ===== Sunny the mascot ===== */
 .sun{display:inline-block;position:relative;flex:none;width:40px;height:40px;cursor:pointer}
 .sun svg{width:100%;height:100%;overflow:visible;display:block;animation:sunbob 3.2s ease-in-out infinite;transform-origin:50% 80%}
@@ -264,7 +300,7 @@ body.cat #dock{transition:opacity .11s linear,transform .3s var(--ease-out)}
 </div>
 <div id="dock"><div id="chips"></div><form id="composer" class="glass" autocomplete="off"><input id="msg" placeholder="Ask Sunny anything…" enterkeyhint="send"><button id="send" aria-label="Send"></button></form></div>
 <section id="catalog"><div id="catScroll"></div></section><button id="catClose" class="glass press" aria-label="Close catalog"></button>
-<div id="scrim"></div><div id="sheet" class="glass"></div><div id="toast" class="glass"></div>
+<div id="fly" aria-hidden="true"></div><div id="scrim"></div><div id="sheet" class="glass"></div><div id="toast" class="glass"></div>
 <script>/* ===================== core: state, sync, live park data ===================== */
 const DB_URL="https://park-day-planner-default-rtdb.firebaseio.com";
 const AGENT_URL="";            // paste the Cloudflare Worker URL here to switch on the Claude concierge
@@ -515,15 +551,16 @@ const OBJ={
 const hintMotif=(hint,type)=>{if(!hint||!(type==="dining"||type==="snack"))return null;const h=hint.replace(/quick service|table service|prix fixe|a la carte|family.style|buffet|character dining|menu available|\$+/gi," ");for(const [re,m] of FOOD)if(re.test(h))return m;if(/burger|sandwich|bbq|fried chicken|american|steak/i.test(h))return"burger";if(/italian/i.test(h))return"pizza";if(/asian|seafood|salad|french/i.test(h))return"bowl";return null};
 function artSVG(name,type,park,hint){const p=palette(name,park),m=hintMotif(hint,type)||motifFor(name,type),c={o:HSL(p.obj[0],58,52),d:HSL(p.obj[0],46,28),hi:HSL(p.obj[0],80,88),a:HSL(...p.acc)};
  const tilt=(hash(name)%7)-3;
- return`<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-<rect width="200" height="200" fill="${HSL(p.bg[0],46,91)}"/><rect y="150" width="200" height="50" fill="${HSL(p.bg[0],36,85)}"/>
-<ellipse cx="102" cy="164" rx="58" ry="7" fill="${HSL(p.bg[0],40,30)}" opacity=".16"/>
+ return`<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+<ellipse cx="102" cy="166" rx="54" ry="6.5" fill="${HSL(p.bg[0],40,25)}" opacity=".14"/>
 <g transform="rotate(${tilt} 100 108)">${OBJ[m](c)}</g></svg>`}
+const tileColor=(name,park)=>{const p=palette(name,park);return HSL(p.bg[0],44,90)};
+const tileColorDark=(name,park)=>{const p=palette(name,park);return HSL(p.bg[0],22,20)};
 /* AI image cache: art/index.json lists which items have a generated studio image */
 let ART_INDEX=null;fetch(ART_BASE+"index.json").then(r=>r.ok?r.json():{}).then(j=>{ART_INDEX=j||{};document.dispatchEvent(new Event("artindex"))}).catch(()=>{ART_INDEX={}});
 const aiArt=name=>ART_INDEX&&ART_INDEX[slug(name)]?ART_BASE+ART_INDEX[slug(name)]:null;
 function artHTML(name,type,park,cls="",hint=""){const ai=aiArt(name);
- return`<div class="art ${cls}" data-art="${esc(name)}" data-type="${type}" data-park="${esc(park)}">${artSVG(name,type,park,hint)}${ai?`<img src="${ai}" alt="" loading="lazy" onload="this.parentNode.classList.add('ai');revealArt(this.parentNode)">`:""}</div>`}
+ return`<div class="art ${cls}" data-art="${esc(name)}" data-type="${type}" data-park="${esc(park)}" style="--tile:${tileColor(name,park)};--tile-d:${tileColorDark(name,park)}">${artSVG(name,type,park,hint)}${ai?`<img src="${ai}" alt="" loading="lazy" onload="this.parentNode.classList.add('ai');revealArt(this.parentNode)">`:""}</div>`}
 
 /* ===================== shaders: living backdrop + "developing" image reveal ===================== */
 const FX={hueA:[.98,.47,.40],hueB:[.98,.47,.40],mix:0,glow:0,glowT:0,ripple:-10,rx:.5,ry:.5,dark:matchMedia("(prefers-color-scheme: dark)").matches?1:0,zoom:0,ok:false};
@@ -575,16 +612,16 @@ void main(){vec2 uv=vec2(v.x,1.-v.y);float e=t*t*(3.-2.*t);
  vec4 sharp=texture2D(img,uv);vec4 blocky=texture2D(img,px);
  float n=fbm(uv*5.+t*.6);float front=e*1.25-.12;float m=smoothstep(front-.12,front,n);
  vec3 noiseC=mix(tint,vec3(1.),hash3(floor(uv*res/6.)+floor(t*24.)).x*.5);
- vec3 col=mix(blocky.rgb,sharp.rgb,smoothstep(.55,1.,e));
+ vec4 base=mix(blocky,sharp,smoothstep(.55,1.,e));vec3 col=base.rgb;
  col=mix(col,noiseC,m*(1.-e*.6));
  float edge=smoothstep(.1,0.,abs(n-front))*(1.-e);col+=vec3(.9,.8,1.)*edge*.9*vec3(.6+.4*sin(uv.x*20.+t*8.),.8,1.);
- float a=mix(.0,1.,smoothstep(0.,.08,t));gl_FragColor=vec4(col,a);}`;
+ float a=smoothstep(0.,.08,t)*base.a;gl_FragColor=vec4(col*a,a);}`;
 let rvGL,rvProg,rvU={},rvCanvas,rvQ=Promise.resolve();
 function svgToImage(svg,size){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.width=size;im.height=size;
  im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.replace("<svg ",`<svg width="${size}" height="${size}" `))})}
 function revealArt(el){if(!FX.ok||!el||el.dataset.rev||matchMedia("(prefers-reduced-motion: reduce)").matches)return;el.dataset.rev=1;
  rvQ=rvQ.then(()=>runReveal(el)).catch(e=>console.warn(e))}
-async function runReveal(el){if(!rvCanvas){rvCanvas=document.createElement("canvas");rvGL=rvCanvas.getContext("webgl",{premultipliedAlpha:false});rvProg=mkProg(rvGL,RV_FS);rvGL.useProgram(rvProg);
+async function runReveal(el){if(!rvCanvas){rvCanvas=document.createElement("canvas");rvGL=rvCanvas.getContext("webgl",{premultipliedAlpha:true,alpha:true});rvProg=mkProg(rvGL,RV_FS);rvGL.useProgram(rvProg);
  for(const n of["img","t","tint","res"])rvU[n]=rvGL.getUniformLocation(rvProg,n);const tx=rvGL.createTexture();rvGL.bindTexture(rvGL.TEXTURE_2D,tx);
  for(const [k,v] of [[rvGL.TEXTURE_MIN_FILTER,rvGL.LINEAR],[rvGL.TEXTURE_MAG_FILTER,rvGL.LINEAR],[rvGL.TEXTURE_WRAP_S,rvGL.CLAMP_TO_EDGE],[rvGL.TEXTURE_WRAP_T,rvGL.CLAMP_TO_EDGE]])rvGL.texParameteri(rvGL.TEXTURE_2D,k,v)}
  const r=el.getBoundingClientRect();if(!r.width)return;const size=Math.round(Math.min(512,r.width*Math.min(devicePixelRatio,2)));
@@ -898,28 +935,62 @@ async function shareTrip(){if(!tripId){const a=new Uint8Array(18);crypto.getRand
  const url=location.origin+location.pathname+"?trip="+tripId;try{if(navigator.share)await navigator.share({title:S.trip.name||"Our trip",text:"Plan our park days with me",url});else{await navigator.clipboard.writeText(url);toast("Link copied")}}catch(e){}}
 function onRemote(){if(busy){pending=true;return}const id=activeDay()?.id;renderAll();if(id){cur=Math.max(0,daysSorted().findIndex(d=>d.id===id));goTo(cur,false)}}
 
-/* ---------- catalog: the whole trip as a magazine ---------- */
+/* ---------- grid: every plan as a tile, grouped by day ---------- */
 function buildCatalog(){const days=daysSorted(),n=days.reduce((s,d)=>s+d.items.length,0);
- const title=S.trip.name||"The Orlando Issue";const [w1,...rest]=title.split(" ");
- $("catScroll").innerHTML=`<div class="mast"><div class="vol"><span>Vol. ${new Date(days[0]?.date||Date.now()).getFullYear()}</span><span>${days.length} days · ${n} plans</span></div><h1>${esc(w1)}${rest.length?` <em>${esc(rest.join(" "))}</em>`:""}</h1><p>${days.length?`${fmtDate(days[0].date,{month:"long",day:"numeric"})}${days.length>1?" – "+fmtDate(days.at(-1).date,{month:"long",day:"numeric"}):""}. Tap any page to jump into that day.`:"Add a day to start your trip book."}</p></div>`+
+ const span=days.length?`${fmtDate(days[0].date,{month:"short",day:"numeric"})}${days.length>1?" – "+fmtDate(days.at(-1).date,{month:"short",day:"numeric"}):""}`:"";
+ $("catScroll").innerHTML=`<header class="ghd"><h1>${esc(S.trip.name||"Our trip")}</h1><p>${[span,`${days.length} day${days.length===1?"":"s"}`,`${n} plan${n===1?"":"s"}`].filter(Boolean).join(" · ")}</p></header>`+
  days.map((d,i)=>{const it=[...d.items].sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
-  return`<section class="spread" style="--pc:${pc(d.park)}"><div class="sh" data-jump="${i}"><div class="num">${String(i+1).padStart(2,"0")}</div><div class="dt">${d.date?fmtDate(d.date,{weekday:"long",month:"long",day:"numeric"}):"Date to come"}</div><div class="pk2">${esc(d.park)}</div></div>
-  ${it.length?`<div class="mgrid">${it.map((x,k)=>`<figure class="fig ${k===0||k%5===4?"feat":""}" data-jump="${i}" data-item="${x.id}">${artHTML(x.t,x.type,d.park)}<figcaption><div class="tm">${x.time?fmtTime(x.time):"Anytime"} · ${TYPE_LABEL[x.type]}</div><div class="tt">${esc(x.t)}</div></figcaption></figure>`).join("")}</div>`:`<div class="opend">An open day — ask Sunny to fill it.</div>`}</section>`}).join("")+`<div class="colophon">${esc(title)} · made with Sunny</div>`;
- const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{root:$("catalog"),rootMargin:"0px 0px -6% 0px"});
- $("catScroll").querySelectorAll(".fig").forEach((f,k)=>{f.style.transitionDelay=(k%4)*60+"ms";io.observe(f)})}
-function openCatalog(){if(document.body.classList.contains("cat"))return;buildCatalog();$("app").style.transform="";document.body.classList.add("cat");FX.zoom=1;haptic();closeSheet();
- const spread=$("catScroll").querySelectorAll(".spread")[cur];$("catalog").scrollTop=spread&&cur>0?spread.offsetTop-60:0}
-function closeCatalog(i,fromEl){if(!document.body.classList.contains("cat"))return;if(i!=null&&i!==cur){goTo(i,false);requestAnimationFrame(()=>onPage(true))}
- const app=$("app");if(fromEl){const r=fromEl.getBoundingClientRect();app.style.transformOrigin=`${r.x+r.width/2}px ${r.y+r.height/2}px`}else app.style.transformOrigin="50% 40%";
- document.body.classList.remove("cat");FX.zoom=0;haptic();setTimeout(()=>{app.style.transformOrigin=""},800)}
+  return`<section class="gday" data-day="${i}" style="--pc:${pc(d.park)}"><button class="gdh nf" data-jump="${i}"><span class="gdd">${d.date?fmtDate(d.date,{weekday:"short",month:"short",day:"numeric"}):"Day "+(i+1)}</span><span class="gdp"><i></i>${esc(d.park)}</span><span class="gdc">${it.length||""}</span></button>
+  <div class="ggrid">${it.map(x=>`<button class="gt nf" data-jump="${i}" data-item="${x.id}" aria-label="${esc(x.t)}${x.time?", "+fmtTime(x.time):""}">${artHTML(x.t,x.type,d.park)}${x.time?`<span class="gtm">${fmtTime(x.time).replace(" ","")}</span>`:""}<span class="gtt">${esc(x.t)}</span></button>`).join("")}${it.length?"":`<button class="gt gempty nf" data-jump="${i}" aria-label="Plan this day"><span>+</span></button>`}</div></section>`}).join("")}
+
+/* ---------- shared-element flight: tiles travel between the chat and the grid ---------- */
+const FLY_MS=620,FLY_EASE="cubic-bezier(.2,.9,.24,1.08)";let flying=false;
+const visArea=el=>{const r=el.getBoundingClientRect();const w=Math.min(r.right,innerWidth)-Math.max(r.left,0),h=Math.min(r.bottom,innerHeight-(document.body.classList.contains("cat")?0:120))-Math.max(r.top,70);return w>0&&h>0?w*h/(r.width*r.height||1):0};
+function threadArts(i){const sec=pages()[i];const m=new Map();if(!sec)return m;
+ for(const el of sec.querySelectorAll("[data-item] .art")){const id=el.closest("[data-item]").dataset.item;const v=visArea(el);if(v<.35)continue;const prev=m.get(id);if(!prev||v>prev.v)m.set(id,{el,v})}return m}
+function gridArts(){const m=new Map();for(const el of $("catScroll").querySelectorAll(".gt[data-item] .art")){const v=visArea(el);if(v>.2)m.set(el.closest("[data-item]").dataset.item,{el,v})}return m}
+function flight(pairs,{lead}={}){/* pairs: [{from:Element,to:Element,id}] — clone travels from 'from' rect to 'to' rect */
+ const layer=$("fly");layer.innerHTML="";const anims=[];const cx=innerWidth/2,cy=innerHeight/2;
+ pairs.forEach((p,k)=>{const a=p.from.getBoundingClientRect(),b=p.to.getBoundingClientRect();if(!a.width||!b.width)return;
+  const c=p.to.cloneNode(true);c.style.visibility="visible";c.classList.add("flyer");c.querySelectorAll("canvas").forEach(x=>x.remove());
+  Object.assign(c.style,{left:b.left+"px",top:b.top+"px",width:b.width+"px",height:b.height+"px"});layer.appendChild(c);
+  const s=a.width/b.width,ra=parseFloat(getComputedStyle(p.from).borderTopLeftRadius)||16,rb=parseFloat(getComputedStyle(p.to).borderTopLeftRadius)||16;
+  const dx=a.left-b.left,dy=a.top-b.top,tilt=(Math.sign(dx)||1)*Math.min(6,Math.hypot(dx,dy)/90);
+  const delay=p.id===lead?0:Math.min(220,Math.hypot((a.left+b.left)/2-cx,(a.top+b.top)/2-cy)*.28+k*6);
+  anims.push(c.animate([
+   {transform:`translate(${dx}px,${dy}px) scale(${s})`,borderRadius:`${ra/s}px`,boxShadow:"0 0 0 rgba(0,0,0,0)"},
+   {offset:.45,transform:`translate(${dx*.45}px,${dy*.45}px) scale(${(s+1)/2*1.06}) rotate(${tilt}deg)`,boxShadow:"0 24px 40px -18px rgba(0,0,0,.35)"},
+   {transform:"none",borderRadius:`${rb}px`,boxShadow:"0 0 0 rgba(0,0,0,0)"}],{duration:FLY_MS+(p.id===lead?40:0),delay,easing:FLY_EASE,fill:"both"}))});
+ return Promise.all(anims.map(a=>a.finished.catch(()=>{}))).then(()=>{layer.innerHTML=""})}
+function hideEls(els,on){els.forEach(e=>e.style.visibility=on?"hidden":"")}
+async function openCatalog(){const b=document.body;if(b.classList.contains("cat")||flying)return;flying=true;closeSheet();haptic();
+ const src=threadArts(cur);buildCatalog();const cat=$("catalog");
+ b.classList.add("cat-measure");const sec=$("catScroll").querySelector(`.gday[data-day="${cur}"]`);cat.scrollTop=sec&&cur>0?sec.offsetTop-64:0;
+ const dst=gridArts();const pairs=[...src].filter(([id])=>dst.has(id)).map(([id,s])=>({id,from:s.el,to:dst.get(id).el}));
+ const others=[...$("catScroll").querySelectorAll(".gt,.gdh,.ghd")].filter(el=>!pairs.some(p=>el.contains(p.to)));
+ hideEls(pairs.map(p=>p.to),true);hideEls(pairs.map(p=>p.from),true);
+ b.classList.remove("cat-measure");b.classList.add("cat");
+ others.forEach(el=>{const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const d=Math.hypot(r.left+r.width/2-innerWidth/2,r.top-innerHeight*.45);
+  el.animate([{opacity:0,transform:"translateY(14px) scale(.94)"},{opacity:1,transform:"none"}],{duration:520,delay:90+d*.35,easing:"cubic-bezier(.2,.9,.3,1)",fill:"backwards"})});
+ await flight(pairs);hideEls(pairs.map(p=>p.to),false);hideEls(pairs.map(p=>p.from),false);flying=false}
+async function closeCatalog(i,fromEl){const b=document.body;if(!b.classList.contains("cat")||flying)return;flying=true;haptic();
+ const day=i??cur;if(day!==cur){goTo(day,false);onPage(true)}
+ const lead=fromEl?.closest?.("[data-item]")?.dataset.item;
+ const grid=gridArts();if(lead&&fromEl&&!grid.has(lead)){const a=fromEl.querySelector?.(".art");if(a)grid.set(lead,{el:a,v:1})}
+ let dst=threadArts(day);if(lead&&!dst.has(lead)){const th=pages()[day]?.querySelector(".thread");if(th){th.scrollTop=0;dst=threadArts(day)}}
+ const pairs=[...grid].filter(([id])=>dst.has(id)&&S.days[daysSorted()[day]?.id]?.items.some(x=>x.id===id)).map(([id,g])=>({id,from:g.el,to:dst.get(id).el}));
+ hideEls(pairs.map(p=>p.from),true);hideEls(pairs.map(p=>p.to),true);
+ b.classList.remove("cat");
+ const done=flight(pairs,{lead});done.then(()=>{hideEls(pairs.map(p=>p.from),false);hideEls(pairs.map(p=>p.to),false);flying=false});
+ await done}
 
 /* ---------- gestures ---------- */
 function bindGestures(){const app=$("app");let d0=0,s=1;
  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  addEventListener("touchstart",e=>{if(e.touches.length===2){d0=dist(e.touches);s=1;document.body.classList.add("pinching")}},{passive:true});
- addEventListener("touchmove",e=>{if(e.touches.length===2&&d0){s=dist(e.touches)/d0;if(!document.body.classList.contains("cat")){const k=Math.min(1,Math.max(.7,1-(1-s)*.6));app.style.transform=`scale(${k})`;FX.zoom=1-k}else{$("catalog").style.transform=`scale(${Math.max(1,Math.min(1.2,1+(s-1)*.3))})`}e.preventDefault()}},{passive:false});
+ addEventListener("touchmove",e=>{if(e.touches.length===2&&d0){s=dist(e.touches)/d0;if(!document.body.classList.contains("cat")){const k=Math.min(1,Math.max(.88,1-(1-s)*.3));app.style.transform=`scale(${k})`}else{$("catalog").style.transform=`scale(${Math.max(1,Math.min(1.08,1+(s-1)*.15))})`}e.preventDefault()}},{passive:false});
  addEventListener("touchend",e=>{if(!d0)return;document.body.classList.remove("pinching");const inCat=document.body.classList.contains("cat");$("catalog").style.transform="";
-  if(!inCat){if(s<.8)openCatalog();else{app.style.transform="";FX.zoom=0}}else if(s>1.22)closeCatalog();d0=0});
+  app.style.transform="";if(!inCat){if(s<.8)openCatalog()}else if(s>1.22)closeCatalog();d0=0});
  let acc=0,wt;addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();acc+=e.deltaY;clearTimeout(wt);wt=setTimeout(()=>acc=0,250);
   if(acc>40&&!document.body.classList.contains("cat")){acc=0;openCatalog()}else if(acc<-40&&document.body.classList.contains("cat")){acc=0;closeCatalog()}},{passive:false});
  /* glass picks up a little light from your finger */
