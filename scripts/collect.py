@@ -4,7 +4,7 @@
 Runs in GitHub Actions. Samples live waits from the free ThemeParks.wiki API and keeps:
   data/history.json   - average posted wait per ride by hour of day (weekday / weekend)
                         and recent breakdown lengths in minutes
-  data/locations.json - GPS location of every attraction and show, per park
+  data/locations.json - GPS location of every attraction, show and restaurant, per park
   data/state.json     - rides currently down (so breakdown lengths can be measured)
 Standard library only.
 """
@@ -60,7 +60,7 @@ def park_ids():
 def update_locations(ids):
     loc = load("locations.json", {})
     today = datetime.now(TZ).date().isoformat()
-    if loc.get("_day") == today:
+    if loc.get("_day") == today and loc.get("_v") == 2:
         return
     for park, pid in ids.items():
         try:
@@ -73,11 +73,12 @@ def update_locations(ids):
         rides = {}
         for k in kids:
             l = k.get("location") or {}
-            if k.get("entityType") in ("ATTRACTION", "SHOW") and l.get("latitude"):
+            if k.get("entityType") in ("ATTRACTION", "SHOW", "RESTAURANT") and l.get("latitude"):
                 rides[k["name"]] = [round(l["latitude"], 6), round(l["longitude"], 6), k["entityType"][0]]
         if rides:
             loc[park] = {"center": [c.get("latitude"), c.get("longitude")], "rides": rides}
     loc["_day"] = today
+    loc["_v"] = 2  # v2 adds restaurants
     save("locations.json", loc)
 
 
