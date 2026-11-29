@@ -327,33 +327,126 @@ body[data-view=plans] #horizon svg{transform:translateX(30%)}body[data-view=wait
 
 #horizon::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(#36a196,#20887e);z-index:0}
 #horizon svg{z-index:1}
+
+/* ---------- watercolor scenes: one skyline per resort, crossfading ---------- */
+#horizon svg.scene{position:absolute;left:-4%;right:auto;bottom:-2px;width:108%;height:250px;opacity:0;visibility:hidden;transform:translateX(var(--drift,0));transition:opacity 1s ease,visibility 0s 1s,transform .9s cubic-bezier(.3,.7,.2,1);z-index:1}
+body[data-scene=default] #horizon .s-default,body[data-scene=disney] #horizon .s-disney,body[data-scene=universal] #horizon .s-universal,body[data-scene=seaworld] #horizon .s-seaworld,body[data-scene=lego] #horizon .s-lego{opacity:1;visibility:visible;transition:opacity 1s ease,visibility 0s,transform .9s cubic-bezier(.3,.7,.2,1)}
+body[data-view=home]{--drift:0%}body[data-view=plans]{--drift:-1%}body[data-view=waits]{--drift:-2%}body[data-view=lists]{--drift:-3%}body[data-view=budget]{--drift:-4%}
+#horizon .sky::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 25% 30%,rgba(255,255,255,.22),transparent 70%),radial-gradient(40% 30% at 80% 20%,rgba(255,255,255,.18),transparent 70%)}
+#horizon::after{background:linear-gradient(#56b09a,#2f8c78)}
+#sun{filter:url(#wcEdge)}
+body[data-view=home] #horizon .k-home,body[data-view=plans] #horizon .k-plans,body[data-view=waits] #horizon .k-waits,body[data-view=lists] #horizon .k-lists,body[data-view=budget] #horizon .k-budget{opacity:1}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body[data-view] #horizon .sky{opacity:0}:root:not([data-theme=light]) body[data-view] #horizon .k-night{opacity:1}}:root[data-theme=dark] body[data-view] #horizon .sky{opacity:0}:root[data-theme=dark] body[data-view] #horizon .k-night{opacity:1}
+body[data-view] #horizon svg.scene{transform:translateX(var(--drift,0))}body[data-view] #horizon svg.wash{transform:none}
 </style>
 </head>
-<body data-view="home" data-dir="fwd">
+<body data-view="home" data-dir="fwd" data-scene="default">
 
-<div id="horizon" aria-hidden="true"><div class="sky k-home"></div><div class="sky k-plans"></div><div class="sky k-waits"></div><div class="sky k-lists"></div><div class="sky k-budget"></div><div class="sky k-night"></div><div id="stars"></div><div id="sun"></div><svg viewBox="0 40 400 260" preserveAspectRatio="xMidYMax slice">
-<defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a8a"/><stop offset=".55" stop-color="#ffa45c"/><stop offset="1" stop-color="#ffd36b"/></linearGradient>
-<radialGradient id="sunG"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#ffd24a"/></radialGradient>
-<g id="palm"><path d="M0 0 q4 -40 -2 -80" stroke="#5a2f4a" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#2f8a7f"><path d="M-2 -80 q-30 -6 -40 12 q20 -14 40 -12z"/><path d="M-2 -80 q30 -8 42 8 q-22 -12 -42 -8z"/><path d="M-2 -80 q-16 -22 -36 -18 q22 2 36 18z"/><path d="M-2 -80 q14 -24 34 -22 q-20 4 -34 22z"/></g></g>
-<g id="burst" stroke-width="2.5" stroke-linecap="round"><path d="M0 -14V-6M0 6V14M-14 0H-6M6 0H14M-10 -10L-5 -5M5 5L10 10M10 -10L5 -5M-5 5L-10 10"/></g>
-<line id="spoke" x1="0" y1="0" x2="0" y2="-52" stroke="#fff" stroke-width="2" opacity=".9"/>
-</defs>
+<div id="horizon" aria-hidden="true"><div class="sky k-home"></div><div class="sky k-plans"></div><div class="sky k-waits"></div><div class="sky k-lists"></div><div class="sky k-budget"></div><div class="sky k-night"></div><div id="stars"></div><div id="sun"></div>
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
+<!-- watercolor: wobbly bleeding edges + pigment granulation -->
+<filter id="wc" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="7" result="n"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feGaussianBlur in="d" stdDeviation="1" result="b"/>
+<feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="2" result="g"/>
+<feColorMatrix in="g" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -.55 1.08" result="ga"/>
+<feComposite in="b" in2="ga" operator="in" result="grain"/>
+<feComponentTransfer in="grain"><feFuncA type="linear" slope=".92"/></feComponentTransfer>
+</filter>
+<filter id="wcEdge" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/><feGaussianBlur stdDeviation="1.1"/></filter>
+<g id="palm"><path d="M0 0 q4 -36 -2 -72" stroke="#6b3d5e" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#3e9c8c"><path d="M-2 -72 q-28 -6 -38 12 q19 -13 38 -12z"/><path d="M-2 -72 q28 -8 40 7 q-21 -11 -40 -7z"/><path d="M-2 -72 q-15 -20 -34 -16 q21 2 34 16z"/><path d="M-2 -72 q13 -22 32 -20 q-19 4 -32 20z"/></g></g>
+<g id="tree"><ellipse cx="0" cy="-16" rx="14" ry="17" fill="#4fae8f" opacity=".85"/><ellipse cx="4" cy="-12" rx="10" ry="12" fill="#2f8c78" opacity=".6"/><rect x="-2" y="-2" width="4" height="10" fill="#6b3d5e"/></g>
+<g id="burstW" stroke-width="2.4" stroke-linecap="round"><path d="M0 -13V-5M0 5V13M-13 0H-5M5 0H13M-9 -9L-4 -4M4 4L9 9M9 -9L4 -4M-4 4L-9 9"/></g>
+</defs></svg>
 
-
-<use class="burst" href="#burst" x="70" y="70" stroke="#fff6c8"/><use class="burst" href="#burst" x="330" y="60" stroke="#ffffff" transform="scale(1)"/><use class="burst" href="#burst" x="200" y="40" stroke="#fff0a0"/>
-<g transform="translate(110 186)">
-<circle r="52" fill="none" stroke="#fff" stroke-width="4"/><circle r="10" fill="#fff"/>
-<use href="#spoke"/><use href="#spoke" transform="rotate(45)"/><use href="#spoke" transform="rotate(90)"/><use href="#spoke" transform="rotate(135)"/><use href="#spoke" transform="rotate(180)"/><use href="#spoke" transform="rotate(225)"/><use href="#spoke" transform="rotate(270)"/><use href="#spoke" transform="rotate(315)"/>
-<g fill="#ff6f59"><circle cy="-52" r="7"/><circle cy="52" r="7"/><circle cx="52" r="7" fill="#109e93"/><circle cx="-52" r="7" fill="#109e93"/><circle cx="37" cy="-37" r="6" fill="#ffc84a"/><circle cx="-37" cy="37" r="6" fill="#ffc84a"/><circle cx="-37" cy="-37" r="6" fill="#ffc84a"/><circle cx="37" cy="37" r="6" fill="#ffc84a"/></g>
-<path d="M-8 4 L-30 92 M8 4 L30 92" stroke="#fff" stroke-width="4"/>
+<!-- DEFAULT: ferris wheel + coaster -->
+<svg class="scene s-default" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g filter="url(#wc)">
+<path d="M0 168 Q70 140 150 158 T300 148 T400 156 V220 H0z" fill="#9fd6c6" opacity=".7"/>
+<path d="M170 205 Q210 95 250 185 T318 170 T400 150" fill="none" stroke="#8a4a7a" stroke-width="5" opacity=".75"/>
+<path d="M190 205V150M232 205V128M276 205V168" stroke="#8a4a7a" stroke-width="3" opacity=".5"/>
+<g transform="translate(320 118)"><circle r="56" fill="none" stroke="#fff8ee" stroke-width="5" opacity=".95"/><circle r="56" fill="#ffe3d3" opacity=".25"/>
+<g stroke="#fff8ee" stroke-width="2" opacity=".9"><path d="M0 -56V56M-56 0H56M-40 -40L40 40M40 -40L-40 40"/></g><circle r="9" fill="#fff8ee"/>
+<g><circle cy="-56" r="8" fill="#ff7a66"/><circle cy="56" r="8" fill="#ff7a66"/><circle cx="56" r="8" fill="#3aa79a"/><circle cx="-56" r="8" fill="#3aa79a"/><circle cx="40" cy="-40" r="7" fill="#ffc94a"/><circle cx="-40" cy="40" r="7" fill="#ffc94a"/><circle cx="-40" cy="-40" r="7" fill="#b07ad6"/><circle cx="40" cy="40" r="7" fill="#b07ad6"/></g>
+<path d="M-8 6L-32 92M8 6L32 92" stroke="#fff8ee" stroke-width="4"/></g>
+<path d="M0 192 Q110 172 220 190 T400 184 V220 H0z" fill="#4aa898" opacity=".85"/>
+<use href="#palm" x="36" y="214"/><use href="#palm" x="78" y="210" transform="scale(.8) translate(20 52)"/>
 </g>
-<path d="M180 280 Q215 150 250 250 T330 230 T400 200" fill="none" stroke="#7a2e57" stroke-width="5"/>
-<path d="M190 280V240M230 280V190M270 280V244M310 280V232M350 280V222" stroke="#7a2e57" stroke-width="3" opacity=".7"/>
-<path d="M0 262 Q100 236 200 258 T400 250 V300 H0z" fill="#3fa89c"/>
-<path d="M0 280 Q120 262 240 282 T400 276 V300 H0z" fill="#20887e"/>
-<use href="#palm" x="36" y="290"/><use href="#palm" x="372" y="292" transform="translate(744 0) scale(-1 1)"/>
-</svg></div>
+<g class="burst" stroke="#fff3b0"><use href="#burstW" x="230" y="40"/><use href="#burstW" x="380" y="34"/></g>
+</svg>
+
+<!-- DISNEY DAYS: an original storybook castle -->
+<svg class="scene s-disney" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g filter="url(#wc)">
+<path d="M120 172 L175 120 L215 150 L250 112 L300 168 Z" fill="#b9a6e0" opacity=".45"/>
+<path d="M0 170 Q90 146 190 164 T400 152 V220 H0z" fill="#a7d9c4" opacity=".7"/>
+<g transform="translate(232 0)">
+<rect x="18" y="150" width="128" height="54" fill="#fff1e6" opacity=".92"/>
+<path d="M18 150h128" stroke="#e9c7b8" stroke-width="3"/>
+<rect x="60" y="86" width="40" height="68" fill="#fbe7f0" opacity=".95"/>
+<path d="M54 90 L80 26 L106 90Z" fill="#ff8a8a" opacity=".9"/><path d="M80 26 V12" stroke="#6b3d5e" stroke-width="2"/><path d="M80 12 l14 5 -14 5z" fill="#ffc94a"/>
+<rect x="24" y="112" width="26" height="42" fill="#fff1e6"/><path d="M20 114 L37 72 L54 114Z" fill="#b07ad6" opacity=".9"/><path d="M37 72V62" stroke="#6b3d5e" stroke-width="2"/><path d="M37 62 l11 4 -11 4z" fill="#3aa79a"/>
+<rect x="112" y="118" width="24" height="36" fill="#fff1e6"/><path d="M108 120 L124 84 L140 120Z" fill="#6fb9e8" opacity=".9"/>
+<rect x="88" y="100" width="16" height="30" fill="#fbe7f0"/><path d="M85 102 L96 78 L107 102Z" fill="#ff8a8a" opacity=".85"/>
+<path d="M68 204 v-26 a12 12 0 0 1 24 0 v26z" fill="#6b3d5e" opacity=".75"/>
+<g fill="#6b3d5e" opacity=".6"><rect x="74" y="104" width="8" height="12" rx="4"/><rect x="31" y="126" width="6" height="10" rx="3"/><rect x="120" y="130" width="6" height="10" rx="3"/></g>
+<g fill="#ffc94a" opacity=".9"><circle cx="78" cy="110" r="1.5"/></g>
+</g>
+<path d="M0 194 Q120 176 240 192 T400 188 V220 H0z" fill="#56b09a" opacity=".85"/>
+<use href="#tree" x="40" y="200"/><use href="#tree" x="66" y="204"/><use href="#tree" x="214" y="200"/><use href="#tree" x="392" y="202"/>
+</g>
+<g class="burst" stroke="#fff3b0"><use href="#burstW" x="250" y="30"/><use href="#burstW" x="372" y="46"/><use href="#burstW" x="200" y="60"/></g>
+</svg>
+
+<!-- UNIVERSAL DAYS: an original movie-studio skyline -->
+<svg class="scene s-universal" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g opacity=".35" filter="url(#wcEdge)"><path d="M262 206 L210 20 L232 20 Z" fill="#fff8d8"/><path d="M262 206 L330 18 L352 26 Z" fill="#fff8d8"/></g>
+<g filter="url(#wc)">
+<path d="M0 172 Q100 150 200 166 T400 156 V220 H0z" fill="#a9cfe6" opacity=".6"/>
+<path d="M180 206 v-44 q30 -26 60 0 v44z" fill="#f4dcc6" opacity=".95"/><path d="M190 168h40" stroke="#d9b79e" stroke-width="3"/>
+<path d="M236 206 v-56 q34 -30 68 0 v56z" fill="#ffe9d1" opacity=".95"/><text x="270" y="184" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="13" fill="#b5654f" opacity=".8">STAGE 7</text>
+<g transform="translate(345 0)"><path d="M-14 204 L-8 132 M14 204 L8 132 M-11 170 H11 M-12 150 L12 186 M12 150 L-12 186" stroke="#6b3d5e" stroke-width="3" opacity=".8"/>
+<ellipse cy="120" rx="26" ry="18" fill="#7fc3e6"/><ellipse cy="120" rx="26" ry="18" fill="#fff" opacity=".2"/><path d="M-26 108 Q0 82 26 108Z" fill="#ff8a6c"/><path d="M0 84V76" stroke="#6b3d5e" stroke-width="2"/></g>
+<circle cx="382" cy="168" r="26" fill="none" stroke="#b07ad6" stroke-width="5" opacity=".8"/><path d="M300 206 Q330 140 356 168" fill="none" stroke="#b07ad6" stroke-width="5" opacity=".8"/>
+<path d="M0 194 Q130 178 260 192 T400 188 V220 H0z" fill="#4aa0b8" opacity=".75"/>
+<use href="#palm" x="30" y="214"/><use href="#palm" x="150" y="214"/>
+</g>
+<g class="burst" stroke="#fff3b0"><use href="#burstW" x="300" y="40"/><use href="#burstW" x="220" y="70"/></g>
+</svg>
+
+<!-- SEAWORLD DAYS: waves, a whale tail, a lighthouse -->
+<svg class="scene s-seaworld" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g filter="url(#wc)">
+<path d="M0 170 Q100 150 210 166 T400 156 V220 H0z" fill="#9bd6dd" opacity=".7"/>
+<path d="M200 206 Q240 110 280 180 T360 150" fill="none" stroke="#2f7fb8" stroke-width="5" opacity=".7"/>
+<g transform="translate(360 0)"><path d="M-10 206 L-6 112 H6 L10 206Z" fill="#fff6ee"/><path d="M-9 180 H9 M-8 152 H8 M-7 128 H7" stroke="#ff7a66" stroke-width="9" opacity=".85"/><rect x="-9" y="100" width="18" height="14" fill="#ffe08a"/><path d="M-12 100 L0 86 L12 100Z" fill="#ff7a66"/></g>
+<path d="M0 188 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V220 H0z" fill="#3f9fd0" opacity=".8"/>
+<g transform="translate(286 186)"><path d="M0 0 C-6 -20 -2 -34 -14 -46 C-2 -44 4 -38 2 -28 C6 -38 14 -44 26 -46 C12 -34 8 -20 4 0Z" fill="#2c4f7c" opacity=".9"/><path d="M-30 -2 q10 -12 18 -4 M24 -6 q10 -8 16 2" stroke="#fff" stroke-width="2.5" fill="none" opacity=".8"/></g>
+<path d="M0 200 q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V220 H0z" fill="#2b86bd" opacity=".85"/>
+<path d="M210 60 q6 -6 12 0 q6 -6 12 0 M250 44 q5 -5 10 0 q5 -5 10 0" stroke="#6b3d5e" stroke-width="2" fill="none" opacity=".6"/>
+<use href="#palm" x="34" y="196"/>
+</g>
+<g class="burst" stroke="#fff3b0"><use href="#burstW" x="320" y="40"/></g>
+</svg>
+
+<!-- LEGOLAND DAYS: a tower of toy blocks -->
+<svg class="scene s-lego" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g filter="url(#wc)">
+<path d="M0 170 Q90 150 190 164 T400 154 V220 H0z" fill="#b5dcae" opacity=".7"/>
+<g transform="translate(280 0)">
+<rect x="0" y="176" width="70" height="28" rx="4" fill="#ff6b57"/><rect x="10" y="150" width="50" height="26" rx="4" fill="#ffc94a"/><rect x="4" y="124" width="40" height="26" rx="4" fill="#3f8fe0"/><rect x="30" y="124" width="34" height="26" rx="4" fill="#3aa79a"/><rect x="16" y="98" width="36" height="26" rx="4" fill="#ff6b57"/><rect x="22" y="74" width="24" height="24" rx="4" fill="#ffc94a"/>
+<rect x="80" y="182" width="34" height="22" rx="4" fill="#3f8fe0"/><rect x="86" y="160" width="22" height="22" rx="4" fill="#ff6b57"/>
+<g fill="#fff" opacity=".35"><rect x="4" y="179" width="60" height="4" rx="2"/><rect x="14" y="153" width="40" height="4" rx="2"/><rect x="20" y="101" width="28" height="4" rx="2"/></g>
+</g>
+<path d="M170 206 Q205 120 240 186" fill="none" stroke="#8a4a7a" stroke-width="5" opacity=".7"/>
+<path d="M0 194 Q120 176 240 192 T400 188 V220 H0z" fill="#5db07c" opacity=".85"/>
+<g transform="translate(220 206)"><rect x="-6" y="-30" width="12" height="30" rx="3" fill="#6b3d5e" opacity=".7"/><rect x="-18" y="-50" width="36" height="22" rx="4" fill="#4fae8f"/><rect x="-12" y="-66" width="24" height="18" rx="4" fill="#3e9c80"/></g>
+<use href="#tree" x="44" y="202"/><use href="#tree" x="70" y="206"/>
+</g>
+<g class="burst" stroke="#fff3b0"><use href="#burstW" x="240" y="44"/><use href="#burstW" x="380" y="60"/></g>
+</svg>
+</div>
 <!-- HOME -->
 <section class="view on" id="v-home">
 <div class="htitle"><small>Home Making Trip Taking</small><h1 id="tripTitle">Park Day Planner</h1></div>
@@ -671,7 +764,7 @@ catch(e){W.err[park]=!W.live[park];W.stale=W.stale||{};W.stale[park]=true}if(W.a
 const waitFor=(name,park)=>{const L=W.live[park];if(!L)return null;const k=nk(name);if(k.length<3)return null;const r=L.find(x=>x.k===k)||L.find(x=>x.k.length>4&&(x.k.includes(k)||k.includes(x.k)))||null;return r?{...r,park}:null};
 const wcls=w=>w==null?"w-x":w<20?"w-lo":w<45?"w-md":"w-hi";
 const wBadge=x=>{if(!x)return"";if(x.status==="DOWN"){const e=downEst(x.park||"",x);return`<span class="wb" style="background:#5b4a63">${esc(e.short)}</span>`}if(x.status!=="OPERATING")return`<span class="wb" style="background:var(--soft)">Closed now</span>`;return x.wait==null?"":`<span class="wb ${wcls(x.wait)}">${x.wait} min now</span>`};
-function renderWaits(){const parks=Object.keys(WT_PARKS);if(!W.park)W.park=WT_PARKS[S.days[sel]?.park]?S.days[sel].park:"Magic Kingdom";
+function renderWaits(){setTimeout(setScene,0);const parks=Object.keys(WT_PARKS);if(!W.park)W.park=WT_PARKS[S.days[sel]?.park]?S.days[sel].park:"Magic Kingdom";
 $("wDash").hidden=!!W.hub;$("wHub").hidden=!W.hub;if(!W.hub){renderDash();return}
 $("wBack").hidden=false;$("wTitle").textContent=W.park;
 $("wParks").innerHTML=parks.map(p=>`<button class="pchip" data-wpark="${esc(p)}" aria-pressed="${p===W.park}"><i style="background:${PARKS[p].c}"></i>${esc(p)}</button>`).join("");
@@ -962,6 +1055,15 @@ return`<div class="card"><h3>Find quieter dates</h3><div class="lab" style="marg
 <div class="row"><select id="qLen">${[2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===len?"selected":""}>${n} park days</option>`).join("")}</select><select id="qGrp">${[...PGROUPS.map(x=>x[0]),"all"].map(x=>`<option value="${x}" ${x===g?"selected":""}>${x==="all"?"All Orlando":x}</option>`).join("")}</select></div>
 <div style="margin-top:8px">${best.map(o=>{const [b,nm]=cband(Math.round(o.avg));return`<div class="qd"><b>${fmtDate(o.st,{month:"short",day:"numeric"})} – ${fmtDate(addDays(o.st,len-1),{month:"short",day:"numeric"})}</b><span class="tag" style="background:${CCOL[b]};color:#fff">${o.avg.toFixed(1)} · ${nm}</span><button class="ghost nf" data-act="useDates" data-st="${o.st}" style="min-height:36px;padding:0 10px;font-size:13px">Use</button></div>`}).join("")}</div></div>`}
 
+
+/* ===== which painted skyline to show ===== */
+const RESORT=p=>DISNEY.has(p)?"disney":/Universal|Islands|Epic|Volcano/.test(p||"")?"universal":/SeaWorld|Aquatica/.test(p||"")?"seaworld":p==="LEGOLAND"?"lego":null;
+function setScene(){let p=null;
+if(view==="plans")p=S.days[sel]?.park;
+else if(view==="waits")p=W.hub?W.park:null;
+else{const up=daysSorted().find(d=>d.date&&d.date>=today()&&RESORT(d.park))||daysSorted().find(d=>RESORT(d.park));p=up?.park}
+document.body.dataset.scene=RESORT(p)||"default"}
+
 /* ===== rendering ===== */
 function renderHome(){const t=S.trip;if(document.activeElement!==$("tName"))$("tName").value=t.name;$("tDate").value=t.date;
 $("tkName").textContent=t.name||"Our trip";$("tripTitle").textContent=t.name||"Park Day Planner";$("tkDate").textContent=t.date?fmtDate(t.date,{weekday:"long",month:"long",day:"numeric"}):"Set your first day below";
@@ -990,7 +1092,7 @@ if(!tripId){box.innerHTML=`<button style="width:100%;margin-top:12px;background:
 box.innerHTML=`<label class="f" for="shareUrl">Anyone with this link can plan with you</label><div class="share"><input id="shareUrl" readonly value="${esc(shareLink())}"><button class="nf" data-act="copy">Copy</button></div>
 <div class="row" style="margin-top:8px"><button data-act="nativeShare">Share…</button><button class="ghost nf" data-act="leave">Stop syncing</button></div>`}
 
-function renderPlans(){const ds=daysSorted();$("plansTrip").textContent=S.trip.name||"Our trip";
+function renderPlans(){setTimeout(setScene,0);const ds=daysSorted();$("plansTrip").textContent=S.trip.name||"Our trip";
 if(!S.days[sel])sel=(ds.find(d=>d.date===today())||ds[0])?.id||"";
 $("chips").innerHTML=ds.map(d=>{const P=PARKS[d.park]||{},dt=d.date?new Date(d.date+"T12:00"):null;return`<button class="dchip" data-act="sel" data-id="${esc(d.id)}" aria-pressed="${d.id===sel}"><small>${dt?dt.toLocaleDateString(undefined,{weekday:"short"}):"Day"}</small><b>${dt?dt.getDate():"?"}</b><i style="background:${P.c}"></i>${d.date&&PARKADJ[d.park]!==undefined?`<small style="font-size:11px">${crowd(d.date,d.park).lvl}/10</small>`:""}</button>`}).join("")+`<button class="dchip add" data-act="addDay" aria-label="Add a park day">+</button>`;
 $("fab").classList.toggle("on",!!sel&&view==="plans");
@@ -1117,7 +1219,7 @@ $("dlgNo").onclick=()=>$("dlg").classList.remove("on");
 $("dlgYes").onclick=()=>{S=norm(blank());sel="";if(tripId)persistAll();ls.set(KEY,JSON.stringify(S));renderAll();$("dlg").classList.remove("on");show("home")};
 
 let view="home";const VIEWS=["home","plans","waits","lists","budget"];
-function show(v){{const oi=VIEWS.indexOf(view),ni=VIEWS.indexOf(v);document.body.dataset.dir=ni>=oi?"fwd":"back";document.body.dataset.view=v;$("nav").style.setProperty("--i",ni)}view=v;document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));$("fab").classList.toggle("on",v==="plans"&&!!S.days[sel]);if(v==="waits"){renderWaits();loadLive(W.park)}if(v==="plans")renderPlans();scrollTo({top:0});if(location.hash.slice(1)!==v)history.replaceState(null,"",location.pathname+location.search+"#"+v)}
+function show(v){setTimeout(setScene,0);{const oi=VIEWS.indexOf(view),ni=VIEWS.indexOf(v);document.body.dataset.dir=ni>=oi?"fwd":"back";document.body.dataset.view=v;$("nav").style.setProperty("--i",ni)}view=v;document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));$("fab").classList.toggle("on",v==="plans"&&!!S.days[sel]);if(v==="waits"){renderWaits();loadLive(W.park)}if(v==="plans")renderPlans();scrollTo({top:0});if(location.hash.slice(1)!==v)history.replaceState(null,"",location.pathname+location.search+"#"+v)}
 $("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(VIEWS.includes(h))show(h)});
 renderAll();{const h=location.hash.slice(1);if(VIEWS.includes(h))show(h)}
