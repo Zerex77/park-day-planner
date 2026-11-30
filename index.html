@@ -826,6 +826,34 @@ h1,h3,#tkName,.tcard h2,.tcard b{overflow-wrap:anywhere}
 .stip b{font:750 15px var(--text)}
 .stip button{align-self:flex-start;margin-top:6px;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--surface);font:650 14px var(--text)}
 .sgrp.stop .sgh span{color:var(--ink)}
+/* v26 Today card */
+.tnx .tchk{flex:none;width:40px;height:40px;min-height:40px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)!important;background:rgba(255,255,255,.08)!important;color:transparent;display:grid;place-items:center;padding:0}
+.tnx .tchk svg{width:20px;height:20px}
+.tnx .tchk.on{background:#fff!important;color:var(--pc)}
+.tnx .tchk:active{transform:scale(.92)}
+.tnx.tnow>b{display:flex;align-items:center;gap:6px;font:800 15px/1 var(--text);text-transform:uppercase;letter-spacing:.06em}
+.tnx.tnow em{font-size:16px;font-weight:750}
+.tlive{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 0 rgba(255,255,255,.7);animation:tpulse 1.8s infinite}
+@keyframes tpulse{70%{box-shadow:0 0 0 8px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+@media (prefers-reduced-motion:reduce){.tlive{animation:none}}
+.tany{border-top:1px solid rgba(255,255,255,.18);padding:10px 0 8px;display:flex;flex-wrap:wrap;gap:6px}
+.tany small{flex:1 1 100%;font:700 11px var(--text);text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.tany .tap{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border-radius:999px;padding:0 4px 0 0}
+.tany .tap button{min-height:36px!important;background:none!important;padding:0 4px 0 12px;border:0;background:none;color:#fff;font:650 14px var(--text);text-align:left}
+.tany .tap em{font:750 13px var(--text);font-style:normal;background:#fff;color:var(--pc);border-radius:999px;padding:4px 8px}
+.tany .tmore{font:600 13px var(--text);opacity:.85;align-self:center}
+.tord{position:relative;display:flex;align-items:center;gap:10px;margin:8px 0 6px;padding:12px;border-radius:16px;background:#fff;color:#1B1A1F}
+.tord>span:first-child{flex:1;min-width:0;font:500 13px/1.35 var(--text)}
+.tord b{display:block;font:750 15px/1.25 var(--text);overflow-wrap:anywhere}
+.tordb{display:flex;gap:6px;flex:none}
+.tordb>*{min-height:40px!important;display:flex;align-items:center;padding:0 14px;border-radius:999px;font:700 14px var(--text);border:0;text-decoration:none}
+.tordb button{background:#EDEAE3;color:#1B1A1F}
+.tordb a{background:var(--sun);color:#1B1A1F}
+.ttmr{display:flex;flex-direction:column;gap:2px;padding:12px 0}
+.ttmr small{font:700 11px var(--text);text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.ttmr b{font:800 22px/1.15 var(--display)}
+.ttmr span{font:500 14px/1.35 var(--text)}
+.ttmr .tsum{margin-top:6px;opacity:.85;font-size:13px}
 </style>
 </head>
 <body data-view="home" data-dir="fwd" data-scene="default">
@@ -2342,6 +2370,55 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-tipmp]");i
 /* ride rows say how tall you need to be */
 {const _bi=buildIndex;buildIndex=function(){const E=_bi.apply(this,arguments);for(const e of E)if(e.g==="ride"){const m=minH(e.t);if(m>0)e.s+=` · ${m}" to ride`}SVOC=null;return E}}
 try{renderHeights()}catch(e){}
+/* ===================== v26: park-day Today card — now, next, check-off, order-ahead nudge, tomorrow preview ===================== */
+function tdMins(t){const[h,m]=t.split(":").map(Number);return h*60+m}
+function tdLen(x){if(x.type==="brk")return/nap|hotel|rest|pool/i.test(x.t)?120:30;if(x.type==="dining")return tdMO(x,"")?40:75;if(x.type==="show")return/firework|parade|nighttime|after/i.test(x.t)?20:30;return x.ll?20:45}
+function tdClose(park,ds){const L=HRS[park];if(!Array.isArray(L))return null;const op=L.find(x=>x.date===ds&&x.type==="OPERATING");if(!op)return null;const d=new Date(op.closingTime);return d.getHours()*60+d.getMinutes()}
+function tdMO(x,park){if(x.type!=="dining"&&x.type!=="snack")return null;let n=x.t;if(MENU&&!MENU.r[n]){const h=menuFor(n,park);if(h)n=h[0]}const a=mobileOrder(n);return a?{a,n}:null}
+function tdNext(td){return daysSorted().find(d=>d.date&&d.date>td.date)}
+function tdHrs(m){const h=Math.floor(m/60),mm=m%60;return`${(h+11)%12+1}${mm?":"+String(mm).padStart(2,"0"):""} ${h<12?"am":"pm"}`}
+function tdRel(d){return d<=0?"now":d<60?`in ${d} min`:`in ${Math.floor(d/60)}h${d%60?" "+d%60+"m":""}`}
+renderToday=function(){const td=Object.values(S.days).find(d=>d.date===today());const box=$("todayBox");if(!box)return;if(!td){box.innerHTML="";return}
+ const P=PARKS[td.park]||{c:"#5E5B66"},now=new Date(),nm=now.getHours()*60+now.getMinutes();
+ if(!MENU&&!renderToday._m){renderToday._m=1;loadMenus().then(()=>renderToday())}if(WT_PARKS[td.park])loadHours(td.park);const hrs=hoursFor(td.park,td.date),live=!!WT_PARKS[td.park],close=tdClose(td.park,td.date);
+ const timed=td.items.filter(x=>x.time).sort((a,b)=>a.time.localeCompare(b.time));
+ /* now: the latest started, unfinished plan that's still within its usual length and before the next one starts */
+ let cur=null;for(let i=0;i<timed.length;i++){const x=timed[i],st=tdMins(x.time),nx=timed[i+1]?tdMins(timed[i+1].time):1e9;if(!x.d&&st<=nm&&nm<Math.min(st+tdLen(x),nx))cur=x}
+ const up=timed.filter(x=>!x.d&&x!==cur&&tdMins(x.time)>nm).slice(0,cur?1:2);
+ const late=timed.filter(x=>!x.d&&x!==cur&&tdMins(x.time)<=nm&&tdMins(x.time)>nm-90).slice(-1);
+ const any=td.items.filter(x=>!x.time&&!x.d&&(x.type==="ride"||x.type==="show"));
+ const anyW=any.map(x=>({x,w:waitFor(x.t,td.park)})).sort((a,b)=>(a.w?.wait??999)-(b.w?.wait??999)).slice(0,3);
+ const done=td.items.filter(x=>x.d).length,tot=td.items.length;
+ const after=(close!=null?nm>=close:nm>=22*60)||(!cur&&!up.length&&!late.length&&nm>=18*60&&!any.length)||(tot&&done===tot);
+ const tm=tdNext(td);
+ /* order ahead: a mobile-order meal starting within the hour */
+ const meal=timed.find(x=>!x.d&&x.type==="dining"&&tdMO(x,td.park)&&tdMins(x.time)-nm<=60&&tdMins(x.time)-nm>=-10),mo=meal&&tdMO(meal,td.park);
+ const chk=x=>`<button class="tchk nf${x.d?" on":""}" data-tdone="${esc(x.id)}" aria-label="Mark ${esc(x.t)} done" aria-pressed="${!!x.d}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg></button>`;
+ const row=(x,lab,sub)=>`<div class="tnx${lab==="Now"?" tnow":""}"><b>${lab==="Now"?`<span class="tlive"></span>Now`:`${fmtTime(x.time)}<small> ${ampm(x.time)}</small>`}</b><span><em>${esc(x.t)}</em>${x.ll?' <span class="ll">LL</span>':""}<i>${sub}</i></span>${chk(x)}</div>`;
+ let list="";
+ if(after&&tm){const first=tm.items.filter(x=>x.time).sort((a,b)=>a.time.localeCompare(b.time))[0];
+  list=`<div class="ttmr"><small>Tomorrow · ${esc(fmtDate(tm.date,{weekday:"long"}))}</small><b>${esc(tm.park)}</b><span>${tm.items.length?`${tm.items.length} plan${tm.items.length>1?"s":""}${first?` · first up ${esc(first.t)} at ${fmtTime(first.time)} ${ampm(first.time)}`:""}`:"Nothing planned yet"}</span>${tot?`<span class="tsum">Today: ${done} of ${tot} done${done===tot?" 🎉":""}</span>`:""}</div>`}
+ else{
+  if(cur)list+=row(cur,"Now",`${cur.type==="brk"?"until":"wrap up by"} ~${tdHrs(Math.min(tdMins(cur.time)+tdLen(cur),timed[timed.indexOf(cur)+1]?tdMins(timed[timed.indexOf(cur)+1].time):1e9))}`);
+  for(const x of late){const ago=nm-tdMins(x.time);list+=row(x,"",`started ${ago<60?ago+" min":Math.floor(ago/60)+"h"+(ago%60?" "+ago%60+"m":"")} ago · done?`)}
+  for(const x of up)list+=row(x,"",tdRel(tdMins(x.time)-nm));
+  if(anyW.length)list+=`<div class="tany"><small>Anytime today${live?" · shortest first":""}</small>${anyW.map(({x,w})=>`<span class="tap"><button class="nf" data-tdone="${esc(x.id)}" aria-label="Mark ${esc(x.t)} done">${esc(x.t)}</button>${w&&w.status==="OPERATING"&&w.wait!=null?`<em>${w.wait} min</em>`:w&&w.status&&w.status!=="OPERATING"?`<em>closed</em>`:""}</span>`).join("")}${any.length>3?`<span class="tmore">+${any.length-3} more</span>`:""}</div>`;
+  if(!list)list=`<p class="tnone">${tot&&done===tot?"Everything's done. What a day!":"Nothing else timed today."}${live?" Tap Live waits to see what's short.":""}</p>`}
+ const nudge=meal?`<div class="tord"><span><b>${tdMins(meal.time)-nm>0?`${esc(mo.n)} in ${tdMins(meal.time)-nm} min`:`${esc(mo.n)} now`}</b>Order now so it's ready when you get there.</span><span class="tordb"><button class="nf" data-menu="${esc(mo.n)}">Menu</button><a class="nf" data-moapp="${mo.a}" href="${esc(moHref(mo.a))}"${mo.a==="disney"&&!moSC()?' target="_blank" rel="noopener"':""}>Order</a></span></div>`:"";
+ box.innerHTML=`<div class="tcard" style="--pc:${P.c}"><div class="tart">${parkArt(td.park)}</div><div class="tin"><small>Today${tot?` · ${done}/${tot} done`:""}</small><h2>${esc(td.park)}</h2>${hrs?`<div class="thrs">${esc(hrs)}</div>`:""}</div>
+ ${nudge}<div class="tlist">${list}</div>
+ <div class="tbtns">${after&&tm?`<button class="tb1" data-tmr="${esc(tm.id)}">Tomorrow's plan</button><button class="tb2" data-go="plans">Today's plan</button>`:`${live?`<button class="tb1" data-hub="${esc(td.park)}" data-hubmode="live">Live waits</button>`:""}<button class="tb2" data-go="plans">Today's plan</button>`}</div></div>`};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tdone]");if(!b)return;const td=Object.values(S.days).find(d=>d.date===today());const x=td&&td.items.find(i=>i.id===b.dataset.tdone);if(!x)return;
+ x.d=!x.d;x.dBy=x.d?me:"";persist("days/"+td.id);if(x.d&&td.items.every(i=>i.d))confetti();renderToday();if(view==="plans")renderPlans();renderHome();
+ if(x.d)undoToast(`Nice! ${esc(x.t)} done.`,()=>{x.d=false;x.dBy="";persist("days/"+td.id);renderToday();renderHome();if(view==="plans")renderPlans()})});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tmr]");if(!b||!S.days[b.dataset.tmr])return;sel=b.dataset.tmr;ls.set(SKEY,sel);show("plans")});
+/* keep "now" honest while the app stays open */
+setInterval(()=>{if(view==="home"&&!document.hidden)renderToday()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&view==="home")renderToday()});
+try{renderToday()}catch(e){}
+/* home stat: no "$0 left" before a budget exists */
+{const _rh=renderHome;renderHome=function(){_rh.apply(this,arguments);if(!(+S.budget.total>0)){const b=$("stLeft");if(b){b.textContent="Set";b.nextElementSibling&&(b.nextElementSibling.textContent="budget")}}}}
+try{renderHome()}catch(e){}
 }
 </script>
 </body>
