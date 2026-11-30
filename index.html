@@ -854,6 +854,15 @@ h1,h3,#tkName,.tcard h2,.tcard b{overflow-wrap:anywhere}
 .ttmr b{font:800 22px/1.15 var(--display)}
 .ttmr span{font:500 14px/1.35 var(--text)}
 .ttmr .tsum{margin-top:6px;opacity:.85;font-size:13px}
+/* v27: short landscape screens get a side rail instead of a bottom bar that covers content */
+@media (orientation:landscape) and (max-height:540px){
+ html body #nav{top:50%!important;bottom:auto!important;left:max(12px,env(safe-area-inset-left))!important;right:auto!important;width:78px!important;height:auto!important;translate:0 -50%;grid-template-columns:1fr!important;grid-template-rows:repeat(4,56px)!important;grid-auto-flow:row!important;padding:6px!important}
+ html body #nav button{min-height:56px!important}
+ html body #navInd{width:auto!important;right:6px;bottom:auto!important;height:56px;transform:translateY(calc(100% * var(--i,0)))!important}
+ .srchbtn{top:max(12px,env(safe-area-inset-top))!important;bottom:auto!important;left:calc(max(12px,env(safe-area-inset-left)) + 7px)!important;right:auto!important}
+ main,.wrap{padding-bottom:28px!important}
+ body{padding-left:calc(max(12px,env(safe-area-inset-left)) + 84px)!important;padding-right:max(8px,env(safe-area-inset-right))!important}
+}
 </style>
 </head>
 <body data-view="home" data-dir="fwd" data-scene="default">
@@ -2419,6 +2428,18 @@ try{renderToday()}catch(e){}
 /* home stat: no "$0 left" before a budget exists */
 {const _rh=renderHome;renderHome=function(){_rh.apply(this,arguments);if(!(+S.budget.total>0)){const b=$("stLeft");if(b){b.textContent="Set";b.nextElementSibling&&(b.nextElementSibling.textContent="budget")}}}}
 try{renderHome()}catch(e){}
+/* ===================== v27: Universal booking reminders, quieter bylines ===================== */
+const UNI_SET=new Set(["Universal Studios","Islands of Adventure","Epic Universe","Volcano Bay"]);
+{const _rem=reminders;reminders=function(){const out=_rem.apply(this,arguments).slice();const ud=daysSorted().filter(d=>UNI_SET.has(d.park)&&d.date);if(!ud.length)return out;
+ const first=ud[0].date,epic=ud.find(d=>d.park==="Epic Universe");
+ out.push({k:"u-dine",date:addDays(first,-180),t:"Universal dining reservations open",s:`About six months out, on the Universal website or app. ${epic?"Epic Universe sit-downs like Bar Helios go first.":"Book sit-down meals early in busy seasons."}`});
+ out.push({k:"u-exp",date:addDays(first,-21),t:"Buy Universal Express",s:"No booking window, but Express Passes have limited inventory and often sell out. Express Unlimited from a Signature hotel doesn't work at Epic Universe."});
+ if(ud.some(d=>d.park==="Volcano Bay"))out.push({k:"u-vb",date:addDays(ud.find(d=>d.park==="Volcano Bay").date,-14),t:"Check Volcano Bay is open",s:"Volcano Bay has a seasonal closure. Confirm it's open on your date before you buy tickets."});
+ return out.sort((a,b)=>a.date.localeCompare(b.date))}}
+{const _rh=renderHome;renderHome=function(){_rh.apply(this,arguments);const r=$("remList");if(r&&!r.querySelector(".rem")){const p=r.querySelector("p");if(p)p.textContent="Add a Disney or Universal park day in Plans and your booking dates show up here."}}}
+/* bylines: only show who added a plan when it wasn't you */
+{const _rp=renderPlans;renderPlans=function(){_rp.apply(this,arguments);document.querySelectorAll("#dayView .ev .by").forEach(b=>{const n=b.textContent.trim();if(!n||n===me)b.remove();else if(!/^Added by/.test(n))b.textContent="Added by "+n})}}
+try{renderHome();renderPlans()}catch(e){}
 }
 </script>
 </body>
