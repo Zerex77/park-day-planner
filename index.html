@@ -1821,7 +1821,10 @@ document.addEventListener("click",e=>{const s=e.target.closest(".sun");if(s)sunn
 /* ===================== v19: official menus (with allergy menus) + search everything ===================== */
 let MENU=null,MENU_P=null;
 function loadMenus(){if(MENU)return Promise.resolve(MENU);if(MENU_P)return MENU_P;
- MENU_P=fetch("data/menus.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{MENU=j||{r:{}};SX=null;return MENU}).catch(()=>{MENU={r:{}};return MENU});return MENU_P}
+ MENU_P=fetch("data/menus.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!j.r||!Object.keys(j.r).length)throw 0;MENU=j;SX=null;MENU_ERR=false;MENU_P=null;return MENU})
+  /* never get stuck with an empty menu list: leave MENU unset so the next look tries again */
+  .catch(()=>{MENU_ERR=true;MENU_P=null;return {r:{}}});return MENU_P}
+let MENU_ERR=false;addEventListener("online",()=>{if(!MENU)loadMenus().then(()=>{if(view==="waits")renderWaits()})});
 const ALGS=["Gluten/Wheat","Milk","Egg","Peanut","Tree Nut","Fish","Shellfish","Soy","Sesame"];
 const UTAG={"Gluten/Wheat":/gluten/i,"Milk":/dairy|milk/i,"Egg":/\begg/i,"Peanut":/peanut/i,"Tree Nut":/tree ?nut/i,"Fish":/^fish/i,"Shellfish":/shellfish/i,"Soy":/\bsoy/i,"Sesame":/sesame/i};
 let MALG=[];try{MALG=JSON.parse(ls.get("pdp.alg")||"[]").filter(a=>ALGS.includes(a))}catch(e){}
@@ -1837,7 +1840,7 @@ const ago2=iso=>{if(!iso)return"";const d=new Date(iso);return d.toLocaleDateStr
 
 /* ---------- Dining list: every restaurant, with menu + allergy badges ---------- */
 renderDining=function(){const park=W.park;const q=nk($("dSearch").value);
- if(!MENU){$("dList").innerHTML=`<div class="empty"><b>Loading menus…</b></div>`;loadMenus().then(()=>{if(view==="waits")renderDining()});return}
+ if(!MENU){$("dList").innerHTML=MENU_ERR===true?`<div class="empty"><b>Menus didn't load</b>Usually a weak signal. <button class="nf" id="dRetry" style="margin-top:10px">Try again</button></div>`:`<div class="empty"><b>Loading menus…</b></div>`;if(MENU_ERR!==true)loadMenus().then(()=>{if(view==="waits")renderDining()});else{clearTimeout(renderDining._t);renderDining._t=setTimeout(()=>{if(MENU_ERR===true&&view==="waits"&&$("dRetry")){MENU_ERR=false;renderDining()}},8000)}return}
  const names=new Map();for(const [n,v] of Object.entries(LOCS?.[park]?.rides||{}))if(v[2]==="R")names.set(menuNameKey(n),n);
  for(const [n,r] of Object.entries(MENU.r))if(r.park===park&&!names.has(menuNameKey(n)))names.set(menuNameKey(n),n);
  for(const n of [...(PARKS[park]?.d||[]),...(PARKS[park]?.f||[])])if(![...names.keys()].some(k=>k===menuNameKey(n)))names.set(menuNameKey(n),n);
@@ -1847,7 +1850,7 @@ renderDining=function(){const park=W.park;const q=nk($("dSearch").value);
   .filter(x=>x.nm||x.hits.length).filter((x,_,A)=>{const k=menuFor(x.n,park)?.[0];if(!k)return true;const same=A.filter(y=>menuFor(y.n,park)?.[0]===k);return same.length<2||x===same.reduce((b,y)=>y.n.replace(/[™®]/g,"")===k.replace(/[™®]/g,"")?y:b,same[0])}).sort((a,b)=>(b.hits.length&&!q?0:0)||(b.hits.length-a.hits.length)||a.n.localeCompare(b.n)).map(({n,hits})=>{const m=menuFor(n,park);const r=m?.[1];
   const items=r?r.periods.flatMap(p=>p.s.flatMap(s=>s.i)):[];const fit=MALG.length?items.filter(i=>itemFits(i,MALG)).length:0;const hasAF=items.some(i=>i.af||i.ut);
   const sub=[r?.style,r?.cuisine,r?.price?.split(" ")[0]].filter(Boolean).join(" · ");
-  return`<div class="drow"><button class="dmain" ${r?`data-menu="${esc(m[0])}"`:""} ${hits.length?`data-focus="${esc(hits[0].n)}"`:""} ${r?"":"disabled"}><span class="dn">${esc(n.replace(/[™®]/g,""))}</span><span class="ds">${r?esc(sub||"Menu"):"No menu published"}</span>${hits.length?`<span class="dhits">${hits.slice(0,2).map(i=>`<b>${esc(i.n)}</b>${i.p?` ${money2(i.p)}`:""}`).join(" · ")}${hits.length>2?` <em>+${hits.length-2} more</em>`:""}</span>`:""}${r?`<span class="dbadges">${MALG.length?`<span class="tag ${fit?"ok":""}">${fit} for ${MALG.length>1?"your allergies":esc(MALG[0])}</span>`:hasAF?`<span class="tag">Allergy menu</span>`:""}</span>`:""}</button>${mine.has(nk(n))?'<span class="mine">In plans</span>':`<button class="addsq nf" data-act="wAdd" data-type="dining" data-name="${esc(n)}" aria-label="Add ${esc(n)} to my plan">+</button>`}</div>`});
+  return`<div class="drow"><button class="dmain" ${r?`data-menu="${esc(m[0])}"`:""} ${hits.length?`data-focus="${esc(hits[0].n)}"`:""} ${r?"":`data-place="${esc(n)}"`}><span class="dn">${esc(n.replace(/[™®]/g,""))}</span><span class="ds">${r?esc(sub||"Menu"):"No menu online · tap for details"}</span>${hits.length?`<span class="dhits">${hits.slice(0,2).map(i=>`<b>${esc(i.n)}</b>${i.p?` ${money2(i.p)}`:""}`).join(" · ")}${hits.length>2?` <em>+${hits.length-2} more</em>`:""}</span>`:""}${r?`<span class="dbadges">${MALG.length?`<span class="tag ${fit?"ok":""}">${fit} for ${MALG.length>1?"your allergies":esc(MALG[0])}</span>`:hasAF?`<span class="tag">Allergy menu</span>`:""}</span>`:""}</button>${mine.has(nk(n))?'<span class="mine">In plans</span>':`<button class="addsq nf" data-act="wAdd" data-type="dining" data-name="${esc(n)}" aria-label="Add ${esc(n)} to my plan">+</button>`}</div>`});
  const nDish=rows.length&&dq?rows.filter(r=>r.includes('class="dhits"')).length:0;
  $("dList").innerHTML=`<div class="algbar">${algChips("d")}</div>`+(nDish?`<div class="dsum">${nDish} place${nDish>1?"s":""} here serve${nDish>1?"":"s"} ${esc(raw)}${MALG.length?` for ${esc(MALG.join(", "))}`:""}</div>`:"")+(rows.join("")||`<div class="empty"><b>Nothing found for ${esc(raw)}</b>${dq?"No dish by that name on this park's official menus. Try another word, or search all parks with the magnifying glass.":"Try another word."}</div>`)};
 /* dish search shared by the park page: whole words, simple plurals, the item's own name ranks first */
@@ -1905,7 +1908,7 @@ function parseQ(raw){let s=" "+raw.toLowerCase()+" ";const algs=[];
 function searchRun(){const raw=$("sq").value.trim();SQ=raw;const box=$("sRes");$("sClear").hidden=!raw;
  if(!raw&&!MALG.length){const rec=(()=>{try{return JSON.parse(ls.get("pdp.recent")||"[]")}catch(e){return[]}})();
   box.innerHTML=`<div class="sempty">${rec.length?`<div class="sgh">Recent</div><div class="sugg">${rec.map(r=>`<button class="nf" data-sugg="${esc(r)}">${esc(r)}</button>`).join("")}</div>`:""}<div class="sgh">Try</div><div class="sugg">${["Dole Whip","gluten free","Haunted Mansion","Butterbeer","dairy free ice cream","Be Our Guest","sunscreen"].map(r=>`<button class="nf" data-sugg="${esc(r)}">${esc(r)}</button>`).join("")}</div><p class="shint">Search rides, shows, restaurants, every menu item, your plans, lists and budget. Add "gluten free", "no dairy" and so on to see allergy-friendly dishes.</p></div>`;return}
- if(!MENU){box.innerHTML=`<div class="sempty"><p class="shint">Loading menus…</p></div>`;loadMenus().then(()=>{SX=null;searchRun()});return}
+ if(!MENU&&!MENU_ERR){box.innerHTML=`<div class="sempty"><p class="shint">Loading menus…</p></div>`;loadMenus().then(()=>{SX=null;searchRun()});return}
  if(!SX)SX=buildIndex();const {algs:qa,toks}=parseQ(raw);const algs=[...new Set([...qa,...MALG])];
  const hits={};for(const e of SX){if(algs.length&&e.g==="item"&&!itemFits(e.ip,algs))continue;if(algs.length&&!toks.length&&e.g!=="item")continue;
   if(toks.length&&!toks.every(t=>e.q.includes(" "+t)))continue;if(!toks.length&&!algs.length)continue;
@@ -2223,7 +2226,7 @@ $("tkNext")?.closest(".ticket")?.addEventListener("click",()=>{show("more");mOpe
 renderMore();{const h=location.hash.slice(1);if(VIEWS.includes(h))show(h);else show(view)}
 /* the rides search also knows food: "pizza" in Live waits points to the places here that serve it */
 {const _rw2=renderWaits;renderWaits=function(){_rw2.apply(this,arguments);if(!W.hub||W.mode!=="live")return;const L=$("wList");if(!L)return;L.querySelector(".foodhint")?.remove();
- const raw=(W.q||"").trim();const dq=raw.length>2&&dishQuery(raw);if(!dq)return;if(!MENU){loadMenus().then(()=>{if(view==="waits"&&W.mode==="live")renderWaits()});return}
+ const raw=(W.q||"").trim();const dq=raw.length>2&&dishQuery(raw);if(!dq)return;if(!MENU){if(!MENU_ERR)loadMenus().then(()=>{if(MENU&&view==="waits"&&W.mode==="live")renderWaits()});return}
  const places=Object.entries(MENU.r).filter(([,r])=>r.park===W.park).map(([n,r])=>[n.replace(/\s+pick ?up$/i,""),dishHits(r,dq,MALG).length]).filter(x=>x[1]);
  const seen=new Set(),U=places.filter(([n])=>!seen.has(n)&&seen.add(n));if(!U.length)return;
  L.insertAdjacentHTML("afterbegin",`<button class="foodhint nf" data-foodq="${esc(raw)}"><span class="mic">${mi(MI.dining)}</span><span class="mtx"><b>${esc(raw[0].toUpperCase()+raw.slice(1))} at ${U.length} place${U.length>1?"s":""} here</b><small>${esc(U.slice(0,3).map(x=>x[0]).join(", "))}${U.length>3?"…":""}</small></span><span class="fhgo">See food ›</span></button>`)}}
@@ -2802,6 +2805,18 @@ document.addEventListener("click",e=>{const t=e.target;const o=t.closest("[data-
 {const _rp=renderPlans;renderPlans=function(){_rp.apply(this,arguments);const rows=["calRow","imRow","muRow","rcRow"].map(i=>$(i)).filter(Boolean);if(!rows.length||$("dayTools"))return;
  const box=document.createElement("div");box.id="dayTools";box.className="daytools";const sec=rows[0].closest(".sec")||rows[0].parentElement.closest(".sec");if(sec&&sec.closest("#dayView"))sec.before(box);else rows[0].before(box);for(const r of rows){const s=r.querySelector("small");if(s)r.setAttribute("aria-label",r.querySelector("b").textContent+". "+s.textContent);r.title=s?.textContent||"";box.append(r)}}}
 addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".fbwrap").forEach(w=>w.remove())});
+/* ===================== v33: dining rows always do something; menus retry instead of going blank ===================== */
+document.addEventListener("click",e=>{if(!e.target.closest("#dRetry"))return;MENU_ERR=false;renderDining()});
+function placeSheet(n,park){$("plWrap")?.remove();const ll=typeof locFor==="function"?locFor(park,n):null;const planned=Object.values(S.days).some(d=>d.park===park&&d.items.some(i=>nk(i.t)===nk(n)));
+ const app=/Universal|Islands|Epic|Volcano/.test(park)?"universal":DISNEY.has(park)?"disney":null;
+ document.body.insertAdjacentHTML("beforeend",`<div class="fbwrap on" id="plWrap" role="dialog" aria-modal="true" aria-labelledby="plT"><div class="fbsh"><div class="fbhd"><h2 id="plT">${esc(n.replace(/[™®]/g,""))}</h2><button class="fbx nf" id="plX" aria-label="Close">×</button></div>
+ <p class="fbnote" style="margin-top:0">${esc(park)}. The park hasn't published a menu for this spot online, so we can't show prices or allergy info yet. Carts and kiosks often post theirs only on site${app?` or in the ${app==="disney"?"Disney":"Universal"} app`:""}.</p>
+ ${ll?`<a class="walkbtn nf" href="${walkHref(ll)}" target="_blank" rel="noopener">${WALK}<span>Walk there</span></a>`:""}
+ ${planned?`<p class="fbnote">Already in your plans.</p>`:`<button class="nf" data-act="wAdd" data-type="dining" data-name="${esc(n)}" id="plAdd" style="width:100%;margin-top:12px">Add to my plan</button>`}
+ <button class="ghost nf" data-fbopen="wrong" style="width:100%;margin-top:10px">This has a menu? Tell us</button></div></div>`)}
+document.addEventListener("click",e=>{const t=e.target;const b=t.closest("#dList [data-place]");if(b){placeSheet(b.dataset.place,W.park);return}
+ if(t.closest("#plX")||t.id==="plWrap"){$("plWrap")?.remove();return}
+ if(t.closest("#plAdd")||t.closest('#plWrap [data-fbopen]'))setTimeout(()=>$("plWrap")?.remove(),50)});
 }
 </script>
 </body>

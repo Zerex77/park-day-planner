@@ -506,7 +506,8 @@ const c=a.map(([s,n])=>n>=3?s/n:null);if(c.filter(v=>v!=null).length<5)return nu
 
 /* ---------- official menus (collected nightly) → each restaurant's style of food ---------- */
 let MENUS=null,MENUS_P=null;
-function loadMenus(){if(MENUS)return Promise.resolve(MENUS);return MENUS_P=MENUS_P||fetch("../data/menus.json").then(r=>r.ok?r.json():{r:{}}).then(j=>(MENUS=j||{r:{}})).catch(()=>(MENUS={r:{}}))}
+function loadMenus(){if(MENUS)return Promise.resolve(MENUS);return MENUS_P=MENUS_P||(async()=>{for(let i=0;i<3;i++){try{const r=await fetch("../data/menus.json");if(!r.ok)throw 0;const j=await r.json();if(!j||!j.r||!Object.keys(j.r).length)throw 0;return MENUS=j}catch(e){await new Promise(z=>setTimeout(z,1500*(i+1)))}}MENUS_P=null;return {r:{}}})()}
+addEventListener("online",()=>{if(!MENUS)loadMenus()});
 const SERVES=[["Pizza",/pizza|flatbread/i],["Burgers",/burger/i],["Mexican",/taco|burrito|nacho|quesadilla|enchilada|carnitas|fajita/i],["BBQ",/bbq|barbecue|brisket|\bribs\b|smoked/i],["Fried chicken",/fried chicken|chicken tender|chicken finger|nugget|wings\b/i],["Seafood",/fish|shrimp|salmon|crab|lobster|seafood|scallop/i],["Sandwiches",/sandwich|wrap\b|panini|hot dog|sausage|sub\b|hoagie|melt\b/i],["Italian",/pasta|spaghetti|lasagna|ravioli|penne|alfredo|bolognese|risotto/i],["Asian",/rice bowl|noodle|ramen|sushi|dumpling|teriyaki|lo mein|bao|bibimbap|curry/i],["Salads",/salad/i],["Steaks",/steak|ribeye|filet|sirloin/i]];
 const TREATS=[["Ice cream",/ice cream|sundae|shake|soft.serve|gelato|whip|cone\b/i],["Bakery",/cookie|cupcake|donut|doughnut|cake|brownie|croissant|muffin|pastry|scone|pretzel|churro/i],["Coffee",/coffee|latte|espresso|cappuccino|cold brew/i],["Drinks",/beer|wine|cocktail|margarita|lager|\bale\b|soda|lemonade|frozen|slush/i]];
 const SIDE_SEC=/drink|beverage|dessert|side|kids|child|beer|wine|cocktail|coffee|bar\b|spirits|non.alcoholic|sweet|treat|add.on|extra/i;
