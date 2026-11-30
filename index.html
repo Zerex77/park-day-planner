@@ -3,12 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ff6f59">
+<meta name="theme-color" content="#F4F2ED">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Park Day">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Park Day"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
 <script>try{var _t=localStorage.getItem("pdp.theme");if(_t==="light"||_t==="dark")document.documentElement.dataset.theme=_t}catch(e){}</script>
 <title>Park Day Planner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -809,6 +806,12 @@ body.mreview .mfoot{display:none!important}
 
 .mosetup{flex:1 1 100%}
 .moswitch input{-webkit-appearance:checkbox;appearance:auto;flex:none;width:22px!important;height:22px!important;min-height:0!important;margin:0;padding:0!important;border:0!important;box-shadow:none!important;background:none!important}
+/* v24 */
+h1,h3,#tkName,.tcard h2,.tcard b{overflow-wrap:anywhere}
+#toast .tundo{margin-left:10px;background:var(--sun,#ffd23f);color:#1d1a2b;border:2px solid currentColor;border-radius:999px;padding:6px 14px;font:700 14px/1 inherit;min-height:36px}
+#v-home .ticket.tkmini{display:none}
+.wb.usual{background:var(--soft,#8a8496)!important;color:#fff}
+#shMenuRow>*{flex:1 1 0;font-size:15px;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body data-view="home" data-dir="fwd" data-scene="default">
@@ -1872,7 +1875,7 @@ function loadVQ(){return Promise.all([fetch("data/vq.json",{cache:"no-cache"}).t
 const VQ_UNI=/^(Universal Studios|Islands of Adventure|Epic Universe|Volcano Bay)$/;
 function vqOf(x,park){const q=x.queue||{};const bg=q.BOARDING_GROUP,rt=q.RETURN_TIME;
  if(bg)return{type:"boarding",status:bg.allocationStatus||"",next:bg.nextAllocationTime||null,groups:[bg.currentGroupStart,bg.currentGroupEnd]};
- if(rt&&VQ_UNI.test(park||""))return{type:"return",state:rt.state||"",ret:[rt.returnStart,rt.returnEnd]};return null}
+ if(rt&&VQ_UNI.test(park||"")&&(String(rt.state).toUpperCase()==="AVAILABLE"||rt.returnStart))return{type:"return",state:rt.state||"",ret:[rt.returnStart,rt.returnEnd]};return null}
 const tET=iso=>{try{return new Date(iso).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}).toLowerCase()}catch(e){return""}};
 function vqLine(v){if(!v)return"";let s;
  if(v.type==="boarding"){const st=String(v.status).toUpperCase();
@@ -1883,7 +1886,7 @@ function vqLine(v){if(!v)return"";let s;
  return`<div class="vqline">${esc(s)}</div>`}
 const vqTile=()=>`<div class="wt w-vq">Virtual<small>queue</small></div>`;
 function vqToday(name,park){const L=VQ?.live?.parks?.[park];if(!L)return null;const k=nk(name);const hit=Object.entries(L).find(([n])=>nk(n)===k);if(!hit)return null;
- return(Date.now()-Date.parse(hit[1].seen))<36e5*30?hit[1]:null}
+ const v=hit[1];if(v.type==="return"&&String(v.state).toUpperCase()!=="AVAILABLE"&&!(v.ret&&v.ret[0]))return null;return(Date.now()-Date.parse(v.seen))<36e5*30?v:null}
 function vqBadge(name,park){const w=waitFor(name,park);const v=w?.vq||vqToday(name,park);return v?`<span class="wb vqb">${v.type==="return"?"Virtual Line":"Virtual queue"}</span>`:""}
 /* ---------- calendar alarms for every opening time on your trip days ---------- */
 function vqICS(q,dates){const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Park Day Planner//EN","CALSCALE:GREGORIAN"];const how=VQ.sched.how[q.resort]||{};
@@ -1905,7 +1908,7 @@ function nextDrop(q){const now=new Date(new Date().toLocaleString("en-US",{timeZ
 function renderVQ(){const box=$("vqBox");if(!box||!VQ)return;if(!VQ.sched){box.innerHTML="";loadVQ();return}
  const R=tripRange();const tripParks=new Set(daysSorted().map(d=>d.park));
  const sched=VQ.sched.queues.filter(q=>q.to>=R.start&&q.from<=R.end);
- const live=[];for(const [park,rides] of Object.entries(VQ.live.parks||{})){if(tripParks.size&&!tripParks.has(park))continue;for(const [n,v] of Object.entries(rides))if(Date.now()-Date.parse(v.seen)<48*36e5)live.push({park,n,v})}
+ const live=[];for(const [park,rides] of Object.entries(VQ.live.parks||{})){if(tripParks.size&&!tripParks.has(park))continue;for(const [n,v] of Object.entries(rides))if(!(v.type==="return"&&String(v.state).toUpperCase()!=="AVAILABLE"&&!(v.ret&&v.ret[0]))&&Date.now()-Date.parse(v.seen)<48*36e5)live.push({park,n,v})}
  const howBlock=r=>{const h=VQ.sched.how[r];return h?`<details class="vqhow"><summary>How to get a spot</summary><ol>${h.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></details>`:""};
  const items=sched.map(q=>{const a=q.from>R.start?q.from:R.start,b=q.to<R.end?q.to:R.end;const dates=datesIn(a,b);const nx=nextDrop(q);
   const when=nx?(nx.d===today()?`Next opens today at ${fmtTime(nx.t)} ${ampm(nx.t)}${nx.diff!=null&&nx.diff<180?` · in ${nx.diff>=60?Math.floor(nx.diff/60)+"h ":""}${nx.diff%60}m`:""}`:`Next opens ${new Date(nx.d+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})} at ${fmtTime(nx.t)} ${ampm(nx.t)}`):"";
@@ -2208,6 +2211,69 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-mclose]")&&view
 if(moIOS()){const g=[...document.querySelectorAll("#mMain .mgroup")].find(x=>x.querySelector("h3")?.textContent==="Settings");
  if(g&&!g.querySelector('[data-mp="disneyapp"]'))g.insertAdjacentHTML("beforeend",`<button class="mrow nf" data-mp="disneyapp"><span class="mic">${mi(MI.phone)}</span><span class="mtx"><b>Open the Disney app in one tap</b><small>For mobile ordering</small></span>${chev}</button>`);
  $("v-more").addEventListener("click",e=>{if(!e.target.closest('[data-mp="disneyapp"]'))return;e.stopPropagation();mOpen("disneyapp");$("mnTitle").textContent="Disney app shortcut";$("mPageBody").innerHTML=`<div class="card">${moSetupHTML().replace("<details","<details open")}</div>`},true)}
+/* ===================== v24: weekend-test fixes — setup flow, undo, empty states, future-day waits, back button ===================== */
+/* --- first run: "Plan my trip" goes straight to trip details instead of a dead end --- */
+function v24Setup(){show("more");if(typeof mOpen==="function")mOpen("trip");setTimeout(()=>{const n=$("tName");if(n){n.scrollIntoView({block:"center"});n.focus()}},120)}
+{const ws=$("wStart");if(ws){const _o=ws.onclick;ws.onclick=function(){_o&&_o.apply(this,arguments);setTimeout(()=>{v24Setup();toast("Name your trip and pick your first park day. Then add your park days in Plans.")},80)}}}
+{const tk=document.querySelector("#v-home .ticket");if(tk){tk.style.cursor="pointer";tk.setAttribute("role","button");tk.tabIndex=0;tk.addEventListener("click",e=>{if(e.target.closest("a,button,input"))return;if(!S.trip.date||!S.trip.name)v24Setup()})}}
+{const _rh=renderHome;renderHome=function(){_rh.apply(this,arguments);const t=S.trip;
+ if(!t.date){$("tkDate").textContent="Tap here to pick your dates";$("cdNum").textContent="?";$("cdLab").textContent="pick your dates"}
+ /* on park day the Today card says it all; keep the ticket quiet */
+ const td=Object.values(S.days).find(d=>d.date===today());document.querySelector("#v-home .ticket")?.classList.toggle("tkmini",!!td)}}
+
+/* --- the header + with no days yet adds a day instead of a sheet that can't save --- */
+{const ab=$("addBtn");if(ab)ab.onclick=()=>{if(!S.days[sel]){addDay();toast("Added a park day. Pick the park and date, then tap + to fill it.");return}$("fab").click()}}
+{const sv=$("shSave");if(sv){const _o=sv.onclick;sv.onclick=function(){if(!S.days[sel]){closeSheet();addDay();toast("Add a park day first. I just made one for you.");return}
+ if(!($("shPick").value||$("shText").value).trim()){toast(sh.type==="brk"?"Pick a break idea or type your own":"Pick one from the list or type a name");$("shText").focus();return}return _o.apply(this,arguments)}}}
+
+/* --- undo for every delete --- */
+let UNDO=null;
+function undoToast(msg,fn){UNDO=fn;toast(`${msg} <button class="tundo nf" data-undo>Undo</button>`)}
+document.addEventListener("click",e=>{if(e.target.closest("[data-undo]")&&UNDO){const f=UNDO;UNDO=null;f();$("toast").classList.remove("on")}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+ if(a==="dayDel"&&S.days[sel]){const snap=JSON.parse(JSON.stringify(S.days[sel])),k=sel;
+  setTimeout(()=>undoToast(`Removed your ${esc(snap.park)} day.`,()=>{S.days[k]=snap;sel=k;ls.set(SKEY,k);persist("days/"+k);renderPlans();renderHome()}),0)}
+ if(a==="expRm"){const i=S.budget.exp.findIndex(x=>x.id===id);if(i<0)return;const snap=S.budget.exp[i];
+  setTimeout(()=>undoToast(`Removed ${esc(snap.n)}.`,()=>{S.budget.exp.splice(Math.min(i,S.budget.exp.length),0,snap);persist("budget");renderBudget();renderHome()}),0)}
+ if(a==="packRm"){try{const[c,arr,i]=packItem(id);const snap=arr[i];if(!snap)return;
+  setTimeout(()=>undoToast(`Removed ${esc(snap.t)}.`,()=>{arr.splice(i,0,snap);persist("pack/"+c);renderLists();renderHome()}),0)}catch(x){}}},true);
+{const dl=$("shDel");if(dl){const _o=dl.onclick;dl.onclick=function(){const d=S.days[sel],x=d&&sh.edit&&d.items.find(i=>i.id===sh.edit.id);if(!x)return _o.apply(this,arguments);const k=d.id,pos=d.items.indexOf(x),snap=JSON.parse(JSON.stringify(x));
+ _o.apply(this,arguments);undoToast(`Removed ${esc(snap.t)}.`,()=>{const dd=S.days[k];if(!dd)return;dd.items.splice(Math.min(pos,dd.items.length),0,snap);persist("days/"+k);renderPlans();renderHome()})}}}
+
+/* --- budget: no negatives, and no "$0 left" before a budget is set --- */
+document.addEventListener("change",e=>{const t=e.target;if((t.id==="bTotal"||t.id==="eAmt")&&+t.value<0)t.value=Math.abs(+t.value)},true);
+{const _rb=renderBudget;renderBudget=function(){_rb.apply(this,arguments);if(!(+S.budget.total>0)){$("bLeft").textContent="set a budget";$("bLeft").style.color="var(--soft)"}}}
+
+/* --- Parks tab: on a park day, open today's park first --- */
+document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-v=waits]");if(!b||W._auto)return;W._auto=1;
+ const td=Object.values(S.days).find(d=>d.date===today());if(td&&WT_PARKS[td.park]&&!W.hub){W.hub=true;W.park=td.park;W.mode="live"}},true);
+
+/* --- future days: show the usual wait at the planned time, not today's live wait --- */
+function v24Usual(park,name,ds,time){const c=curve(park,name,ds);if(!c)return null;const h=time?+time.slice(0,2):null;
+ if(h!=null&&c[h]!=null)return{w:Math.round(c[h]/5)*5,at:h};const v=c.slice(9,21).filter(x=>x!=null);return v.length?{w:Math.round(v.reduce((a,b)=>a+b,0)/v.length/5)*5,at:null}:null}
+{const _rp=renderPlans;renderPlans=function(){_rp.apply(this,arguments);const d=S.days[sel];if(!d||!d.date||d.date===today())return;
+ document.querySelectorAll("#dayView .ev").forEach(ev=>{const id=ev.querySelector("[data-id]")?.dataset.id,x=d.items.find(i=>i.id===id);if(!x)return;
+  ev.querySelectorAll(".badges .wb:not(.vqb)").forEach(b=>{const u=v24Usual(d.park,x.t,d.date,x.time);if(!u){b.remove();return}b.className="wb usual";b.textContent=`Usually ~${u.w||5} min${u.at!=null?" at "+hr12(u.at):""}`})})}}
+
+/* --- dining: every restaurant at the park in the picker, and View menu / Order on a planned meal --- */
+{const _fp=fillPick;fillPick=function(){_fp.apply(this,arguments);if(sh.type!=="dining"&&sh.type!=="snack")return;const d=S.days[sel];if(!d)return;
+ const add=()=>{if(!MENU||sh.type!=="dining"&&sh.type!=="snack")return;const sel0=$("shPick");const have=new Set([...sel0.options].map(o=>nk(o.value)));
+  const more=Object.entries(MENU.r).filter(([n,r])=>r.park===d.park&&!have.has(nk(n))&&!/pick ?up$/i.test(n)&&(sh.type==="snack"?/quick|snack|kiosk|cart|counter/i.test(r.style||"")||!r.style:true)).map(([n])=>n).sort();
+  if(!more.length)return;sel0.disabled=false;sel0.insertAdjacentHTML("beforeend",`<optgroup label="All ${esc(d.park)} ${sh.type==="snack"?"snack spots":"restaurants"}">${more.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("")}</optgroup>`)};
+ if(MENU)add();else loadMenus().then(add)}}
+{const _os=openSheet;openSheet=function(item){_os.apply(this,arguments);$("shMenuRow")?.remove();if(!item||!/dining|snack/.test(item.type))return;
+ const go=()=>{const hit=MENU&&(MENU.r[item.t]?[item.t,MENU.r[item.t]]:menuFor(item.t,S.days[sel]?.park));if(!hit)return;const app=mobileOrder(hit[0]);
+  $("shDel").parentElement.insertAdjacentHTML("beforebegin",`<div class="row" id="shMenuRow" style="margin-top:14px;gap:8px"><button class="ghost nf" data-menu="${esc(hit[0])}">View menu</button>${app?`<a class="ordapp nf" data-moapp="${app}" href="${esc(moHref(app))}"${app==="disney"&&!moSC()?' target="_blank" rel="noopener"':""}>Mobile order</a>`:""}</div>`)};
+ if(MENU)go();else loadMenus().then(go)}}
+document.addEventListener("click",e=>{const b=e.target.closest("#shMenuRow [data-menu]");if(!b)return;closeSheet();openMenu(b.dataset.menu)});
+
+/* --- phone back button moves between tabs instead of leaving the app --- */
+{let pop=false;const _s=show;show=function(v){if(!pop&&VIEWS.includes(v)&&location.hash.slice(1)!==v&&document.readyState==="complete")history.pushState(null,"",location.pathname+location.search+"#"+v);return _s.apply(this,arguments)};
+ addEventListener("popstate",()=>{if(document.body.classList.contains("open")){closeSheet();return}const h=location.hash.slice(1)||"home";if(VIEWS.includes(h)&&h!==view){pop=true;try{show(h)}finally{pop=false}}})}
+
+/* --- works without signal once it has loaded once --- */
+if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+try{renderHome();renderBudget()}catch(e){}
 }
 </script>
 </body>

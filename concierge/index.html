@@ -719,12 +719,13 @@ P.r.forEach(n=>push(n,"ride"));P.s.forEach(n=>push(n,"show"));P.d.forEach(n=>pus
 for(const [n,v] of Object.entries(LOCS?.[park]?.rides||{}))push(n,v[2]==="R"?"dining":v[2]==="S"?"show":"ride");
 (LIVE[park]||[]).forEach(x=>push(x.name,"ride"));return out}
 const STOP=new Set(["the","a","an","and","of","to","at","on","in","for","my","our","we","i","me","please","add","put","ride","show","can","could","you","with","what","whats","is","how","long","wait","when","best","time","go","do","it","its","that","this","some","get","lets","let","us","want","wanna","like","to","be","are","there","about","around"]);
-function resolveName(park,text){const words=nk(text)?text.toLowerCase().replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(w=>w&&!STOP.has(w)):[];
+function crewWords(){try{return new Set((S?.trip?.party||[]).map(x=>String(x).toLowerCase()))}catch(e){return new Set()}}
+function resolveName(park,text){const cw0=crewWords();const words=nk(text)?text.toLowerCase().replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(w=>w&&!STOP.has(w)&&!cw0.has(w)):[];
 if(!words.length)return null;const t=nk(text);let best=null;
 for(const c of catalogFor(park)){const k=nk(c.n);let score=0;
 if(t.includes(k)&&k.length>3)score=100+k.length;
-else{const cw=c.n.toLowerCase().replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(w=>w.length>2&&!STOP.has(w));const hit=cw.filter(w=>words.some(x=>x===w||(x.length>4&&(x.startsWith(w)||w.startsWith(x)))));
-if(hit.length)score=hit.length*20+(hit.length===cw.length?15:0)+hit.join("").length/4}
+else{const cw=c.n.toLowerCase().replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(w=>w.length>2&&!STOP.has(w));const hit=cw.filter(w=>words.some(x=>x===w||(x.length>4&&w.length>4&&(x.startsWith(w)||w.startsWith(x)))));
+if(hit.length){score=hit.length*20+(hit.length===cw.length?15:0)+hit.join("").length/4;if(hit.length===1&&cw.length>1&&hit[0].length<6)score=Math.min(score,19)}}
 if(score>(best?.score||0))best={...c,score}}
 return best&&best.score>=20?best:null}
 /* a ride or show the guest named that lives at a different park; parks already in the trip win ties */
@@ -754,7 +755,7 @@ const TOOLS={
  set_park:{d:"Change which park this day is at.",p:{park:{type:"string",enum:Object.keys(PARKS)}},req:["park"],
   run:(day,a)=>{day.park=a.park;persist("days/"+day.id);return{text:`This day is now at ${a.park}.`,cards:[],repaint:true}}},
  live_waits:{d:"Current posted standby waits. Give a ride for one wait, or nothing for the shortest waits right now.",p:{ride:{type:"string"}},
-  run:async(day,a)=>{const L=await liveFor(day.park,true);if(!L)return{text:"Live waits aren't available right now.",cards:[]};
+  run:async(day,a)=>{const L=await liveFor(day.park,true);if(!L)return{text:"Live waits aren't loading right now, usually a weak signal in the park. Try again in a minute, or ask me the best time for a ride and I'll use wait history.",cards:[]};
    if(a.ride){const r=resolveName(day.park,a.ride);const x=findLive(day.park,r?.n||a.ride);if(!x)return{text:`No live data for ${a.ride}.`,cards:[]};
     if(x.status==="DOWN"){const e=downEstimate(day.park,x);return{text:`${x.name} is temporarily down (${e}).`,cards:[{type:"wait",name:x.name}]}}
     return{text:x.status!=="OPERATING"?`${x.name} is closed right now.`:`${x.name}: ${x.wait??"walk-on"} min.`,cards:[{type:"wait",name:x.name}]}}
@@ -805,7 +806,7 @@ const TOOLS={
   run:async(day)=>{const [s,l]=await Promise.all([fetch("../data/vq.json").then(r=>r.ok?r.json():null).catch(()=>null),fetch("../data/vq_live.json").then(r=>r.ok?r.json():null).catch(()=>null)]);
    const d=day.date||today(),out=[];const tf=t=>{const[h,m]=t.split(":").map(Number);return`${h%12||12}${m?":"+String(m).padStart(2,"0"):""}${h<12?"am":"pm"}`};
    for(const q of s?.queues||[])if(q.from<=d&&q.to>=d)out.push(`${q.name} (${q.where}) opens its virtual queue at ${q.drops.map(tf).join(", ")}`);
-   for(const [park,r] of Object.entries(l?.parks||{}))for(const [n,v] of Object.entries(r))if(Date.now()-Date.parse(v.seen)<48*36e5)out.push(`${n} at ${park} has been using a ${v.type==="return"?"Virtual Line":"virtual queue"}${v.next?` (next opening ${new Date(v.next).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}).toLowerCase()})`:""}`);
+   for(const [park,r] of Object.entries(l?.parks||{}))for(const [n,v] of Object.entries(r))if(Date.now()-Date.parse(v.seen)<48*36e5&&!(v.type==="return"&&String(v.state).toUpperCase()!=="AVAILABLE"&&!(v.ret&&v.ret[0])))out.push(`${n} at ${park} has been using a ${v.type==="return"?"Virtual Line":"virtual queue"}${v.next?` (next opening ${new Date(v.next).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}).toLowerCase()})`:""}`);
    return{text:out.length?out.join(". ")+".":"No virtual queues are in use right now.",cards:[]}}},
  showtimes:{d:"Today's upcoming showtimes at this park.",p:{},
   run:async(day)=>{await liveFor(day.park);const sh=(SHOWS[day.park]||[]).map(x=>({...x,up:x.times.filter(s=>Date.parse(s)>Date.now()-3e5)})).filter(x=>x.up.length).sort((a,b)=>Date.parse(a.up[0])-Date.parse(b.up[0])).slice(0,6);
@@ -843,7 +844,7 @@ const ent=resolveName(day.park,text),time=parseTime(text),hi=me?`, ${me}`:"";
 if(/^keep (this day at |it at )?(.+?)[.!]?$/i.test(text)&&PARKS[text.replace(/^keep (this day at |it at )?/i,"").replace(/[.!]$/,"")]){out.text=pick([`Sounds good, staying at ${day.park}.`,`${day.park} it is.`])+` Want my picks for what to do here?`;return out}
 if(!ent){const xe=resolveElsewhere(day.park,text);
  if(xe&&!/\b(menu|eat|food|snack|drink)\b/.test(s)){const other=daysSorted().filter(d=>d.park===xe.park&&d.id!==day.id);const shadow={...day,park:xe.park,items:[]};
-  if(/(wait|how long|line|right now)/.test(s)){out.steps.push("live_waits");const r=await TOOLS.live_waits.run(shadow,{ride:xe.n});out.text=`${xe.n} is at ${xe.park}. ${r.text.replace(/^Live waits aren't available right now\./,"Live waits for it aren't loading right now.")}`;out.cards.push(...(r.cards||[]).filter(c=>c.type!=="wait"))}
+  if(/(wait|how long|line|right now)/.test(s)){out.steps.push("live_waits");const r=await TOOLS.live_waits.run(shadow,{ride:xe.n});out.text=`${xe.n} is at ${xe.park}. ${r.text.replace(/^Live waits aren't loading right now[^.]*\./,"Live waits for it aren't loading right now.")}`;out.cards.push(...(r.cards||[]).filter(c=>c.type!=="wait"))}
   else if(/(how tall|height|tall enough|too short)/.test(s)){out.steps.push("ride_height_check");out.text=`${(await TOOLS.ride_height_check.run(shadow,{ride:xe.n})).text} (It's at ${xe.park}.)`}
   else if(/(best time|when should|least busy)/.test(s)){out.steps.push("best_time");const r=await TOOLS.best_time.run(shadow,{ride:xe.n});out.text=`${xe.n} is at ${xe.park}. ${r.text}`}
   else{const nice=fdShort(other[0]?.date);
@@ -862,9 +863,9 @@ if(/\b(remove|delete|drop|cancel|scratch|skip)\b/.test(s.replace(/rope\s*drop/g,
 if(/\b(move|change|reschedule|push|switch)\b/.test(s)&&time){const it=findItem(day,text);if(it){await call("set_time",{name:it.t,time});out.text=`Moved ${it.t} to ${fmtTime(time)}.`;return out}}
 {const NUM={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6};
  const om=s.match(/^(?:please )?(?:add|order|get|put)(?: me| us)? (\d+|a|an|one|two|three|four|five|six)? ?(.+?) (?:to|in|on|into) (?:our|my|the) (?:mobile )?order[.!]?$/)||s.match(/^(?:we(?:'ll| will)? want|i(?:'ll| will)? (?:have|take)|can (?:we|i) (?:get|have)) (\d+|a|an|one|two|three|four|five|six)? ?(.+?)(?: (?:please|from (.+)))?[?.!]?$/);
- if(om&&/order/.test(s)||om&&/^(we|i|can)/.test(s)&&/(pizza|burger|fries|nugget|dog|taco|salad|sandwich|wrap|bowl|drink|soda|icee|water|cookie|churro|ice cream|whip|coffee|beer|pretzel|chicken|fish|platter)/.test(om[2]||"")){
+ if(om&&/order/.test(s)||om&&/^(i(?:'ll| will)? (?:have|take)|can (?:we|i) (?:get|have))/.test(s)&&/(pizza|burger|fries|nugget|dog|taco|salad|sandwich|wrap|bowl|drink|soda|icee|water|cookie|churro|ice cream|whip|coffee|beer|pretzel|chicken|fish|platter)/.test(om[2]||"")){
   await loadMenus();const q=(NUM[om[1]]||+om[1]||1),dish=om[2].replace(/^(some|the) /,"").trim();
-  const r=await call("find_food",{query:dish});const c=out.cards[0];const L=(c&&c.items)||[];const pick=L.find(x=>oCount(x.n)&&(!x.park||x.park===day.park))||L.find(x=>x.park===day.park)||L[0];
+  const r=await call("find_food",{query:dish});const c=out.cards[0];const L=(c&&c.items)||[];const priced=x=>{const r0=menuRecord(x.n,x.park||day.park);return !!r0&&r0[1].periods.some(p=>p.s.some(s=>s.i.some(i=>i.p&&(!x.f||i.n===x.f))))};const here=L.filter(x=>!x.park||x.park===day.park);const pick=here.find(x=>oCount(x.n))||here.find(x=>priced(x)&&mobileOrder(x.n))||here.find(priced)||here[0]||L.find(priced)||L[0];
   if(!pick){out.cards.length=0;out.text=`I couldn't find ${dish} on the ${day.park} menus. Try another name for it, or ask where to get it.`;return out}
   const rec=menuRecord(pick.n,pick.park||day.park);const all=rec?rec[1].periods.flatMap(p=>p.s.flatMap(s=>s.i)).filter(i=>i.p):[];const it=all.find(i=>i.n===pick.f)||all[0];
   if(!it){out.text=`${pick.n} has ${dish}, but I couldn't read its prices. Tap it to see the menu.`;return out}
@@ -910,15 +911,23 @@ if(/^show (me )?(my|the|our) (day|plan|schedule)/.test(s)){await call("get_day_p
 if(/(show|parade|fireworks|showtime|entertainment)/.test(s)&&!/\b(add|put)\b/.test(s)&&!ent){const r=await call("showtimes");out.text=r.text.startsWith("No")?r.text:"Coming up today — tap one to add it:";return out}
 if(/(eat|food|hungry|lunch|dinner|breakfast|snack|restaurant|dining|treat)/.test(s)&&(!ent||/\b(find|where|somewhere|hungry|ideas?|options?|good)\b/.test(s))){const q=(s.match(/\b(pizza|burgers?|tacos?|mexican|italian|asian|chinese|japanese|german|french|american|bbq|barbecue|chicken|ice cream|pretzels?|coffee|sushi|pasta|seafood|steak|buffet|sandwich(?:es)?|salad|vegan|plant.based|dessert)\b/)||[])[1]||"";const meal=(s.match(/\b(breakfast|lunch|dinner)\b/)||[])[1]||"";const r=await call("find_dining",{query:q,meal});out.text=r.cards.length?`${pick(["Here are","Some good","A few"])} ${meal||"food"} spots at ${day.park}${q?` for ${/^(mexican|italian|asian|chinese|japanese|german|french|american)$/.test(q)?q[0].toUpperCase()+q.slice(1)+" food":q}`:""}:`:`I don't have a ${q} spot listed at ${day.park}.`;return out}
 if(/(what'?s|show me|summary|recap).{0,15}(plan|day|schedule|today)|^plan\??$/.test(s)){const r=await call("get_day_plan");out.text=day.items.length?`Here's your ${day.park} day:`:"Nothing planned yet — tell me a must-do and I'll start the day.";return out}
-if(ent||/\b(add|put|book|schedule|let'?s do|we want|we'?d like)\b/.test(s)){
+const addVerb=/\b(add|put|book|schedule|let'?s do|we want|we'?d like|include|squeeze|fit in)\b/.test(s),isQ=/\?$|^(what|how|where|when|why|which|who|is|are|can|could|should|do|does|any)\b/.test(s)||/\b(should we|what should|what can|needs? (a|to)|it'?s raining|raining)\b/.test(s);
+if(/^(undo|undo that|take that back|never ?mind|oops)\b/.test(s)){const L=window.__sunnyLast;if(!L||L.day!==day.id||!L.names.length){out.text="Nothing I just added to undo — tap any item in your day to remove it.";return out}for(const n of L.names)await call("remove_from_plan",{name:n});window.__sunnyLast=null;out.text=`Undone — took ${L.names.join(" & ")} off the day.`;return out}
+if(/\b(how do (i|we) get to|directions to|where is|where'?s|how far)\b/.test(s)&&ent){out.text=`${ent.n} is at ${day.park}. Open the official park app map and search "${ent.n}" for walking directions — it updates with closures and reroutes.${day.items.some(x=>nk(x.t)===nk(ent.n))?" It's already on your plan.":" Want me to add it to the day?"}`;return out}
+if(/\b(diaper|nappy|changing|blowout|wipes)\b/.test(s)){out.text=`Every restroom in the parks has a changing table (men's and women's), and the Baby Care Center has private changing rooms, diapers and wipes for sale, plus a quiet nursing room. Check the park app map for the nearest one.`;return out}
+if(addVerb?!!ent:(ent&&ent.score>=100&&!isQ)){
  const parts=text.split(/\s*(?:,|\band\b|&|\bthen\b)\s*/i).filter(Boolean),added=[];
  for(const p of parts){const e=resolveName(day.park,p);if(!e)continue;const tm=parseTime(p)||(parts.length===1?time:null);const ll=/lightning|\bll\b|express/.test(p.toLowerCase());
   const type=/(lunch|dinner|breakfast|reservation)/.test(p.toLowerCase())&&e.t!=="dining"?e.t:e.t;const r=await call("add_to_plan",{name:e.n,type,time:tm||"",lightning_lane:ll});if(r.text.startsWith("Added"))added.push(e.n)}
- if(added.length){const f=fitInfo(added[0]);const kids=f&&f.short?.length?` Heads up: ${f.short.join(" & ")} ${f.short.length>1?"are":"is"} under ${f.m}" — rider switch works great here.`:"";
+ if(added.length){window.__sunnyLast={day:day.id,names:added.slice()};const f=fitInfo(added[0]);const kids=f&&f.short?.length?` Heads up: ${f.short.join(" & ")} ${f.short.length>1?"are":"is"} under ${f.m}" — rider switch works great here.`:"";
   const b=added.length===1?bestTimes(day.park,added[0],day.date):null;
   out.text=`${pick(["Added","Got it","Love that one","On the list"])}${added.length>1?` — ${added.length} things`:""}!${b?` It's usually shortest around ${hr12(b.b)}.`:""}${kids}`;return out}
  if(out.steps.length){out.text="That's already on your plan.";return out}}
-out.text=pick([`I can add rides, shows and dining to this ${day.park} day, check live waits, find the best time for a ride, or plan the whole route. What sounds good?`,`Try “add Seven Dwarfs at rope drop”, “where can I get a Dole Whip?”, or “plan my day”.`]);return out}
+if(/\b(rain|raining|storm|lightning|thunder|too hot|hot out|need a break|tired|cool off|air.?condition|indoor)\b/.test(s)){const wet=/Volcano Bay|Typhoon|Blizzard|Aquatica/.test(day.park);out.text=wet&&/rain|storm|lightning|thunder/.test(s)?`Water parks pause rides and pools for lightning, usually 30 minutes after the last strike, then reopen. Grab a covered table and eat while you wait, or ask me where to get a snack.`:`Good time for something indoors: a sit-down meal, a show, or a dark ride with a short line. Ask me "what's short right now" or "any shows today" and I'll pick one.`;return out}
+if(ent&&ent.t!=="dining"&&ent.t!=="snack"){const on=day.items.some(x=>nk(x.t)===nk(ent.n));const f=fitInfo(ent.n);const b=bestTimes(day.park,ent.n,day.date);
+ out.text=`${ent.n}${f&&f.m?` (${f.m}" to ride${f.short?.length?`; ${f.short.join(" & ")} can't yet`:""})`:""}${b?` is usually shortest around ${hr12(b.b)}`:""}.${on?" It's already on your plan.":" Want it on your day?"}`;
+ out.cards.push({type:"choices",opts:[...(on?[]:[{label:`Add ${ent.n}`,ask:`add ${ent.n}`}]),{label:"How long is the wait?",ask:`how long is ${ent.n}`}]});return out}
+out.text=pick([`I can add rides, shows and dining to this ${day.park} day, check live waits, find the best time for a ride, or plan the whole route. What sounds good?`,`Try “add ${(PARKS[day.park]?.r||[])[0]||"a ride"}”, “where can I get a snack?”, or “plan my day”.`]);return out}
 
 /* ---- Claude concierge (when AGENT_URL is set) ---- */
 const SYSTEM=d=>`You are ${AGENT_NAME}, a warm, upbeat Orlando theme park concierge inside a family trip planner. You're planning ${fmtDate(d.date)||"a park day"} at ${d.park}. Party: ${S.trip.party.join(", ")||"unknown"}${Object.keys(S.trip.h).length?` (kids' heights: ${Object.entries(S.trip.h).map(([n,v])=>n+" "+v+'"').join(", ")})`:""}. Speaking with: ${me||"a parent"}. Today is ${today()}.

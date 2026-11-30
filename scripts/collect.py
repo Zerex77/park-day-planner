@@ -143,7 +143,9 @@ def vq_note(x, park=""):
     if bg: return {"type": "boarding", "status": bg.get("allocationStatus"), "next": bg.get("nextAllocationTime"),
                    "groups": [bg.get("currentGroupStart"), bg.get("currentGroupEnd")], "est": bg.get("estimatedWait")}
     # Disney reuses RETURN_TIME for Lightning Lane, so only Universal return times are Virtual Lines
-    if rt and park in UNI_PARKS: return {"type": "return", "state": rt.get("state"), "ret": [rt.get("returnStart"), rt.get("returnEnd")]}
+    # Universal also sends a placeholder RETURN_TIME (TEMP_FULL, no times) on nearly every ride; only count real Virtual Lines
+    if rt and park in UNI_PARKS and (str(rt.get("state")).upper() == "AVAILABLE" or rt.get("returnStart")):
+        return {"type": "return", "state": rt.get("state"), "ret": [rt.get("returnStart"), rt.get("returnEnd")]}
     return None
 
 
