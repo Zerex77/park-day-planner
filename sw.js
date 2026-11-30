@@ -1,5 +1,5 @@
 /* Park Day Planner offline cache: the app shell loads from cache when there's no signal; data refreshes whenever online. */
-const V="pdp-v24",SHELL=["./","index.html","concierge/","manifest.json","icon-180.png","icon-512.png"];
+const V="pdp-v25",SHELL=["./","index.html","concierge/","manifest.json","icon-180.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);

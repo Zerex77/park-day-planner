@@ -812,6 +812,20 @@ h1,h3,#tkName,.tcard h2,.tcard b{overflow-wrap:anywhere}
 #v-home .ticket.tkmini{display:none}
 .wb.usual{background:var(--soft,#8a8496)!important;color:#fff}
 #shMenuRow>*{flex:1 1 0;font-size:15px;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center}
+/* v25 */
+.hhint{margin:0 0 8px;font:500 13px/1.4 var(--text);color:var(--soft)}
+.hrow2{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.hrow2 .hn{flex:1 1 auto;min-width:0;font:650 16px var(--text);overflow-wrap:anywhere}
+.kseg{display:inline-flex;padding:3px;border-radius:999px;background:light-dark(#EDEAE3,#2A2833)}
+.kseg button{min-height:38px;min-width:64px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--soft);font:650 14px var(--text)}
+.kseg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.hrow2 .hin{display:inline-flex;align-items:center;gap:6px;font:600 14px var(--text);color:var(--soft)}
+.hrow2 .hin input{width:72px;min-height:42px;text-align:center;font:700 17px var(--text)}
+.hrow2 .hfit{flex:1 1 100%;font:500 13px/1.3 var(--text);color:var(--soft)}
+.stip{margin:4px 16px 10px;padding:14px;border-radius:16px;background:light-dark(#FFF4D1,#2E2814);color:var(--ink);display:flex;flex-direction:column;gap:4px;font:500 14px/1.4 var(--text)}
+.stip b{font:750 15px var(--text)}
+.stip button{align-self:flex-start;margin-top:6px;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--surface);font:650 14px var(--text)}
+.sgrp.stop .sgh span{color:var(--ink)}
 </style>
 </head>
 <body data-view="home" data-dir="fwd" data-scene="default">
@@ -2274,6 +2288,60 @@ document.addEventListener("click",e=>{const b=e.target.closest("#shMenuRow [data
 /* --- works without signal once it has loaded once --- */
 if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 try{renderHome();renderBudget()}catch(e){}
+/* ===================== v25: kid/adult crew heights, forgiving search ===================== */
+/* ---------- Heights: mark who's a kid; only kids get a height box ---------- */
+const H_RIDES=Object.entries(HEIGHTS).filter(([,v])=>v>0);
+function isKid(n){const t=S.trip;if(Array.isArray(t.kids))return t.kids.includes(n);return +(t.h||{})[n]>0}
+function kidsList(){const t=S.trip;if(!Array.isArray(t.kids))t.kids=t.party.filter(n=>+(t.h||{})[n]>0);return t.kids}
+function renderHeights(){const t=S.trip,box=$("heights");if(!box)return;if(!t.party.length){box.innerHTML="";return}
+ if(document.activeElement&&box.contains(document.activeElement)&&document.activeElement.tagName==="INPUT")return;
+ box.innerHTML=`<div class="lab" style="margin-bottom:2px">Who needs a height check?</div><p class="hhint">Tap Kid for anyone who might be too short for a ride. We'll flag rides they can't do yet and suggest Rider Switch.</p>`+
+ t.party.map(p=>{const k=isKid(p),h=+(t.h||{})[p]||0;const can=h?H_RIDES.filter(([,m])=>h>=m).length:0;
+  return`<div class="hrow2"><span class="hn">${esc(p)}</span><span class="kseg" role="group" aria-label="${esc(p)} is an adult or a kid"><button class="nf${k?"":" on"}" data-kid="${esc(p)}" data-v="0" aria-pressed="${!k}">Adult</button><button class="nf${k?" on":""}" data-kid="${esc(p)}" data-v="1" aria-pressed="${k}">Kid</button></span>`+
+  (k?`<label class="hin"><input type="number" inputmode="decimal" min="20" max="80" placeholder="—" data-h="${esc(p)}" value="${h||""}" aria-label="${esc(p)} height in inches"><span>in</span></label><span class="hfit">${h?`Tall enough for ${can} of ${H_RIDES.length} rides with a height rule`:`Add height in inches, shoes on`}</span>`:"")+`</div>`}).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-kid]");if(!b)return;const n=b.dataset.kid,kid=b.dataset.v==="1",L=kidsList();
+ if(kid&&!L.includes(n))L.push(n);if(!kid){L.splice(L.indexOf(n)>>>0,L.includes(n)?1:0);if(S.trip.h)delete S.trip.h[n]}
+ persist("trip");renderHeights();renderPlans();if(kid)setTimeout(()=>document.querySelector(`#heights input[data-h="${CSS.escape(n)}"]`)?.focus(),30)});
+document.addEventListener("change",e=>{if(e.target.matches("#heights input[data-h]"))setTimeout(()=>{e.target.blur();renderHeights()},0)});
+{const _rh=renderHome;renderHome=function(){_rh.apply(this,arguments);renderHeights()}}
+
+/* ---------- Search: natural phrases, typos, a top match, quick answers ---------- */
+const S_FILLER=/\b(how|tall|height|heights|requirement|requirements|min|minimum|wait|waits|waiting|time|times|long|line|lines|where|wheres|is|are|the|a|an|to|get|find|whats|what|does|do|can|could|we|i|my|me|of|at|in|on|ride|rides|best|hours|open|good|any|there|near|show me|tell me|about|info|for|from|should|much|many|right now|today)\b/g;
+function sClean(raw){const c=raw.toLowerCase().replace(/[’']/g,"").replace(S_FILLER," ").replace(/\s+/g," ").trim();return c.length>=2?c:raw}
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));m=Math.min(m,c[j])}if(m>max)return max+1;p=c}return p[b.length]}
+let SVOC=null;
+function sVocab(){if(SVOC)return SVOC;const f=new Map();for(const e of SX||[])for(const w of e.tq.trim().split(" "))if(w.length>=3)f.set(w,(f.get(w)||0)+(e.g==="item"?1:4));SVOC=f;return f}
+function sFix(q){const V=sVocab();let ch=false;const out=q.split(" ").map(w=>{if(w.length<3||V.has(w))return w;const max=w.length>=7?2:1;let best=null,bd=9,bf=0;
+ for(const [v,fq] of V){if(Math.abs(v.length-w.length)>max||v[0]!==w[0]&&lev(w.slice(0,2),v.slice(0,2),1)>0)continue;const d=lev(w,v,max);if(d<bd||d===bd&&fq>bf){bd=d;best=v;bf=fq}}
+ if(best&&bd<=max){ch=true;return best}return w});return ch?out.join(" "):null}
+const S_TIPS=[[/lightning ?lane|genie|\bll\b|multi ?pass|single ?pass/,"Lightning Lane","Disney's paid line-skip. Your booking windows are in Menu › Booking dates, and rides you plan with one show an LL tag.","book"],
+ [/express ?pass|universal express/,"Universal Express","Bought per day in the Universal app or at the gate, no booking window. Some on-site hotels include it free.",null],
+ [/rider ?switch|child ?swap|baby ?swap/,"Rider Switch","Too short for a ride? Ask the cast member at the entrance. One grown-up rides, then the other rides without waiting again. We flag these rides on your plan.","crew"],
+ [/virtual ?(queue|line)|boarding ?group/,"Virtual queues","Join from the park app at the opening times on your Trip tab. Set the alarms there so you don't miss it.",null],
+ [/baby ?care|nursing|changing|diaper/,"Baby Care","Every park has a Baby Care Center with changing rooms, a nursing room and diapers for sale. Restrooms have changing tables too.",null],
+ [/stroller/,"Strollers","Park strollers rent near the entrance, about a single or double per day. Bring your own and park it in the marked stroller areas.",null],
+ [/first ?aid|nurse|sick|medic/,"First Aid","Each park has a First Aid station by the entrance. Ask any cast or team member for the nearest one.",null],
+ [/locker/,"Lockers","Universal requires free lockers for loose items on many coasters. Disney lockers are near the entrance, rented by the day.",null]];
+{const _sr=searchRun;searchRun=function(){const inp=$("sq"),raw=inp.value;if(!raw.trim()||!MENU)return _sr.apply(this,arguments);
+ const a=inp.selectionStart,b=inp.selectionEnd;let q=sClean(raw),note="";inp.value=q;_sr();
+ const box=$("sRes"),none=()=>!box.querySelector(".sgrp");
+ if(none()&&q!==raw){inp.value=raw;_sr();if(!none())q=raw;else inp.value=q}
+ if(none()){const f=sFix(q.toLowerCase());if(f){inp.value=f;_sr();if(!none()){note=`Showing results for <b>${esc(f)}</b>`;q=f}}}
+ inp.value=raw;SQ=raw;try{inp.setSelectionRange(a,b)}catch(e){}$("sClear").hidden=!raw;
+ /* quick answer for park know-how */
+ const tip=S_TIPS.find(([re])=>re.test(raw.toLowerCase()));
+ /* top match: a park, ride or restaurant whose name starts with what you typed */
+ const nq=snorm(q).trim();let top=null;if(nq.length>=3){const rank={park:0,ride:1,where:2,rest:2,plan:3};let br=9;
+  box.querySelectorAll(".sgrp").forEach((g,gi)=>{const lab=g.querySelector(".sgh span")?.textContent||"";const k=lab==="Parks"?"park":lab==="Rides & shows"?"ride":lab==="Where to get it"?"where":lab==="Restaurants"?"rest":lab==="Your plans"?"plan":null;if(k==null)return;
+   g.querySelectorAll(".srow2").forEach(r=>{const t=snorm(r.querySelector(".st")?.textContent).trim();if((t===nq||t.startsWith(nq+" "))&&rank[k]<br&&gi>0){br=rank[k];top=r}})})}
+ let pre="";if(note)pre+=`<div class="sfilter">${note}</div>`;
+ if(tip)pre+=`<div class="stip"><b>${tip[1]}</b><span>${tip[2]}</span>${tip[3]?`<button class="nf" data-tipmp="${tip[3]}">Open ${tip[3]==="book"?"Booking dates":"Your crew"} ›</button>`:""}</div>`;
+ if(top)pre+=`<section class="sgrp stop"><div class="sgh"><span>Top match</span></div>${top.outerHTML}</section>`;
+ if(pre){box.querySelector(".sempty")&&(tip||note)&&box.querySelector(".sempty").remove();box.insertAdjacentHTML("afterbegin",pre)}}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tipmp]");if(!b)return;closeSearch();show("more");mOpen(b.dataset.tipmp)});
+/* ride rows say how tall you need to be */
+{const _bi=buildIndex;buildIndex=function(){const E=_bi.apply(this,arguments);for(const e of E)if(e.g==="ride"){const m=minH(e.t);if(m>0)e.s+=` · ${m}" to ride`}SVOC=null;return E}}
+try{renderHeights()}catch(e){}
 }
 </script>
 </body>
