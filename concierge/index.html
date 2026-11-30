@@ -411,13 +411,76 @@ let S;try{S=JSON.parse(ls.get(KEY))}catch(e){}
 S=norm(S&&S.trip?S:null);
 let tripId=new URLSearchParams(location.search).get("trip")||ls.get(TKEY)||"";
 const tripUrl=p=>`${DB_URL}/trips/${tripId}${p?"/"+p:""}.json`;
-function persist(path){ls.set(KEY,JSON.stringify(S));if(!tripId)return;let v=S;for(const p of path.split("/"))v=v?.[p];
-fetch(tripUrl(path),{method:v===undefined?"DELETE":"PUT",body:JSON.stringify(v??null)}).catch(()=>{})}
-function connectSync(onChange){if(!tripId||!window.EventSource)return;const es=new EventSource(tripUrl(""));
-const apply=(ev,merge)=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(!m)return;const parts=m.path.split("/").filter(Boolean);
-if(!parts.length){if(m.data)S=merge?{...S,...m.data}:m.data}else{let o=S;for(const p of parts.slice(0,-1))o=o[p]=o[p]&&typeof o[p]==="object"?o[p]:{};const k=parts.at(-1);if(m.data===null)delete o[k];else o[k]=merge&&typeof m.data==="object"?{...(o[k]||{}),...m.data}:m.data}
-S=norm(S);ls.set(KEY,JSON.stringify(S));onChange()};
-es.addEventListener("put",e=>apply(e,false));es.addEventListener("patch",e=>apply(e,true))}
+/* ===== sync v28: offline queue + three-way merge so crew edits and dead-zone edits never get lost ===== */
+function makeSync(A){
+ const ls=A.ls,J=x=>JSON.stringify(x),eq=(a,b)=>J(a)===J(b),cl=x=>x==null?x:JSON.parse(J(x));
+ let pend=new Set(),base={},flushing=false,timer=0;
+ try{pend=new Set(JSON.parse(ls.get("pdp.pend")||"[]"))}catch(e){}
+ try{base=JSON.parse(ls.get("pdp.base")||"{}")||{}}catch(e){}
+ const saveP=()=>ls.set("pdp.pend",J([...pend])),saveB=()=>ls.set("pdp.base",J(base));
+ const norm=p=>{const s=p.split("/").filter(Boolean);return s[0]==="days"||s[0]==="pack"?s.slice(0,2).join("/"):s[0]};
+ const get=(o,p)=>{for(const k of p.split("/").filter(Boolean))o=o?.[k];return o};
+ const set=(o,p,v)=>{const s=p.split("/").filter(Boolean),k=s.pop();for(const x of s)o=o[x]=o[x]&&typeof o[x]==="object"?o[x]:{};if(v===undefined||v===null)delete o[k];else o[k]=v};
+ /* three-way merge of one day: whatever each side changed since the last version both saw wins; edits to the same plan go to the newest writer */
+ function mergeDay(b,l,r){
+  if(eq(l,r))return cl(l);
+  if(!r)return b&&eq(l,b)?null:cl(l);
+  if(!l)return b&&eq(r,b)?null:cl(r);
+  const out=cl(r);for(const k of new Set([...Object.keys(l),...Object.keys(r)]))if(k!=="items"&&!eq(l[k],b?.[k]))out[k]=cl(l[k]);
+  const bi=new Map((b?.items||[]).map(x=>[x.id,x])),li=new Map((l.items||[]).map(x=>[x.id,x])),ri=new Map((r.items||[]).map(x=>[x.id,x]));const items=[];
+  for(const x of r.items||[]){const bx=bi.get(x.id),lx=li.get(x.id);
+   if(lx)items.push(cl(eq(lx,bx)?x:lx));            /* both have it: keep the side that changed it */
+   else if(!bx||!eq(x,bx))items.push(cl(x))}         /* new on remote, or remote edited what we deleted */
+  for(const x of l.items||[])if(!ri.has(x.id)){const bx=bi.get(x.id);if(!bx||!eq(x,bx))items.push(cl(x))} /* new here, or we edited what they deleted */
+  out.items=items;return out}
+ function remoteDay(id,r){const p="days/"+id;const b=base[id];if(pend.has(p)){const m=mergeDay(b,A.S().days[id],r);set(A.S(),p,m)}else set(A.S(),p,cl(r));if(r==null)delete base[id];else base[id]=cl(r);saveB()}
+ /* apply a change from the server, keeping anything still waiting to upload */
+ function applyRemote(path,data,patch){const S=A.S();const parts=path.split("/").filter(Boolean);
+  if(patch&&data&&typeof data==="object"){for(const k of Object.keys(data))applyRemote(path.replace(/\/$/,"")+"/"+k,data[k],false);return}
+  if(!parts.length){if(data===null){persistAll();return}
+   const ids=new Set([...Object.keys(S.days||{}),...Object.keys(data.days||{})]);const days=S.days;
+   for(const k of Object.keys(data))if(k!=="days"&&![...pend].some(p=>p.split("/")[0]===k))S[k]=data[k];
+   for(const k of Object.keys(S))if(k!=="days"&&!(k in data)&&![...pend].some(p=>p.split("/")[0]===k))delete S[k];
+   for(const id of ids){if(!data.days?.[id]&&!pend.has("days/"+id)&&!base[id]&&days[id]){pend.add("days/"+id);continue}remoteDay(id,data.days?.[id]??null)}
+   saveP();return}
+  if(parts[0]==="days"&&parts[1]){const id=parts[1];
+   if(parts.length===2)remoteDay(id,data);
+   else{const r=cl(base[id]??A.S().days[id]??{});set(r,parts.slice(2).join("/"),data);remoteDay(id,r)}return}
+  const top=norm(path);if([...pend].some(p=>p===top||p.startsWith(top+"/")||top.startsWith(p+"/")))return;set(S,path,data)}
+ const url=p=>A.url(p);
+ async function send(p){const S=A.S();
+  if(p.startsWith("days/")){const id=p.slice(5);const g=await fetch(url(p));if(!g.ok)throw 0;const r=await g.json();
+   const m=mergeDay(base[id],S.days[id],r);
+   const w=await fetch(url(p),{method:m==null?"DELETE":"PUT",body:J(m)});if(!w.ok)throw 0;
+   if(m==null){delete S.days[id];delete base[id]}else{const changed=!eq(m,S.days[id]);S.days[id]=m;base[id]=cl(m);if(changed)A.changed()}saveB();return}
+  const v=get(S,p);const w=await fetch(url(p),{method:v===undefined?"DELETE":"PUT",body:J(v??null)});if(!w.ok)throw 0}
+ async function flush(){if(flushing||!A.tripId()||!pend.size)return;if(navigator.onLine===false){A.status("offline");return}flushing=true;
+  try{for(const p of [...pend]){await send(p);pend.delete(p);saveP()}A.ls.set(A.KEY,J(A.S()));A.status("live")}
+  catch(e){A.status("offline");clearTimeout(timer);timer=setTimeout(flush,15000)}finally{flushing=false}}
+ function persist(path){ls.set(A.KEY,J(A.S()));if(!A.tripId()){if(A.autoStart&&A.autoStart())return;return}pend.add(norm(path));saveP();flush()}
+ function persistAll(){if(!A.tripId())return;const S=A.S();for(const id of Object.keys(S.days||{}))base[id]=cl(S.days[id]);saveB();
+  return fetch(url(""),{method:"PUT",body:J(S)}).then(r=>{if(!r.ok)throw 0;pend.clear();saveP();A.status("live")}).catch(()=>{for(const k of Object.keys(S))k==="days"?Object.keys(S.days).forEach(id=>pend.add("days/"+id)):pend.add(k);saveP();A.status("offline")})}
+ let es=null;
+ function connect(){if(!A.tripId()||!window.EventSource)return;A.status(navigator.onLine===false?"offline":"connecting");es?.close();es=new EventSource(url(""));
+  const on=(ev,patch)=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(!m)return;applyRemote(m.path,m.data,patch);A.setS(A.norm(A.S()));ls.set(A.KEY,J(A.S()));A.status(pend.size?"syncing":"live");A.changed();if(pend.size)flush()};
+  es.addEventListener("put",e=>on(e,false));es.addEventListener("patch",e=>on(e,true));
+  es.onerror=()=>A.status("offline");es.onopen=()=>{A.status("live");flush()}}
+ function close(){es?.close();es=null}
+ /* first load with a trip: merge what's on the phone with what's in the cloud */
+ async function boot(){if(!A.tripId())return false;ls.set(A.TKEY,A.tripId());A.status("connecting");
+  try{const r=await fetch(url(""));if(!r.ok)throw 0;const data=await r.json();
+   if(data){if(!Object.keys(base).length&&!pend.size){/* joining someone else's trip: take theirs */A.setS(A.norm(data));for(const id of Object.keys(data.days||{}))base[id]=cl(data.days[id]);saveB()}
+    else{applyRemote("",data,false);A.setS(A.norm(A.S()))}ls.set(A.KEY,J(A.S()));A.changed();flush()}
+   else await persistAll()}
+  catch(e){A.status("offline")}connect();return true}
+ addEventListener("online",()=>{flush();if(!es||es.readyState===2)connect()});
+ setInterval(()=>{if(pend.size)flush()},30000);
+ return{persist,persistAll,connect,close,flush,boot,mergeDay,pending:()=>pend.size,forget:()=>{pend.clear();base={};saveP();saveB()}}}
+
+let SYNC_CB=()=>{};
+const SYN=makeSync({ls,KEY,TKEY,S:()=>S,setS:v=>{S=v},norm,tripId:()=>tripId,url:p=>tripUrl(p),status:()=>{},changed:()=>{try{SYNC_CB()}catch(e){}}});
+function persist(path){SYN.persist(path)}
+function connectSync(onChange){SYNC_CB=onChange||SYNC_CB;if(tripId)SYN.boot()}
 const daysSorted=()=>Object.values(S.days).sort((a,b)=>(a.date||"9").localeCompare(b.date||"9"));
 
 /* ---------- live park data ---------- */
@@ -1198,14 +1261,14 @@ function menuSheet(){const kids=Object.entries(S.trip.h).map(([n,v])=>`${n} ${v}
  <div class="field"><label>Your name</label><input class="inp" id="mMe" value="${esc(me)}" placeholder="So Sunny knows who's planning"></div>
  <div class="field"><label>Kids' heights (inches)</label><input class="inp" id="mKids" value="${esc(kids)}" placeholder="Baker 41, Charlie 38"></div>
  <button class="cta press" id="mShare">${ICON.share} Invite your crew</button>
- <div class="sh-row"><a class="ghost" href="../${tripId?"?trip="+tripId:""}" style="text-decoration:none">Classic planner</a></div>
+ <div class="sh-row"><a class="ghost" href="../${tripId?"?trip="+tripId:""}" style="text-decoration:none">Classic planner</a><button class="ghost" id="mReport">Report a problem</button></div>
  <div class="hint">${AGENT_URL?"Sunny is running on Claude.":"Sunny is in built-in mode. Connect an AI key for open-ended chat."}</div>`,sh=>{
  sh.querySelector("#mName").onchange=e=>{S.trip.name=e.target.value.trim();persist("trip");renderDots()};
- sh.querySelector("#mMe").onchange=e=>{me=e.target.value.trim();ls.set(MKEY,me)};
- sh.querySelector("#mKids").onchange=e=>{const h={};for(const m of e.target.value.matchAll(/([A-Za-z][A-Za-z .'-]*?)\s*[:=]?\s*(\d{2,3})/g))h[m[1].trim()]=+m[2];S.trip.h=h;S.trip.party=[...new Set([...S.trip.party,...Object.keys(h)])];persist("trip")};
+ sh.querySelector("#mReport").onclick=()=>reportSheet();sh.querySelector("#mMe").onchange=e=>{me=e.target.value.trim();ls.set(MKEY,me)};
+ sh.querySelector("#mKids").onchange=e=>{const h={};for(const m of e.target.value.matchAll(/([A-Za-z][A-Za-z .'-]*?)\s*[:=]?\s*(\d{2,3})/g))h[m[1].trim()]=+m[2];S.trip.h=h;S.trip.party=[...new Set([...S.trip.party,...Object.keys(h)])];if(Array.isArray(S.trip.kids))S.trip.kids=[...new Set([...S.trip.kids,...Object.keys(h)])];persist("trip")};
  sh.querySelector("#mShare").onclick=shareTrip})}
 async function shareTrip(){if(!tripId){const a=new Uint8Array(18);crypto.getRandomValues(a);tripId=[...a].map(b=>b.toString(36).padStart(2,"0")).join("").slice(0,28);ls.set(TKEY,tripId);
- await fetch(tripUrl(""),{method:"PUT",body:JSON.stringify(S)}).catch(()=>{});connectSync(onRemote);history.replaceState(null,"","?trip="+tripId)}
+ await SYN.persistAll();connectSync(onRemote);history.replaceState(null,"","?trip="+tripId)}
  const url=location.origin+location.pathname+"?trip="+tripId;try{if(navigator.share)await navigator.share({title:S.trip.name||"Our trip",text:"Plan our park days with me",url});else{await navigator.clipboard.writeText(url);toast("Link copied")}}catch(e){}}
 function onRemote(){if(busy){pending=true;return}const id=activeDay()?.id;renderAll();if(id){cur=Math.max(0,daysSorted().findIndex(d=>d.id===id));goTo(cur,false)}}
 
@@ -1304,4 +1367,13 @@ function init(){$("catBtn").innerHTML=ICON.grid;$("send").innerHTML=ICON.up;$("c
  document.addEventListener("artindex",()=>{if(Object.keys(ART_INDEX).length)renderAll()});
  const d=activeDay();if(d&&PARK_RE[d.park])liveFor(d.park)}
 init();
+
+/* report a problem + automatic error log */
+const FBU=p=>`${DB_URL}/${p}.json`;let ERRN=0;const ERRS=[];
+function fctx(){const d=typeof activeDay==="function"?activeDay():null;return{v:"sunny-v30",view:"sunny",park:d?.park||"",day:d?.date||"",ua:navigator.userAgent.slice(0,160),w:innerWidth,h:innerHeight,stand:(()=>{try{return matchMedia("(display-mode: standalone)").matches||!!navigator.standalone}catch(e){return false}})(),online:navigator.onLine,trip:tripId?tripId.slice(0,6):"",at:new Date().toISOString()}}
+function logErr(msg,src){msg=String(msg||"").slice(0,300);if(!msg||/ResizeObserver|Script error/.test(msg))return;ERRS.push(msg);if(ERRS.length>5)ERRS.shift();if(ERRN++>=6||navigator.onLine===false)return;fetch(FBU("errors"),{method:"POST",body:JSON.stringify({msg,src,...fctx()})}).catch(()=>{})}
+addEventListener("error",e=>logErr(e.message,(e.filename||"").split("/").pop()+":"+e.lineno));addEventListener("unhandledrejection",e=>logErr("promise: "+(e.reason?.message||e.reason),""));
+function reportSheet(){openSheet(`<div class="sh-title">Tell us what happened</div><div class="field"><label>What were you asking Sunny, and what went wrong?</label><textarea class="inp" id="rTxt" rows="5" maxlength="2000"></textarea></div><button class="cta press" id="rSend">Send</button><div class="hint">We'll include the screen you're on, your phone model and any recent error. No passwords or payment info.</div>`,sh=>{
+ sh.querySelector("#rSend").onclick=async()=>{const txt=sh.querySelector("#rTxt").value.trim();if(!txt)return;const last=(activeDay()?.chat||[]).slice(-4).map(m=>(m.who||m.role||"")+": "+String(m.text||m.t||"").slice(0,200));
+  try{await fetch(FBU("feedback"),{method:"POST",body:JSON.stringify({kind:"bug",txt,who:me||"",errs:ERRS.slice(),chat:last,...fctx()})});toast("Thanks! We got it.")}catch(e){toast("No signal. Try again in a bit.")}closeSheet()}})}
 </script></body></html>

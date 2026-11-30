@@ -863,6 +863,62 @@ h1,h3,#tkName,.tcard h2,.tcard b{overflow-wrap:anywhere}
  main,.wrap{padding-bottom:28px!important}
  body{padding-left:calc(max(12px,env(safe-area-inset-left)) + 84px)!important;padding-right:max(8px,env(safe-area-inset-right))!important}
 }
+/* v29 */
+.calrow{display:flex;align-items:center;gap:12px;margin:6px 0 12px;padding:12px 14px;border-radius:16px;background:var(--surface);color:var(--ink);text-decoration:none;box-shadow:var(--shadow-1),inset 0 0 0 .5px var(--hair);min-height:56px}
+.calrow svg{flex:none;width:24px;height:24px;color:var(--ink)}
+.calrow span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.calrow b{font:700 15px var(--text)}
+.calrow small{font:500 13px/1.35 var(--text);color:var(--soft)}
+/* v30 feedback */
+.fbwrap{position:fixed;inset:0;z-index:60;background:rgba(10,8,20,.45);display:flex;align-items:flex-end;justify-content:center}
+.fbsh{width:min(560px,100%);max-height:92dvh;overflow:auto;background:var(--bg,var(--surface));color:var(--ink);border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.fbhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.fbhd h2{margin:0;font:800 22px var(--display)}
+.fbx{width:44px;height:44px;min-height:44px!important;padding:0!important;border-radius:50%;background:var(--surface)!important;color:var(--ink)!important;font-size:24px}
+.fbk{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fbk button{min-height:40px!important;padding:0 14px!important;background:var(--surface)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--hair);font:600 14px var(--text)}
+.fbk button[aria-pressed="true"]{background:var(--ink)!important;color:var(--surface)!important}
+.fbsh textarea,.fbsh input{width:100%;box-sizing:border-box;margin:4px 0 10px;font:500 16px/1.4 var(--text)}
+.fbnote{font:500 13px/1.4 var(--text);color:var(--soft);margin:2px 0 12px}
+.fblink{text-align:center;margin:18px 0 6px}
+.fblink button{background:none!important;color:var(--soft)!important;min-height:44px;font:600 14px var(--text);text-decoration:underline;text-underline-offset:3px}
+/* v31 import */
+#imWrap textarea{width:100%;box-sizing:border-box;font:500 15px/1.4 var(--text);margin-bottom:10px}
+.imlist{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.imrow{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair)}
+.imrow input{width:22px;height:22px;margin-top:2px;flex:none}
+.imrow span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.imrow b{font:700 15px var(--text)}
+.imrow small{font:500 13px/1.35 var(--text);color:var(--soft)}
+.imrow small.imnew{color:var(--ink);font-weight:650}
+button.calrow{width:100%;text-align:left;border:0}
+.imname{font:700 15px var(--text);padding:6px 8px;border-radius:8px;margin-bottom:2px}
+/* v32 */
+.daytools{display:flex;gap:8px;overflow-x:auto;margin:6px -16px 12px;padding:2px 16px 4px;scrollbar-width:none}
+.daytools::-webkit-scrollbar{display:none}
+.daytools .calrow{color:var(--ink)!important;flex:none;width:auto;margin:0;min-height:44px;padding:0 14px;border-radius:999px;gap:8px}
+.daytools .calrow small{display:none}
+.daytools .calrow b{font:650 14px var(--text);white-space:nowrap}
+.daytools .calrow svg{width:20px;height:20px}
+.whorow{margin:12px 0 4px}
+.whochips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.whochips button{min-height:40px!important;padding:0 14px!important;background:var(--surface)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--hair);font:600 14px var(--text)}
+.whochips button[aria-pressed="true"]{background:var(--ink)!important;color:var(--surface)!important}
+.whob{display:inline-block;font:700 12px var(--text);padding:3px 8px;border-radius:999px;background:light-dark(#E8F1FF,#1D2A40);color:light-dark(#1E4FA8,#9CC0FF);margin:0 6px 4px 0}
+.walkbtn{display:flex;align-items:center;gap:8px;justify-content:center;min-height:44px;margin-top:12px;padding:0 16px;border-radius:999px;background:var(--surface);color:var(--ink);text-decoration:none;font:650 15px var(--text);box-shadow:inset 0 0 0 1px var(--hair);cursor:pointer}
+.walkbtn svg{width:20px;height:20px}
+.twalk{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.14);margin-right:6px}
+.twalk svg{width:20px;height:20px}
+.vtip{margin:-4px 0 8px 64px;padding:8px 12px;border-radius:12px;background:light-dark(#FFF4D1,#2E2814);font:500 13px/1.4 var(--text);color:var(--ink)}
+.vtip b{font-weight:750}
+.chcard .chw{font:750 14px var(--text);min-width:64px}
+.chcard .chw.off{color:var(--soft)}
+.trecap{display:block;width:100%;margin-top:10px;min-height:44px;background:rgba(255,255,255,.16)!important;color:#fff!important;font:650 15px var(--text)}
+.rcprev{border-radius:16px;overflow:hidden;background:var(--surface);min-height:120px;display:grid;place-items:center;color:var(--soft);font:500 14px var(--text)}
+.rcprev img{display:block;width:100%;height:auto}
+.musugg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.musugg button{min-height:36px!important;padding:0 12px!important;background:var(--surface)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--hair);font:600 13px var(--text)}
+#muWrap input{width:100%;box-sizing:border-box;font:500 16px var(--text)}
 </style>
 </head>
 <body data-view="home" data-dir="fwd" data-scene="default">
@@ -1732,8 +1788,7 @@ loadData();setInterval(()=>{if(!document.hidden)loadData()},60*60e3);
 $("wSample").onclick=()=>{ls.set(KEY,JSON.stringify(S));$("welcome").classList.remove("on")};
 $("wStart").onclick=()=>{S=norm(blank());sel="";ls.set(KEY,JSON.stringify(S));renderAll();$("welcome").classList.remove("on");show("home");setTimeout(()=>{$("tName").scrollIntoView({block:"center"});$("tName").select()},50)};
 // joining someone's link: load their trip first, then listen for changes
-if(tripId){ls.set(TKEY,tripId);setStatus("connecting");fetch(tripUrl("")).then(r=>r.json()).then(data=>{if(data){S=norm(data);ls.set(KEY,JSON.stringify(S));renderAll()}else persistAll();connect()}).catch(()=>setStatus("offline"))}
-else setStatus("local");
+syncBoot();
 /* ===== Sunny, the mascot: a little sun who blinks, waves, thinks and cheers ===== */
 let SUNNY_N=0;
 function sunnySVG(){return`<svg viewBox="0 0 100 100" aria-hidden="true">
@@ -2440,6 +2495,313 @@ const UNI_SET=new Set(["Universal Studios","Islands of Adventure","Epic Universe
 /* bylines: only show who added a plan when it wasn't you */
 {const _rp=renderPlans;renderPlans=function(){_rp.apply(this,arguments);document.querySelectorAll("#dayView .ev .by").forEach(b=>{const n=b.textContent.trim();if(!n||n===me)b.remove();else if(!/^Added by/.test(n))b.textContent="Added by "+n})}}
 try{renderHome();renderPlans()}catch(e){}
+/* ===== sync v28: offline queue + three-way merge so crew edits and dead-zone edits never get lost ===== */
+function makeSync(A){
+ const ls=A.ls,J=x=>JSON.stringify(x),eq=(a,b)=>J(a)===J(b),cl=x=>x==null?x:JSON.parse(J(x));
+ let pend=new Set(),base={},flushing=false,timer=0;
+ try{pend=new Set(JSON.parse(ls.get("pdp.pend")||"[]"))}catch(e){}
+ try{base=JSON.parse(ls.get("pdp.base")||"{}")||{}}catch(e){}
+ const saveP=()=>ls.set("pdp.pend",J([...pend])),saveB=()=>ls.set("pdp.base",J(base));
+ const norm=p=>{const s=p.split("/").filter(Boolean);return s[0]==="days"||s[0]==="pack"?s.slice(0,2).join("/"):s[0]};
+ const get=(o,p)=>{for(const k of p.split("/").filter(Boolean))o=o?.[k];return o};
+ const set=(o,p,v)=>{const s=p.split("/").filter(Boolean),k=s.pop();for(const x of s)o=o[x]=o[x]&&typeof o[x]==="object"?o[x]:{};if(v===undefined||v===null)delete o[k];else o[k]=v};
+ /* three-way merge of one day: whatever each side changed since the last version both saw wins; edits to the same plan go to the newest writer */
+ function mergeDay(b,l,r){
+  if(eq(l,r))return cl(l);
+  if(!r)return b&&eq(l,b)?null:cl(l);
+  if(!l)return b&&eq(r,b)?null:cl(r);
+  const out=cl(r);for(const k of new Set([...Object.keys(l),...Object.keys(r)]))if(k!=="items"&&!eq(l[k],b?.[k]))out[k]=cl(l[k]);
+  const bi=new Map((b?.items||[]).map(x=>[x.id,x])),li=new Map((l.items||[]).map(x=>[x.id,x])),ri=new Map((r.items||[]).map(x=>[x.id,x]));const items=[];
+  for(const x of r.items||[]){const bx=bi.get(x.id),lx=li.get(x.id);
+   if(lx)items.push(cl(eq(lx,bx)?x:lx));            /* both have it: keep the side that changed it */
+   else if(!bx||!eq(x,bx))items.push(cl(x))}         /* new on remote, or remote edited what we deleted */
+  for(const x of l.items||[])if(!ri.has(x.id)){const bx=bi.get(x.id);if(!bx||!eq(x,bx))items.push(cl(x))} /* new here, or we edited what they deleted */
+  out.items=items;return out}
+ function remoteDay(id,r){const p="days/"+id;const b=base[id];if(pend.has(p)){const m=mergeDay(b,A.S().days[id],r);set(A.S(),p,m)}else set(A.S(),p,cl(r));if(r==null)delete base[id];else base[id]=cl(r);saveB()}
+ /* apply a change from the server, keeping anything still waiting to upload */
+ function applyRemote(path,data,patch){const S=A.S();const parts=path.split("/").filter(Boolean);
+  if(patch&&data&&typeof data==="object"){for(const k of Object.keys(data))applyRemote(path.replace(/\/$/,"")+"/"+k,data[k],false);return}
+  if(!parts.length){if(data===null){persistAll();return}
+   const ids=new Set([...Object.keys(S.days||{}),...Object.keys(data.days||{})]);const days=S.days;
+   for(const k of Object.keys(data))if(k!=="days"&&![...pend].some(p=>p.split("/")[0]===k))S[k]=data[k];
+   for(const k of Object.keys(S))if(k!=="days"&&!(k in data)&&![...pend].some(p=>p.split("/")[0]===k))delete S[k];
+   for(const id of ids){if(!data.days?.[id]&&!pend.has("days/"+id)&&!base[id]&&days[id]){pend.add("days/"+id);continue}remoteDay(id,data.days?.[id]??null)}
+   saveP();return}
+  if(parts[0]==="days"&&parts[1]){const id=parts[1];
+   if(parts.length===2)remoteDay(id,data);
+   else{const r=cl(base[id]??A.S().days[id]??{});set(r,parts.slice(2).join("/"),data);remoteDay(id,r)}return}
+  const top=norm(path);if([...pend].some(p=>p===top||p.startsWith(top+"/")||top.startsWith(p+"/")))return;set(S,path,data)}
+ const url=p=>A.url(p);
+ async function send(p){const S=A.S();
+  if(p.startsWith("days/")){const id=p.slice(5);const g=await fetch(url(p));if(!g.ok)throw 0;const r=await g.json();
+   const m=mergeDay(base[id],S.days[id],r);
+   const w=await fetch(url(p),{method:m==null?"DELETE":"PUT",body:J(m)});if(!w.ok)throw 0;
+   if(m==null){delete S.days[id];delete base[id]}else{const changed=!eq(m,S.days[id]);S.days[id]=m;base[id]=cl(m);if(changed)A.changed()}saveB();return}
+  const v=get(S,p);const w=await fetch(url(p),{method:v===undefined?"DELETE":"PUT",body:J(v??null)});if(!w.ok)throw 0}
+ async function flush(){if(flushing||!A.tripId()||!pend.size)return;if(navigator.onLine===false){A.status("offline");return}flushing=true;
+  try{for(const p of [...pend]){await send(p);pend.delete(p);saveP()}A.ls.set(A.KEY,J(A.S()));A.status("live")}
+  catch(e){A.status("offline");clearTimeout(timer);timer=setTimeout(flush,15000)}finally{flushing=false}}
+ function persist(path){ls.set(A.KEY,J(A.S()));if(!A.tripId()){if(A.autoStart&&A.autoStart())return;return}pend.add(norm(path));saveP();flush()}
+ function persistAll(){if(!A.tripId())return;const S=A.S();for(const id of Object.keys(S.days||{}))base[id]=cl(S.days[id]);saveB();
+  return fetch(url(""),{method:"PUT",body:J(S)}).then(r=>{if(!r.ok)throw 0;pend.clear();saveP();A.status("live")}).catch(()=>{for(const k of Object.keys(S))k==="days"?Object.keys(S.days).forEach(id=>pend.add("days/"+id)):pend.add(k);saveP();A.status("offline")})}
+ let es=null;
+ function connect(){if(!A.tripId()||!window.EventSource)return;A.status(navigator.onLine===false?"offline":"connecting");es?.close();es=new EventSource(url(""));
+  const on=(ev,patch)=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(!m)return;applyRemote(m.path,m.data,patch);A.setS(A.norm(A.S()));ls.set(A.KEY,J(A.S()));A.status(pend.size?"syncing":"live");A.changed();if(pend.size)flush()};
+  es.addEventListener("put",e=>on(e,false));es.addEventListener("patch",e=>on(e,true));
+  es.onerror=()=>A.status("offline");es.onopen=()=>{A.status("live");flush()}}
+ function close(){es?.close();es=null}
+ /* first load with a trip: merge what's on the phone with what's in the cloud */
+ async function boot(){if(!A.tripId())return false;ls.set(A.TKEY,A.tripId());A.status("connecting");
+  try{const r=await fetch(url(""));if(!r.ok)throw 0;const data=await r.json();
+   if(data){if(!Object.keys(base).length&&!pend.size){/* joining someone else's trip: take theirs */A.setS(A.norm(data));for(const id of Object.keys(data.days||{}))base[id]=cl(data.days[id]);saveB()}
+    else{applyRemote("",data,false);A.setS(A.norm(A.S()))}ls.set(A.KEY,J(A.S()));A.changed();flush()}
+   else await persistAll()}
+  catch(e){A.status("offline")}connect();return true}
+ addEventListener("online",()=>{flush();if(!es||es.readyState===2)connect()});
+ setInterval(()=>{if(pend.size)flush()},30000);
+ return{persist,persistAll,connect,close,flush,boot,mergeDay,pending:()=>pend.size,forget:()=>{pend.clear();base={};saveP();saveB()}}}
+/* ===================== v28: cloud backup for every trip, offline-safe sync, restore on a new phone ===================== */
+var SYN;
+function syn(){return SYN||(SYN=makeSync({ls,KEY,TKEY,S:()=>S,setS:v=>{S=v},norm,tripId:()=>tripId,url:p=>tripUrl(p),status:s=>setStatus(s),changed:()=>{try{softRender()}catch(e){}},autoStart:()=>autoCloud()}))}
+function hasContent(){return!!(S&&(S.trip?.name||Object.keys(S.days||{}).length||Object.values(S.pack||{}).flat().length||(S.budget?.exp||[]).length))}
+/* every trip quietly backs up to the cloud, so a cleared phone or a new Home Screen app never loses it */
+function autoCloud(){if(!DB_URL||tripId||!hasContent())return false;tripId=uid()+uid()+uid();ls.set(TKEY,tripId);ls.set("pdp.auto","1");
+ history.replaceState(null,"",location.pathname+"?trip="+tripId+location.hash);syn().persistAll();syn().connect();try{renderShare()}catch(e){}return true}
+function syncBoot(){try{navigator.storage?.persist?.()}catch(e){}
+ if(tripId){syn().boot();return}setStatus("local");if(hasContent())setTimeout(autoCloud,400)}
+persist=function(path){syn().persist(path)};
+persistAll=function(){return syn().persistAll()};
+connect=function(){syn().connect()};
+leaveShare=function(){syn().close();syn().forget();tripId="";ls.del(TKEY);ls.del("pdp.auto");history.replaceState(null,"",location.pathname+location.hash);setStatus("local");renderHome()};
+setStatus=function(s){const el=$("liveDot");if(!el)return;const solo=S.trip.party.length<2||ls.get("pdp.auto")==="1"&&!ls.get("pdp.shared");
+ el.className="live"+(s==="live"?"":" off");el.textContent={live:solo?"Backed up":"Live with your crew",local:"Just this phone",offline:SYN&&SYN.pending()?"Offline · changes saved here, will sync":"Offline",connecting:"Connecting…",syncing:"Saving…"}[s]||""};
+{const _rs=renderShare;renderShare=function(){_rs.apply(this,arguments);const l=document.querySelector('#shareBox label[for="shareUrl"]');if(l)l.innerHTML="Anyone with this link can plan with you. It also brings this trip to a new phone or your Home Screen app."}}
+document.addEventListener("click",e=>{if(e.target.closest('[data-act="copy"],[data-act="nativeShare"]'))ls.set("pdp.shared","1")},true);
+
+/* ---- restore: open the trip link, or paste it ---- */
+function tripFromText(t){const m=String(t||"").match(/[?&]trip=([a-z0-9]{8,40})/i)||String(t||"").trim().match(/^([a-z0-9]{12,40})$/i);return m?m[1]:""}
+async function restoreTrip(id){if(!id){toast("That doesn't look like a trip link. Copy it from Menu › Your crew on the other phone.");return}
+ try{const r=await fetch(`${DB_URL.replace(/\/$/,"")}/trips/${id}.json`);const d=await r.json();if(!d||!d.trip){toast("Couldn't find that trip. Check the link and try again.");return}
+  tripId=id;ls.set(TKEY,id);syn().forget();S=norm(d);ls.set(KEY,JSON.stringify(S));history.replaceState(null,"",location.pathname+"?trip="+id);
+  $("welcome").classList.remove("on");syn().boot();renderAll();show("home");toast(`Welcome back! ${esc(S.trip.name||"Your trip")} is here.`)}
+ catch(e){toast("No signal right now. Try again when you're connected.")}}
+{const w=$("welcome")?.querySelector("div");if(w&&!$("wRestore"))w.insertAdjacentHTML("beforeend",`<button class="w2" id="wRestore">I already have a trip</button>`)}
+document.addEventListener("click",async e=>{if(!e.target.closest("#wRestore"))return;
+ let t="";try{t=await navigator.clipboard.readText()}catch(x){}
+ const id=tripFromText(t);if(id){restoreTrip(id);return}
+ const v=prompt("Paste your trip link. On your other phone or in Safari: Menu › Your crew › Copy.");if(v!=null)restoreTrip(tripFromText(v))});
+/* iPhone: the Home Screen app has its own storage, so carry the link over on the clipboard when they go to install */
+document.addEventListener("click",e=>{if(!e.target.closest("#installCard")||!tripId)return;try{navigator.clipboard.writeText(location.origin+location.pathname+"?trip="+tripId);toast("Trip link copied. After you add to Home Screen, open it and tap “I already have a trip”.")}catch(x){}},true);
+/* Home Screen app opened empty: offer the restore right away */
+try{const st=matchMedia("(display-mode: standalone)").matches||navigator.standalone;if(st&&!tripId&&!hasContent()&&$("welcome")){$("welcome").classList.add("on");$("wRestore")?.classList.add("w1b")}}catch(e){}
+/* ===================== v29: lock-screen alerts — calendar alarms for the day, Web Push for wait drops ===================== */
+/* ---------- the day's plan as calendar events with alarms (works on every phone, no signal needed) ---------- */
+const ICS_TZ=["BEGIN:VTIMEZONE","TZID:America/New_York","BEGIN:DAYLIGHT","TZOFFSETFROM:-0500","TZOFFSETTO:-0400","TZNAME:EDT","DTSTART:19700308T020000","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU","END:DAYLIGHT","BEGIN:STANDARD","TZOFFSETFROM:-0400","TZOFFSETTO:-0500","TZNAME:EST","DTSTART:19701101T020000","RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU","END:STANDARD","END:VTIMEZONE"];
+const icsEsc=s=>String(s||"").replace(/\\/g,"\\\\").replace(/[,;]/g,m=>"\\"+m).replace(/\n/g,"\\n");
+function dayIcs(d){const ds=d.date.replace(/-/g,""),stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+ const ev=[];for(const x of d.items.filter(i=>i.time&&!i.d).sort((a,b)=>a.time.localeCompare(b.time))){
+  const st=tdMins(x.time),en=st+tdLen(x),hm=m=>String(Math.floor(m/60)%24).padStart(2,"0")+String(m%60).padStart(2,"0")+"00";const mo=tdMO(x,d.park);
+  const al=(trig,txt)=>["BEGIN:VALARM",`TRIGGER:${trig}`,"ACTION:DISPLAY",`DESCRIPTION:${icsEsc(txt)}`,"END:VALARM"];
+  const alarms=x.ll?[...al("PT0M",`Lightning Lane window open: ${x.t}`)]:x.type==="brk"?[...al("PT0M",x.t)]:[...al("-PT10M",`Up next: ${x.t}`)];
+  if(mo)alarms.push(...al("-PT35M",`Order ahead now: ${mo.n} in the ${mo.a==="disney"?"Disney":"Universal"} app`));
+  ev.push("BEGIN:VEVENT",`UID:${x.id}-${ds}@parkdayplanner`,`DTSTAMP:${stamp}`,`DTSTART;TZID=America/New_York:${ds}T${hm(st)}`,`DTEND;TZID=America/New_York:${ds}T${hm(en)}`,
+   `SUMMARY:${icsEsc((x.ll?"LL · ":"")+x.t)}`,`LOCATION:${icsEsc(d.park)}`,`DESCRIPTION:${icsEsc([x.conf?"Confirmation "+x.conf:"","From your Park Day plan"].filter(Boolean).join(" · "))}`,...alarms,"END:VEVENT")}
+ return ev.length?["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Park Day Planner//EN","METHOD:PUBLISH",`X-WR-CALNAME:${icsEsc(d.park)} day`,...ICS_TZ,...ev,"END:VCALENDAR"].join("\r\n"):""}
+function dayIcsHref(d){const b=dayIcs(d);return b?URL.createObjectURL(new Blob([b],{type:"text/calendar"})):""}
+const BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+{const _rp=renderPlans;renderPlans=function(){_rp.apply(this,arguments);const d=S.days[sel];if(!d||!d.date)return;if(!MENU&&!renderPlans._m){renderPlans._m=1;loadMenus().then(()=>{if(view==="plans")renderPlans()})}const n=d.items.filter(i=>i.time&&!i.d).length;if(!n)return;
+ const h=[...document.querySelectorAll("#dayView h3, #dayView h2")].find(e=>/^Schedule/.test(e.textContent.trim()));const host=h||document.querySelector("#dayView .dayhead");if(!host||document.getElementById("calRow"))return;
+ host.insertAdjacentHTML("afterend",`<a class="calrow nf" id="calRow" href="${dayIcsHref(d)}" download="${esc(d.park.replace(/\W+/g,"-"))}-${d.date}.ics">${BELL}<span><b>Alerts on my lock screen</b><small>Adds ${n} timed plan${n>1?"s":""} to your calendar with reminders${d.items.some(x=>tdMO(x,d.park)&&x.time)?", plus an order-ahead nudge before mobile-order meals":""}</small></span></a>`)}}
+document.addEventListener("click",e=>{if(e.target.closest("#calRow"))setTimeout(()=>toast("Open the file and tap Add All. Your phone will remind you even with the app closed."),300)});
+
+/* ---------- Web Push: wait-drop alerts even when the app is closed ---------- */
+let PUSHKEY=null;fetch("data/push.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{PUSHKEY=j&&j.key||null}).catch(()=>{});
+const djb=s=>{let h=5381;for(const c of String(s))h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
+const b64u=s=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent),isStand=(()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone}catch(e){return false}})();
+const pushOn=()=>!!ls.get("pdp.pushId");
+const pushUrl=p=>`${DB_URL.replace(/\/$/,"")}/push/${ls.get("pdp.pushId")}${p?"/"+p:""}.json`;
+async function pushSubscribe(){if(!PUSHKEY)return toast("Lock-screen alerts aren't switched on for this app yet.");
+ if(isIOS&&!isStand)return toast("On iPhone, add Park Day to your Home Screen first (Share › Add to Home Screen), then turn this on from there.");
+ if(!("serviceWorker" in navigator)||!("PushManager" in window))return toast("This browser can't do lock-screen alerts. Try Chrome on Android, or the Home Screen app on iPhone.");
+ const perm=await Notification.requestPermission();if(perm!=="granted")return toast("Notifications are off for Park Day. Turn them on in your phone's Settings.");
+ try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(PUSHKEY)});
+  const id="p"+djb(sub.endpoint);ls.set("pdp.pushId",id);await fetch(pushUrl(""),{method:"PUT",body:JSON.stringify({sub:sub.toJSON(),max:WMAX,seen:Date.now(),me:me||""})});await pushSync();toast("Done. We'll buzz your phone when a ride you're watching gets short, even with the app closed.");renderAlertsCard()}
+ catch(e){toast("Couldn't turn on alerts. Check your signal and try again.")}}
+async function pushOff(){try{const reg=await navigator.serviceWorker.ready;(await reg.pushManager.getSubscription())?.unsubscribe()}catch(e){}try{await fetch(pushUrl(""),{method:"DELETE"})}catch(e){}ls.del("pdp.pushId");renderAlertsCard();toast("Lock-screen alerts are off.")}
+async function pushSync(){if(!pushOn())return;try{const cur=await (await fetch(pushUrl("watches"))).json()||{};const want={};
+ for(const [k,w] of Object.entries(WATCH)){const [park,name]=k.split("|");want["w"+djb(k)]={park,name,reopen:!!w.reopen}}
+ for(const k of Object.keys(cur))if(!want[k])await fetch(pushUrl("watches/"+k),{method:"DELETE"});
+ for(const [k,v] of Object.entries(want))if(!cur[k])await fetch(pushUrl("watches/"+k),{method:"PUT",body:JSON.stringify(v)});
+ await fetch(pushUrl(""),{method:"PATCH",body:JSON.stringify({max:WMAX,seen:Date.now()})})}catch(e){}}
+document.addEventListener("click",e=>{if(e.target.closest('[data-act="watch"],[data-wmax]'))setTimeout(()=>{pushSync();if(pushOn()&&e.target.closest('[data-act="watch"]')){const t=$("toast");if(t)t.innerHTML=t.innerHTML.replace(/ Keep this app open\./," We'll buzz your phone, even if the app is closed.")}},50)});
+if(pushOn())setTimeout(pushSync,3000);
+function renderAlertsCard(){const pg=$("mPageBody");if(!pg||$("mnTitle")?.textContent!=="Wait alerts")return;$("pushCard")?.remove();
+ const can=!!PUSHKEY;pg.insertAdjacentHTML("beforeend",`<div class="card" id="pushCard"><p class="mp"><b>Alerts when the app is closed</b><br>${pushOn()?"On for this phone. Rides you tap the bell on will buzz your lock screen when they're short.":can?(isIOS&&!isStand?"On iPhone this works from the Home Screen app. Add Park Day to your Home Screen, open it, then turn this on.":"Get a notification on your lock screen when a watched ride gets short or comes back up."):"Coming soon. Until then, keep the app open for wait alerts, and use “Alerts on my lock screen” on each day in Plans for timed reminders."}</p>${can?`<button class="nf ${pushOn()?"ghost":""}" id="pushBtn" style="width:100%;margin-top:10px">${pushOn()?"Turn off":"Turn on lock-screen alerts"}</button>`:""}</div>`)}
+document.addEventListener("click",e=>{if(e.target.closest('[data-mp="alerts"]'))setTimeout(renderAlertsCard,60);if(e.target.closest("#pushBtn"))pushOn()?pushOff():pushSubscribe()});
+/* ===================== v30: report a problem + automatic error log ===================== */
+const APPV="v30";
+const FB=p=>`${DB_URL.replace(/\/$/,"")}/${p}.json`;
+const ERRS=[];let ERRN=0;
+function ctx(){const d=S.days?.[sel];return{v:APPV,view,page:$("mnTitle")?.textContent||"",park:d?.park||"",day:d?.date||"",hash:location.hash,ua:navigator.userAgent.slice(0,160),w:innerWidth,h:innerHeight,stand:(()=>{try{return matchMedia("(display-mode: standalone)").matches||!!navigator.standalone}catch(e){return false}})(),online:navigator.onLine,trip:tripId?tripId.slice(0,6):"",at:new Date().toISOString()}}
+function logErr(msg,src){msg=String(msg||"").slice(0,300);if(!msg||/ResizeObserver|Script error\.?$/.test(msg))return;ERRS.push(msg);if(ERRS.length>5)ERRS.shift();
+ if(ERRN++>=6||!DB_URL||navigator.onLine===false)return;fetch(FB("errors"),{method:"POST",body:JSON.stringify({msg,src:String(src||"").slice(0,200),...ctx()})}).catch(()=>{})}
+addEventListener("error",e=>logErr(e.message,(e.filename||"").split("/").pop()+":"+e.lineno));
+addEventListener("unhandledrejection",e=>logErr("promise: "+(e.reason?.message||e.reason),""));
+/* the sheet */
+function fbSheet(kind){$("fbWrap")?.remove();document.body.insertAdjacentHTML("beforeend",`<div class="fbwrap on" id="fbWrap" role="dialog" aria-modal="true" aria-labelledby="fbT"><div class="fbsh"><div class="fbhd"><h2 id="fbT">Tell us what happened</h2><button class="fbx nf" id="fbX" aria-label="Close">×</button></div>
+ <div class="fbk" role="group" aria-label="What kind">${[["bug","Something broke"],["wrong","Wrong info"],["idea","Idea"]].map(([k,l])=>`<button class="nf" data-fbk="${k}" aria-pressed="${k===(kind||"bug")}">${l}</button>`).join("")}</div>
+ <label class="f" for="fbTxt">What were you doing, and what went wrong?</label><textarea id="fbTxt" rows="5" maxlength="2000" placeholder="e.g. Tapped Order on Pinocchio Village Haus and the Disney app didn't open"></textarea>
+ <label class="f" for="fbWho">Your name (optional)</label><input id="fbWho" maxlength="40" value="${esc(me||"")}">
+ <p class="fbnote">We'll also send which screen you're on, your phone model and any recent error, so we can find it fast. No passwords or payment info.</p>
+ <button id="fbSend" style="width:100%">Send</button></div></div>`);setTimeout(()=>$("fbTxt")?.focus(),60)}
+document.addEventListener("click",async e=>{const t=e.target;
+ if(t.closest("[data-fbopen]")){fbSheet(t.closest("[data-fbopen]").dataset.fbopen);return}
+ if(t.closest("#fbX")||t.id==="fbWrap"){$("fbWrap")?.remove();return}
+ const k=t.closest("[data-fbk]");if(k){document.querySelectorAll("[data-fbk]").forEach(b=>b.setAttribute("aria-pressed",b===k));return}
+ if(t.closest("#fbSend")){const txt=$("fbTxt").value.trim();if(!txt){$("fbTxt").focus();toast("Add a sentence about what happened");return}
+  const kind=document.querySelector('[data-fbk][aria-pressed="true"]')?.dataset.fbk||"bug";const body={kind,txt,who:$("fbWho").value.trim(),errs:ERRS.slice(),...ctx()};
+  const q=JSON.parse(ls.get("pdp.fbq")||"[]");q.push(body);ls.set("pdp.fbq",JSON.stringify(q));$("fbWrap")?.remove();await fbFlush();toast(navigator.onLine?"Thanks! We got it.":"Saved. It'll send when you have signal.")}});
+async function fbFlush(){const q=JSON.parse(ls.get("pdp.fbq")||"[]");if(!q.length||!DB_URL)return;const left=[];for(const b of q){try{const r=await fetch(FB("feedback"),{method:"POST",body:JSON.stringify(b)});if(!r.ok)throw 0}catch(e){left.push(b)}}ls.set("pdp.fbq",JSON.stringify(left))}
+addEventListener("online",fbFlush);setTimeout(fbFlush,5000);
+/* where to find it: top of Menu, and a quiet link on every Plans day */
+{const g=document.querySelector("#mMain .mgroup:last-of-type");if(g&&!document.querySelector('#mMain [data-fbopen]')){const h=g.querySelector("h3");h&&h.insertAdjacentHTML("afterend",`<button class="mrow nf" data-fbopen="bug"><span class="mic">${typeof mi==="function"&&typeof MI!=="undefined"&&MI.help?mi(MI.help):""}</span><span class="mtx"><b>Report a problem</b><small>Something broke or looks wrong?</small></span><i class="mchev">›</i></button>`)}}
+{const _rp=renderPlans;renderPlans=function(){_rp.apply(this,arguments);const v=$("dayView");if(v&&!v.querySelector(".fblink"))v.insertAdjacentHTML("beforeend",`<p class="fblink"><button class="nf" data-fbopen="wrong">Something wrong on this page? Tell us</button></p>`)}}
+/* ===================== v31: paste a confirmation → plans (dining, Lightning Lane, shows) ===================== */
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
+function imCatalog(){const L=[],seen=new Set(),add=(n,park,type)=>{const k=snorm(n).trim();if(k.length<5||seen.has(k+"|"+park))return;seen.add(k+"|"+park);L.push({n,park,type,k})};
+ for(const [p,P] of Object.entries(PARKS)){for(const n of P.r||[])add(n,p,"ride");for(const n of P.s||[])add(n,p,"show");for(const n of P.d||[])add(n,p,"dining");for(const n of P.f||[])add(n,p,"snack")}
+ for(const [n,r] of Object.entries(MENU?.r||{}))if(!/pick ?up$/i.test(n))add(n,r.park,/quick|counter|snack|kiosk|cart/i.test(r.style||"")?"snack":"dining");
+ return L.sort((a,b)=>b.k.length-a.k.length)}
+function imParse(raw){const text=String(raw||"").replace(/\u00a0/g," ");const low=text.toLowerCase().replace(/[’']/g,"");const cat=imCatalog();const yr=+(S.trip.date||today()).slice(0,4);
+ const dates=[],times=[];
+ for(const m of low.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?/g))dates.push({i:m.index,v:`${m[3]||yr}-${String(MON[m[1]]).padStart(2,"0")}-${m[2].padStart(2,"0")}`});
+ for(const m of low.matchAll(/\b(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})\b/g)){const y=m[3].length===2?"20"+m[3]:m[3];dates.push({i:m.index,v:`${y}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`})}
+ for(const m of low.matchAll(/\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s?m\b\.?/g)){let h=+m[1]%12;if(m[3]==="p")h+=12;times.push({i:m.index,v:`${String(h).padStart(2,"0")}:${m[2]||"00"}`})}
+ const conf=[...text.matchAll(/(?:confirmation|conf\.?|reservation)\s*(?:number|no\.?|#|code)?\s*[:#]?\s*(?=[A-Z0-9-]*\d)([A-Z0-9][A-Z0-9-]{4,})/gi)].map(m=>({i:m.index,v:m[1]}));
+ const party=[...low.matchAll(/(?:party (?:size|of)|guests?:?|people:?)\D{0,3}(\d{1,2})\b|\b(\d{1,2}) (?:guests|people|adults)/g)].map(m=>({i:m.index,v:m[1]||m[2]}));
+ const taken=[],hits=[],er=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+ for(const c of cat){const toks=c.k.split(" ").filter(Boolean);const re=new RegExp("(^|[^a-z0-9])"+toks.map(er).join("[^a-z0-9]+")+"(?=$|[^a-z0-9])","g");
+  for(const m of low.matchAll(re)){const i=m.index+m[1].length,j=m.index+m[0].length;if(taken.some(([a,b])=>i<b&&j>a))continue;taken.push([i,j]);hits.push({...c,i,e:j})}}
+ hits.sort((a,b)=>a.i-b.i);
+ const near=(arr,i,e,next)=>{let best=null,bd=1e9;for(const x of arr){if(next!=null&&x.i>=next)continue;const d=x.i>=e?x.i-e:x.i>=i?0:(i-x.i)*3;if(d<bd){bd=d;best=x}}return best};
+ const out=[];hits.forEach((h,k)=>{const nx=hits[k+1]?.i;const ctxs=low.slice(Math.max(0,h.i-80),nx??h.i+260);
+  const dd=near(dates,h.i,h.e,nx)||near(dates,h.i,h.e,null),tt=near(times,h.i,h.e,nx),cf=near(conf,h.i,h.e,nx),pp=near(party,h.i,h.e,nx);
+  const ll=/lightning lane|multi ?pass|single ?pass|return time|\bll\b|express/.test(ctxs)&&(h.type==="ride"||h.type==="show");
+  out.push({t:h.n,park:h.park,type:ll?"ride":h.type==="snack"&&/reservation|party|table/.test(ctxs)?"dining":h.type,date:dd?.v||"",time:tt?.v||"",ll,conf:[cf?.v,pp?`party of ${pp.v}`:""].filter(Boolean).join(" · ")})});
+ if(!out.length&&(times.length||conf.length)){const guess=text.split(/\n|·|\|/).map(l=>l.trim()).find(l=>l.length>=4&&l.length<=60&&!/\d{1,2}[:\/]\d|thank|confirm|reservation|date|time|party|guest|please|your|dear|hello|arrive|cancel/i.test(l))||"Dining reservation";
+  const d0=dates[0]?.v||"";out.push({t:guess,park:Object.values(S.days).find(d=>d.date===d0)?.park||"",type:"dining",date:d0,time:times[0]?.v||"",ll:false,conf:[conf[0]?.v,party[0]?`party of ${party[0].v}`:""].filter(Boolean).join(" · "),guess:true})}
+ const seen=new Set();return out.filter(x=>{const k=x.t+"|"+x.date;if(seen.has(k))return false;seen.add(k);return true})}
+function imDayFor(x){const L=Object.values(S.days);return L.find(d=>d.date===x.date&&d.park===x.park)||L.find(d=>d.date===x.date)||(!x.date?S.days[sel]:null)}
+function imSheet(){$("imWrap")?.remove();document.body.insertAdjacentHTML("beforeend",`<div class="fbwrap on" id="imWrap" role="dialog" aria-modal="true" aria-labelledby="imT"><div class="fbsh"><div class="fbhd"><h2 id="imT">Paste a confirmation</h2><button class="fbx nf" id="imX" aria-label="Close">×</button></div>
+ <p class="fbnote" style="margin-top:0">Copy the text of a dining or Lightning Lane confirmation (email, text or the park app) and paste it here. We'll find the place, date, time and confirmation number.</p>
+ <textarea id="imTxt" rows="7" placeholder="e.g. Be Our Guest Restaurant · Friday, December 4, 2026 at 6:00 PM · Party of 5 · Confirmation 3541009876"></textarea>
+ <div class="row" style="gap:8px"><button class="ghost nf" id="imPaste" style="flex:1">Paste</button><button class="nf" id="imGo" style="flex:2">Find my plans</button></div><div id="imRes"></div></div></div>`);setTimeout(()=>$("imTxt")?.focus(),60)}
+function imRender(L){const box=$("imRes");if(!L.length){box.innerHTML=`<p class="fbnote" style="margin-top:12px"><b>Couldn't find a restaurant or ride in that text.</b> Make sure the place name is included, or add it with + instead.</p>`;return}
+ box.innerHTML=`<div class="imlist">${L.map((x,i)=>{const d=imDayFor(x);return`<label class="imrow"><input type="checkbox" data-im="${i}" checked><span>${x.guess?`<input class="imname" data-imname="${i}" value="${esc(x.t)}" aria-label="Place name">`:`<b>${esc(x.t)}</b>`}<small>${esc([x.ll?"Lightning Lane":TYPES[x.type]?.n,x.date?fmtDate(x.date):"no date found",x.time?fmtTime(x.time)+" "+ampm(x.time):"no time",x.conf].filter(Boolean).join(" · "))}</small><small class="${d?"":"imnew"}">${d?`Goes on your ${esc(d.park)} day`:x.date?`New ${esc(x.park)} day on ${esc(fmtDate(x.date))}`:"Goes on the day you're viewing"}</small></span></label>`}).join("")}</div><button class="nf" id="imAdd" style="width:100%;margin-top:12px">Add ${L.length} to my plans</button>`;box._L=L}
+document.addEventListener("click",async e=>{const t=e.target;
+ if(t.closest("[data-imopen]")){if(!MENU)loadMenus();imSheet();return}
+ if(t.closest("#imX")||t.id==="imWrap"){$("imWrap")?.remove();return}
+ if(t.closest("#imPaste")){try{$("imTxt").value=await navigator.clipboard.readText()}catch(x){toast("Long-press the box and tap Paste")}return}
+ if(t.closest("#imGo")){if(!MENU)await loadMenus();imRender(imParse($("imTxt").value));return}
+ if(t.closest("#imAdd")){const L=$("imRes")._L||[];const pick=[...document.querySelectorAll("[data-im]")].filter(c=>c.checked).map(c=>L[+c.dataset.im]);document.querySelectorAll("[data-imname]").forEach(i=>{const x=L[+i.dataset.imname];if(x)x.t=i.value.trim()||x.t});let n=0,last="";
+  for(const x of pick){let d=imDayFor(x);if(!d){if(!x.date)continue;addDay();d=S.days[sel];if(x.park)d.park=x.park;d.date=x.date}
+   const dup=d.items.find(i=>nk(i.t)===nk(x.t));if(dup){Object.assign(dup,{time:x.time||dup.time,ll:x.ll||dup.ll,conf:x.conf||dup.conf});}else d.items.push(it(x.t,x.type,{time:x.time,ll:x.ll,conf:x.conf}));persist("days/"+d.id);n++;last=d.id}
+  $("imWrap")?.remove();if(last){sel=last;ls.set(SKEY,sel)}show("plans");renderPlans();renderHome();toast(n?`Added ${n} plan${n>1?"s":""} from your confirmation.`:"Nothing added.")}});
+/* entry points: every Plans day, and Menu › Booking dates */
+{const _rp=renderPlans;renderPlans=function(){_rp.apply(this,arguments);const v=$("dayView"),c=$("calRow");if(v&&S.days[sel]&&!$("imRow")){const h=`<button class="calrow nf" id="imRow" data-imopen="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg><span><b>Already booked something?</b><small>Paste a dining or Lightning Lane confirmation</small></span></button>`;
+ if(c)c.insertAdjacentHTML("afterend",h);else{const hd=[...v.querySelectorAll("h3,h2")].find(e=>/^Schedule/.test(e.textContent.trim()));(hd||v.querySelector(".dayhead"))?.insertAdjacentHTML("afterend",h)}}}}
+document.addEventListener("click",e=>{if(e.target.closest('[data-mp="book"]'))setTimeout(()=>{const b=$("mPageBody");if(b&&!b.querySelector("[data-imopen]"))b.insertAdjacentHTML("beforeend",`<button class="calrow nf" data-imopen="1" style="width:100%;margin-top:12px"><span><b>Already booked?</b><small>Paste the confirmation and it lands on the right day</small></span></button>`)},80)});
+/* ===================== v32: walk there, splitting up, characters, show-viewing tips, day recap ===================== */
+/* ---------- walking directions to a ride or restaurant ---------- */
+
+function walkHref(ll){const [a,b]=ll;return /iP(hone|ad|od)|Mac/.test(navigator.userAgent)?`https://maps.apple.com/?daddr=${a},${b}&dirflg=w`:`https://www.google.com/maps/dir/?api=1&destination=${a},${b}&travelmode=walking`}
+const WALK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8"/><path d="m9 21 2.5-6 2.5 2v4M8 12l2-4 3.5 1 2 3 2.5 1M11.5 15 10 9"/></svg>';
+
+/* ---------- who's going (for splitting up) ---------- */
+let WHO=[];
+function whoRow(item){WHO=Array.isArray(item?.who)?item.who.slice():[];const P=S.trip.party;if(P.length<2)return"";
+ return`<div id="shWho" class="whorow"><span class="lab">Who's going</span><div class="whochips"><button class="nf" data-who="*" aria-pressed="${!WHO.length}">Everyone</button>${P.map(n=>`<button class="nf" data-who="${esc(n)}" aria-pressed="${WHO.includes(n)}">${esc(n)}</button>`).join("")}</div></div>`}
+function whoPaint(){document.querySelectorAll("#shWho [data-who]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.who==="*"?!WHO.length:WHO.includes(b.dataset.who)))}
+document.addEventListener("click",e=>{const b=e.target.closest("#shWho [data-who]");if(!b)return;const n=b.dataset.who;if(n==="*")WHO=[];else{WHO=WHO.includes(n)?WHO.filter(x=>x!==n):[...WHO,n];if(WHO.length===S.trip.party.length)WHO=[]}whoPaint()});
+{const _os=openSheet;openSheet=function(item){_os.apply(this,arguments);$("shWho")?.remove();$("shWalk")?.remove();const html=whoRow(item);const anchor=$("shDayRow");if(html&&anchor)anchor.insertAdjacentHTML("beforebegin",html);
+ if(item){const go=()=>{const ll=locFor(S.days[sel]?.park,item.t);if(ll&&!$("shWalk")){const host=$("shMenuRow")||$("shDel").parentElement;host.insertAdjacentHTML("beforebegin",`<a class="walkbtn nf" id="shWalk" href="${walkHref(ll)}" target="_blank" rel="noopener">${WALK}<span>Walk there</span></a>`)}};if(LOCS)go();else loadData().then(go)}}}
+let WHOPRE=null;
+document.addEventListener("click",e=>{if(!e.target.closest("#shSave"))return;const d=S.days[sel];if(!d)return;WHOPRE={day:d.id,ids:new Set(d.items.map(i=>i.id)),edit:sh.edit?.id,who:WHO.slice()}},true);
+document.addEventListener("click",e=>{if(!e.target.closest("#shSave")||!WHOPRE)return;const P=WHOPRE;WHOPRE=null;setTimeout(()=>{const all=Object.values(S.days).flatMap(d=>d.items.map(i=>[d,i]));
+ const hit=P.edit?all.find(([,i])=>i.id===P.edit):all.find(([d,i])=>d.id===P.day&&!P.ids.has(i.id));if(!hit)return;const [d,x]=hit;const was=J0(x.who);if(P.who.length)x.who=P.who;else delete x.who;if(was!==J0(x.who)){persist("days/"+d.id);renderPlans();renderHome()}},0)});
+const J0=x=>JSON.stringify(x??null);
+/* show who's going on the plan and the Today card */
+{const _rp=renderPlans;renderPlans=function(){_rp.apply(this,arguments);const d=S.days[sel];if(!d)return;
+ document.querySelectorAll("#dayView .ev").forEach(ev=>{const id=ev.querySelector("[data-id]")?.dataset.id,x=d.items.find(i=>i.id===id);if(!x?.who?.length)return;const b=ev.querySelector(".badges")||ev.querySelector(".tt");if(b&&!ev.querySelector(".whob"))b.insertAdjacentHTML(b.classList.contains("badges")?"afterbegin":"afterend",`<span class="whob">${esc(x.who.join(" & "))}</span>`)})}}
+{const _rt=renderToday;renderToday=function(){_rt.apply(this,arguments);const td=Object.values(S.days).find(d=>d.date===today());if(!td)return;
+ document.querySelectorAll("#todayBox .tnx").forEach(r=>{const id=r.querySelector("[data-tdone]")?.dataset.tdone,x=td.items.find(i=>i.id===id);if(!x)return;
+  if(x.who?.length){const i=r.querySelector("i");i&&i.insertAdjacentHTML("beforeend",` · ${esc(x.who.join(" & "))}`)}
+  const ll=locFor(td.park,x.t);if(ll&&!r.querySelector(".twalk"))r.querySelector("[data-tdone]")?.insertAdjacentHTML("beforebegin",`<a class="twalk nf" href="${walkHref(ll)}" target="_blank" rel="noopener" aria-label="Walk to ${esc(x.t)}">${WALK}</a>`)})}}
+/* meet-up spot */
+function meetSheet(){$("muWrap")?.remove();const d=S.days[sel];if(!d)return;const now=new Date(),t=d.date===today()?`${String((now.getHours()+1)%24).padStart(2,"0")}:00`:"";
+ document.body.insertAdjacentHTML("beforeend",`<div class="fbwrap on" id="muWrap" role="dialog" aria-modal="true" aria-labelledby="muT"><div class="fbsh"><div class="fbhd"><h2 id="muT">Meet back up</h2><button class="fbx nf" id="muX" aria-label="Close">×</button></div>
+ <p class="fbnote" style="margin-top:0">Splitting up? Pick where and when everyone finds each other again. It goes on the plan for the whole crew.</p>
+ <label class="f" for="muWhere">Where</label><input id="muWhere" maxlength="60" placeholder="e.g. In front of the castle, by the Partners statue">
+ <div class="musugg">${["Partners statue","Main entrance","First Aid","Baby Care Center","Where we parked the stroller"].map(s=>`<button class="nf" data-mu="${s}">${s}</button>`).join("")}</div>
+ <label class="f" for="muTime">When</label><input id="muTime" type="time" value="${t}">
+ <button id="muSave" style="width:100%;margin-top:14px">Add meet-up</button></div></div>`)}
+document.addEventListener("click",e=>{const t=e.target;if(t.closest("[data-meetopen]")){meetSheet();return}if(t.closest("#muX")||t.id==="muWrap"){$("muWrap")?.remove();return}
+ const s=t.closest("[data-mu]");if(s){$("muWhere").value=s.dataset.mu;return}
+ if(t.closest("#muSave")){const d=S.days[sel],w=$("muWhere").value.trim();if(!w){$("muWhere").focus();return}d.items.push(it("Meet up: "+w,"other",{time:$("muTime").value}));persist("days/"+d.id);$("muWrap").remove();renderPlans();renderHome();toast("Meet-up added for the whole crew.")}});
+{const _rp=renderPlans;renderPlans=function(){_rp.apply(this,arguments);if(!S.days[sel]||$("muRow")||S.trip.party.length<2)return;const a=$("imRow")||$("calRow");a?.insertAdjacentHTML("afterend",`<button class="calrow nf" id="muRow" data-meetopen="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span><b>Splitting up?</b><small>Set a meet-up spot and time, and tag who's doing what</small></span></button>`)}}
+
+/* ---------- characters + where to watch the big shows ---------- */
+const CHAR_RE=/\b(meet|greet|character|fairytale hall|princess|royal sommerhus|photo with|character spot)\b/i;
+const VIEW_TIPS=[[/starlight/i,"Runs from Main Street to Frontierland. Liberty Square and Frontierland are calmer; Main Street fills an hour or more ahead."],
+ [/festival of fantasy/i,"Starts in Frontierland and ends on Main Street. Frontierland and Liberty Square have the most room for little ones."],
+ [/happily ever after/i,"Main Street has the castle projections but packs early. For more space with kids, watch from Fantasyland behind the castle."],
+ [/luminous/i,"Over World Showcase Lagoon. Japan, the Italy Isola and Germany are favorite spots; find one at least 30 minutes early."],
+ [/fantasmic/i,"Get there about 60 minutes early for better seats, or book a Fantasmic! dining package for reserved seating."]];
+{const _rs=renderShows;renderShows=function(){_rs.apply(this,arguments);const p=W.park,box=$("wShows");if(!box)return;
+ box.querySelectorAll(".srow").forEach(r=>{const n=r.querySelector("span")?.childNodes[0]?.textContent||"";const tip=VIEW_TIPS.find(([re])=>re.test(n));if(tip&&!r.nextElementSibling?.classList.contains("vtip"))r.insertAdjacentHTML("afterend",`<div class="vtip"><b>Where to watch</b> ${esc(tip[1])}</div>`)});
+ const L=(W.live[p]||[]).filter(x=>CHAR_RE.test(x.name));const S2=((W.shows||{})[p]||[]).filter(x=>CHAR_RE.test(x.name));
+ if(!L.length&&!S2.length)return;const mine=new Set(Object.values(S.days).filter(d=>d.park===p).flatMap(d=>d.items.map(i=>nk(i.t))));
+ const rows=[...L.map(x=>({n:x.name,w:x.status==="OPERATING"?(x.wait!=null?x.wait+" min":"Open"):x.status==="DOWN"?"Paused":"Closed",open:x.status==="OPERATING"})),...S2.map(x=>({n:x.name,w:x.times.length?fmtST(x.times.find(t=>Date.parse(t)>Date.now())||x.times.at(-1)):"",open:true}))].sort((a,b)=>b.open-a.open);
+ box.insertAdjacentHTML("afterbegin",`<div class="card chcard"><div class="sec" style="margin:0 0 6px"><h3 style="margin:0">Characters</h3><span class="lab">${rows.filter(r=>r.open).length} meeting now</span></div>${rows.map(r=>`<div class="srow"><div class="st chw ${r.open?"":"off"}">${esc(r.w)}</div><span>${esc(r.n)}</span>${mine.has(nk(r.n))?`<span class="lab">Planned</span>`:`<button class="ghost nf" data-act="wAdd" data-type="show" data-name="${esc(r.n)}" style="min-height:38px;padding:0 12px;font-size:14px">+ Plan</button>`}</div>`).join("")}</div>`)}}
+
+
+/* ---------- day recap: a shareable picture of the day ---------- */
+async function recapImage(d,photo){const W0=1080,H0=1350,c=document.createElement("canvas");c.width=W0;c.height=H0;const g=c.getContext("2d");const P=PARKS[d.park]||{c:"#5E5B66"};
+ g.fillStyle=P.c;g.fillRect(0,0,W0,H0);
+ const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+ let top=0;if(photo){const ph=await img(photo);if(ph){const h=620,s=Math.max(W0/ph.width,h/ph.height);g.save();g.beginPath();g.rect(0,0,W0,h);g.clip();g.drawImage(ph,(W0-ph.width*s)/2,(h-ph.height*s)/2,ph.width*s,ph.height*s);g.restore();top=h}}
+ if(!top&&typeof parkArt==="function"){const svg=parkArt(d.park).replace(/^<svg/,'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"');const a=await img("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg));if(a)g.drawImage(a,W0-660,40,640,480);top=420}
+ const done=d.items.filter(x=>x.d),cnt=t=>done.filter(x=>x.type===t).length;
+ g.fillStyle="rgba(0,0,0,.18)";g.fillRect(0,top,W0,H0-top);g.fillStyle="#fff";g.textBaseline="top";
+ const F=(w,s)=>`${w} ${s}px system-ui,-apple-system,Segoe UI,sans-serif`;
+ g.font=F(700,34);g.globalAlpha=.85;g.fillText((d.date?new Date(d.date+"T12:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}):"").toUpperCase(),64,top+56);g.globalAlpha=1;
+ g.font=F(900,92);g.fillText(d.park,64,top+100);
+ g.font=F(600,40);const stats=[[cnt("ride"),"ride"],[cnt("show"),"show"],[cnt("dining"),"meal"],[cnt("snack"),"snack"]].filter(([n])=>n).map(([n,w])=>`${n} ${w}${n>1?"s":""}`).join("  ·  ")||`${done.length} done`;g.fillText(stats,64,top+212);
+ g.font=F(600,38);let y=top+300;for(const x of done.slice(0,Math.floor((H0-top-420)/58))){g.fillText("✓  "+x.t.slice(0,40),64,y);y+=58}
+ if(done.length>Math.floor((H0-top-420)/58)){g.globalAlpha=.8;g.fillText(`+ ${done.length-Math.floor((H0-top-420)/58)} more`,64,y);g.globalAlpha=1}
+ g.font=F(700,32);g.globalAlpha=.9;g.fillText(S.trip.party.length?S.trip.party.join(" · "):"",64,H0-140);g.font=F(600,28);g.globalAlpha=.75;g.fillText("Planned with Park Day · @homemakingtriptaking",64,H0-84);g.globalAlpha=1;
+ return await new Promise(r=>c.toBlob(r,"image/png"))}
+async function shareRecap(d,photo){const b=await recapImage(d,photo);if(!b)return toast("Couldn't make the picture.");const f=new File([b],`${d.park.replace(/\W+/g,"-")}-${d.date||"day"}.png`,{type:"image/png"});
+ try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:`Our ${d.park} day`});return}}catch(e){if(e.name==="AbortError")return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();toast("Saved the recap picture.")}
+function recapSheet(id){const d=S.days[id];if(!d)return;$("rcWrap")?.remove();
+ document.body.insertAdjacentHTML("beforeend",`<div class="fbwrap on" id="rcWrap" role="dialog" aria-modal="true" aria-labelledby="rcT"><div class="fbsh"><div class="fbhd"><h2 id="rcT">Share your ${esc(d.park)} day</h2><button class="fbx nf" id="rcX" aria-label="Close">×</button></div>
+ <p class="fbnote" style="margin-top:0">A picture of everything you checked off today, ready for your story or the family chat.</p>
+ <div class="rcprev" id="rcPrev">Making your picture…</div>
+ <label class="ghost walkbtn" style="justify-content:center;margin-top:10px"><input type="file" accept="image/*" id="rcPhoto" hidden><span>Add a photo from today</span></label>
+ <button id="rcShare" style="width:100%;margin-top:10px">Share</button></div></div>`);$("rcWrap").dataset.day=id;rcPaint()}
+let RCPHOTO=null;async function rcPaint(){const d=S.days[$("rcWrap")?.dataset.day];if(!d)return;const b=await recapImage(d,RCPHOTO);if(b&&$("rcPrev"))$("rcPrev").innerHTML=`<img src="${URL.createObjectURL(b)}" alt="Recap picture of the ${esc(d.park)} day">`}
+document.addEventListener("change",e=>{if(e.target.id!=="rcPhoto")return;const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{RCPHOTO=r.result;rcPaint()};r.readAsDataURL(f)});
+document.addEventListener("click",e=>{const t=e.target;const o=t.closest("[data-recap]");if(o){RCPHOTO=null;recapSheet(o.dataset.recap);return}if(t.closest("#rcX")||t.id==="rcWrap"){$("rcWrap")?.remove();return}
+ if(t.closest("#rcShare")){shareRecap(S.days[$("rcWrap").dataset.day],RCPHOTO)}});
+/* offer it once something's checked off: Today card, and past days in Plans */
+{const _rt=renderToday;renderToday=function(){_rt.apply(this,arguments);const td=Object.values(S.days).find(d=>d.date===today());if(!td||!td.items.some(x=>x.d))return;const b=document.querySelector("#todayBox .tbtns");if(b&&!b.querySelector("[data-recap]")&&new Date().getHours()>=15)b.insertAdjacentHTML("afterend",`<button class="trecap nf" data-recap="${esc(td.id)}">Share today's recap</button>`)}}
+{const _rp=renderPlans;renderPlans=function(){_rp.apply(this,arguments);const d=S.days[sel];if(!d||!d.items.some(x=>x.d)||!d.date||d.date>today()||$("rcRow"))return;($("muRow")||$("imRow")||$("calRow"))?.insertAdjacentHTML("afterend",`<button class="calrow nf" id="rcRow" data-recap="${esc(d.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span><b>Share this day</b><small>A recap picture of everything you did</small></span></button>`)}}
+/* the day's tools sit in one tidy row instead of four stacked cards */
+{const _rp=renderPlans;renderPlans=function(){_rp.apply(this,arguments);const rows=["calRow","imRow","muRow","rcRow"].map(i=>$(i)).filter(Boolean);if(!rows.length||$("dayTools"))return;
+ const box=document.createElement("div");box.id="dayTools";box.className="daytools";const sec=rows[0].closest(".sec")||rows[0].parentElement.closest(".sec");if(sec&&sec.closest("#dayView"))sec.before(box);else rows[0].before(box);for(const r of rows){const s=r.querySelector("small");if(s)r.setAttribute("aria-label",r.querySelector("b").textContent+". "+s.textContent);r.title=s?.textContent||"";box.append(r)}}}
+addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".fbwrap").forEach(w=>w.remove())});
 }
 </script>
 </body>

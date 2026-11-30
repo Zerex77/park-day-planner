@@ -1,0 +1,37 @@
+name: Phone alerts
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # each run watches for 14 minutes, checking every 2
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alerts
+  cancel-in-progress: false
+
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pywebpush
+      - name: Watch rides and send alerts
+        env:
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+        run: python3 scripts/alerts.py
+      - name: Publish alerts key
+        run: |
+          git config user.name "park-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/push.json 2>/dev/null || exit 0
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Turn on phone alerts"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
