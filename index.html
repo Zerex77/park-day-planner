@@ -919,6 +919,34 @@ button.calrow{width:100%;text-align:left;border:0}
 .musugg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
 .musugg button{min-height:36px!important;padding:0 12px!important;background:var(--surface)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--hair);font:600 13px var(--text)}
 #muWrap input{width:100%;box-sizing:border-box;font:500 16px var(--text)}
+/* v34 guided setup */
+.wzwrap{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;justify-content:center}
+.wzsh{width:min(560px,100%);display:flex;flex-direction:column;height:100dvh;padding:calc(10px + env(safe-area-inset-top)) 18px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box}
+.wzhd{display:flex;align-items:center;justify-content:space-between;min-height:48px}
+.wzdots{display:flex;gap:6px}.wzdots i{width:28px;height:6px;border-radius:3px;background:var(--hair)}.wzdots i.on{background:var(--ink)}
+#wzBody{flex:1;overflow:auto;padding:6px 0 16px}
+#wzBody h2{font:800 30px/1.1 var(--display);margin:8px 0 6px}
+.wzlead{font:500 15px/1.4 var(--text);color:var(--soft);margin:0 0 18px}
+#wzBody input:not([type=number]){width:100%;box-sizing:border-box;font:500 17px var(--text);min-height:48px;margin:4px 0 14px}
+.wzrow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.wzstep{display:flex;align-items:center;gap:4px;margin:4px 0 14px}
+.wzstep button{width:44px;height:48px;min-height:48px!important;padding:0!important;font:700 22px var(--text);background:var(--surface)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--hair)}
+.wzstep b{min-width:34px;text-align:center;font:800 22px var(--text)}
+.wzseg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.wzseg button{flex:1 1 auto;min-height:44px!important;padding:0 12px!important;background:var(--surface)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--hair);font:600 14px var(--text)}
+.wzseg button[aria-pressed="true"]{background:var(--ink)!important;color:var(--surface)!important}
+.wzday{margin-bottom:16px}.wzday>b{display:block;font:750 16px var(--text);margin-bottom:6px}
+.wzparks{display:flex;gap:8px;overflow-x:auto;margin:0 -18px;padding:2px 18px 6px;scrollbar-width:none}.wzparks::-webkit-scrollbar{display:none}
+.wzpk{flex:none;width:104px;padding:0!important;border-radius:16px;overflow:hidden;background:var(--surface)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--hair);display:flex;flex-direction:column;text-align:left;min-height:0!important}
+.wzpk .wzart{display:block;height:64px;background:var(--pc)}.wzpk .wzart svg{width:100%;height:100%;display:block}
+.wzpk>span:last-child{padding:6px 8px 8px;font:650 12px/1.25 var(--text);min-height:32px}
+.wzpk[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.wzp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--hair)}
+.wzp input[data-wzcn]{flex:1 1 140px;margin:0!important}
+.wzp .hin input{width:64px;min-height:44px;text-align:center;font:700 16px var(--text)}
+.wzrm{width:40px;height:40px;min-height:40px!important;padding:0!important;border-radius:50%;background:none!important;color:var(--soft)!important;font-size:22px}
+.wzft{display:flex;gap:10px;padding-top:10px}.wzft button{flex:1;min-height:52px}#wzNext{flex:2}
+.askSunny{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;padding:0 18px;border-radius:999px;background:var(--sun);color:#1B1A1F!important;font:700 15px var(--text);text-decoration:none}
 </style>
 </head>
 <body data-view="home" data-dir="fwd" data-scene="default">
@@ -2823,6 +2851,51 @@ function placeSheet(n,park){$("plWrap")?.remove();const ll=typeof locFor==="func
 document.addEventListener("click",e=>{const t=e.target;const b=t.closest("#dList [data-place]");if(b){placeSheet(b.dataset.place,W.park);return}
  if(t.closest("#plX")||t.id==="plWrap"){$("plWrap")?.remove();return}
  if(t.closest("#plAdd")||t.closest('#plWrap [data-fbopen]'))setTimeout(()=>$("plWrap")?.remove(),50)});
+/* ===================== v34: guided trip setup — name & dates → parks per day → crew → straight into Plans ===================== */
+const WZ={step:0,name:"",start:"",n:3,stay:"disney",parks:[],crew:[]};
+const WZ_DEF=["Magic Kingdom","EPCOT","Hollywood Studios","Animal Kingdom","Universal Studios","Islands of Adventure","Epic Universe"];
+const WZ_SHORT={"Magic Kingdom":"Magic Kingdom","EPCOT":"EPCOT","Hollywood Studios":"Hollywood Studios","Animal Kingdom":"Animal Kingdom","Universal Studios":"Universal Studios","Islands of Adventure":"Islands of Adventure","Epic Universe":"Epic Universe","Volcano Bay":"Volcano Bay"};
+function wzOpen(){const t=S.trip;WZ.step=0;WZ.name=t.name&&t.name!=="Our trip"?t.name:"";WZ.start=t.date||"";WZ.n=Math.max(1,Math.min(10,Object.keys(S.days).length||3));WZ.stay=t.stay||"disney";
+ const ds=daysSorted();WZ.parks=ds.length?ds.map(d=>d.park):[];WZ.crew=t.party.length?t.party.map(n=>({n,kid:typeof isKid==="function"?isKid(n):!!t.h?.[n],h:t.h?.[n]||""})):[{n:me||"",kid:false,h:""}];
+ $("wzWrap")?.remove();document.body.insertAdjacentHTML("beforeend",`<div class="wzwrap" id="wzWrap" role="dialog" aria-modal="true" aria-labelledby="wzT"><div class="wzsh"><div class="wzhd"><div class="wzdots" aria-hidden="true"><i></i><i></i><i></i></div><button class="fbx nf" id="wzX" aria-label="Close setup">×</button></div><div id="wzBody"></div><div class="wzft"><button class="ghost nf" id="wzBack">Back</button><button class="nf" id="wzNext">Next</button></div></div></div>`);wzPaint()}
+function wzDates(){return Array.from({length:WZ.n},(_,i)=>WZ.start?addDays(WZ.start,i):"")}
+function wzPaint(){const b=$("wzBody");if(!b)return;document.querySelectorAll(".wzdots i").forEach((d,i)=>d.classList.toggle("on",i<=WZ.step));
+ $("wzBack").style.visibility=WZ.step?"visible":"hidden";$("wzNext").textContent=WZ.step===2?"Build my plan":"Next";
+ if(WZ.step===0)b.innerHTML=`<h2 id="wzT">Let's plan your trip</h2><p class="wzlead">Three quick steps, then you're in your plan.</p>
+  <label class="f" for="wzName">Trip name</label><input id="wzName" maxlength="40" placeholder="e.g. Elam Family Weekend" value="${esc(WZ.name)}">
+  <div class="wzrow"><div><label class="f" for="wzStart">First park day</label><input id="wzStart" type="date" value="${esc(WZ.start)}" min="${today()}"></div>
+  <div><span class="f" id="wzNL">Park days</span><div class="wzstep" role="group" aria-labelledby="wzNL"><button class="nf" data-wzn="-1" aria-label="Fewer days">−</button><b id="wzN" aria-live="polite">${WZ.n}</b><button class="nf" data-wzn="1" aria-label="More days">+</button></div></div></div>
+  <span class="f">Where are you staying?</span><div class="wzseg" role="group">${[["disney","Disney hotel"],["universal","Universal hotel"],["offsite","Somewhere else"]].map(([k,l])=>`<button class="nf" data-wzstay="${k}" aria-pressed="${WZ.stay===k}">${l}</button>`).join("")}</div>`;
+ if(WZ.step===1){const D=wzDates();while(WZ.parks.length<WZ.n)WZ.parks.push(WZ_DEF[WZ.parks.length%(WZ.stay==="universal"?3:4)+(WZ.stay==="universal"?4:0)]);
+  b.innerHTML=`<h2 id="wzT">Which park each day?</h2><p class="wzlead">Tap a park for each day. You can change it any time.</p>${D.map((d,i)=>`<div class="wzday"><b>${d?esc(fmtDate(d,{weekday:"short",month:"short",day:"numeric"})):`Day ${i+1}`}</b><div class="wzparks" role="group" aria-label="Park for day ${i+1}">${Object.keys(PARKS).map(p=>`<button class="wzpk nf" data-wzpark="${i}" data-p="${esc(p)}" aria-pressed="${WZ.parks[i]===p}" style="--pc:${PARKS[p].c}"><span class="wzart">${typeof parkArt==="function"?parkArt(p):""}</span><span>${esc(WZ_SHORT[p]||p)}</span></button>`).join("")}</div></div>`).join("")}`;
+  setTimeout(()=>document.querySelectorAll(".wzparks").forEach(r=>r.querySelector('[aria-pressed="true"]')?.scrollIntoView({inline:"center",block:"nearest"})),30)}
+ if(WZ.step===2)b.innerHTML=`<h2 id="wzT">Who's going?</h2><p class="wzlead">Add everyone. Mark kids so we can flag rides they're too short for.</p><div id="wzCrew">${WZ.crew.map((c,i)=>`<div class="wzp"><input data-wzcn="${i}" maxlength="24" placeholder="${i?"Name":"Your name"}" value="${esc(c.n)}" aria-label="Name ${i+1}"><span class="kseg"><button class="nf${c.kid?"":" on"}" data-wzkid="${i}" data-v="0">Adult</button><button class="nf${c.kid?" on":""}" data-wzkid="${i}" data-v="1">Kid</button></span>${c.kid?`<label class="hin"><input type="number" inputmode="decimal" min="20" max="80" placeholder="in" data-wzh="${i}" value="${esc(c.h)}" aria-label="Height in inches"><span>in</span></label>`:""}${WZ.crew.length>1?`<button class="wzrm nf" data-wzrm="${i}" aria-label="Remove">×</button>`:""}</div>`).join("")}</div><button class="ghost nf" id="wzAddP" style="width:100%;margin-top:8px">+ Add someone</button>`}
+function wzRead(){if(WZ.step===0){WZ.name=$("wzName").value.trim();WZ.start=$("wzStart").value}
+ if(WZ.step===2)document.querySelectorAll("[data-wzcn]").forEach(i=>{WZ.crew[+i.dataset.wzcn].n=i.value.trim()}),document.querySelectorAll("[data-wzh]").forEach(i=>{WZ.crew[+i.dataset.wzh].h=i.value})}
+function wzFinish(){const t=S.trip;t.name=WZ.name||t.name||"Our Orlando trip";t.date=WZ.start||t.date;t.stay=WZ.stay==="universal"?"offsite":WZ.stay;if(WZ.stay==="universal")t.uniStay=true;else delete t.uniStay;
+ const crew=WZ.crew.filter(c=>c.n);if(crew.length){t.party=[...new Set(crew.map(c=>c.n))];t.kids=crew.filter(c=>c.kid).map(c=>c.n);t.h={};for(const c of crew)if(c.kid&&+c.h)t.h[c.n]=+c.h;if(!me&&crew[0]){me=crew[0].n;ls.set(MKEY,me)}}
+ persist("trip");const D=wzDates();let first="";
+ D.forEach((d,i)=>{const ex=Object.values(S.days).find(x=>x.date&&x.date===d);if(ex){if(ex.park!==WZ.parks[i]){ex.park=WZ.parks[i];persist("days/"+ex.id)}first=first||ex.id;return}
+  const undated=Object.values(S.days).find(x=>!x.date&&!x.items.length);const id=undated?.id||uid();S.days[id]={...(undated||{}),id,date:d,park:WZ.parks[i]||"Magic Kingdom",items:undated?.items||[],notes:undated?.notes||""};persist("days/"+id);first=first||id});
+ $("wzWrap")?.remove();if(first){sel=first;ls.set(SKEY,sel)}show("plans");renderAll();
+ setTimeout(()=>toast(`You're set! Tap + to add rides and meals to your ${esc(S.days[sel]?.park||"first")} day, or ask Sunny to plan it for you.`),250)}
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest("#wzWrap"))return;
+ if(t.closest("#wzX")){wzRead();$("wzWrap").remove();if(WZ.name||WZ.start){S.trip.name=WZ.name||S.trip.name;S.trip.date=WZ.start||S.trip.date;persist("trip");renderAll()}return}
+ const n=t.closest("[data-wzn]");if(n){WZ.n=Math.max(1,Math.min(10,WZ.n+ +n.dataset.wzn));$("wzN").textContent=WZ.n;return}
+ const st=t.closest("[data-wzstay]");if(st){WZ.stay=st.dataset.wzstay;WZ.parks=[];document.querySelectorAll("[data-wzstay]").forEach(b=>b.setAttribute("aria-pressed",b===st));return}
+ const pk=t.closest("[data-wzpark]");if(pk){WZ.parks[+pk.dataset.wzpark]=pk.dataset.p;pk.parentElement.querySelectorAll("[data-wzpark]").forEach(b=>b.setAttribute("aria-pressed",b===pk));return}
+ const k=t.closest("[data-wzkid]");if(k){wzRead();WZ.crew[+k.dataset.wzkid].kid=k.dataset.v==="1";wzPaint();if(k.dataset.v==="1")setTimeout(()=>document.querySelector(`[data-wzh="${k.dataset.wzkid}"]`)?.focus(),30);return}
+ const rm=t.closest("[data-wzrm]");if(rm){wzRead();WZ.crew.splice(+rm.dataset.wzrm,1);wzPaint();return}
+ if(t.closest("#wzAddP")){wzRead();WZ.crew.push({n:"",kid:false,h:""});wzPaint();setTimeout(()=>document.querySelector(`[data-wzcn="${WZ.crew.length-1}"]`)?.focus(),30);return}
+ if(t.closest("#wzBack")){wzRead();WZ.step=Math.max(0,WZ.step-1);wzPaint();return}
+ if(t.closest("#wzNext")){wzRead();if(WZ.step===0&&!WZ.start){$("wzStart").focus();toast("Pick your first park day. You can change it later.");return}if(WZ.step<2){WZ.step++;wzPaint();$("wzBody").scrollTop=0;return}wzFinish()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest?.("#wzWrap")&&e.target.tagName==="INPUT"){e.preventDefault();$("wzNext")?.click()}});
+/* "Plan my trip" and the empty-trip ticket open the guided setup instead of the Menu */
+v24Setup=function(){wzOpen()};
+{const ws=$("wStart");if(ws){const _o=ws.onclick;ws.onclick=function(){const r=_o.apply(this,arguments);setTimeout(()=>{$("toast")?.classList.remove("on");if(!$("wzWrap"))wzOpen()},120);return r}}}
+/* an empty day points to Sunny as well as the + button */
+{const _rp=renderPlans;renderPlans=function(){_rp.apply(this,arguments);const d=S.days[sel],e=document.querySelector("#dayView .card.empty");if(!d||!e||e.querySelector(".askSunny"))return;
+ e.insertAdjacentHTML("beforeend",`<a class="askSunny nf" href="concierge/?day=${encodeURIComponent(d.id)}&ask=${encodeURIComponent("Plan my day")}">Or let Sunny plan your ${esc(d.park)} day</a>`)}}
 }
 </script>
 </body>

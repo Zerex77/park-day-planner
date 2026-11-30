@@ -924,6 +924,16 @@ const PARKNAMES=Object.keys(PARKS).filter(p=>s.includes(p.toLowerCase())||(p==="
 if(/^(thanks|thank you|thx|ty|ok(ay)?|cool|great|perfect|awesome|got it|sounds good)\b/.test(s)&&s.length<30){out.text=pick([`Anytime${hi}! Ask me where to find a snack or what's short whenever you need.`,`You got it${hi}. Have the best ${day.park} day!`]);return out}
 if(/^(hi|hey|hello|yo|howdy|good (morning|afternoon|evening))\b/.test(s)&&s.length<30){out.text=pick([`Hey${hi}! Ready to plan ${day.park}? Tell me a ride you can't miss, or ask what's short right now.`,`Hi${hi}! Want me to sketch out the day at ${day.park}, or start with your must-dos?`]);return out}
 if(PARKNAMES.length&&/(switch|change|move|go|going|we'?re at|make (it|this)|instead)/.test(s)&&!ent){const r=await call("set_park",{park:PARKNAMES[0]});out.text=`Done — this day is now a ${PARKNAMES[0]} day. ${pick(["What's first on your list?","Want my rope-drop picks?"])}`;return out}
+if((/(plan|build|fill|start).{0,20}(my |our |the )?(day|it)\b|must.?dos?|what should we (do|ride)|suggest a plan/.test(s))&&day.items.filter(x=>x.type==="ride").length<2&&PARKS[day.park]){
+ /* empty day: a starter plan everyone can enjoy, then put it in a sensible order */
+ const P=PARKS[day.park],kids=typeof kidH==="function"?kidH():[];const tall=n=>{const m=minH(n);return m==null||!kids.length||kids.every(([,v])=>v>=m)};
+ const have=new Set(day.items.map(x=>nk(x.t)));const rides=(P.r||[]).filter(n=>!have.has(nk(n)));const fam=rides.filter(tall).slice(0,5),big=rides.filter(n=>!tall(n)).slice(0,kids.length?1:0);
+ const meal=(P.d||[]).find(n=>!have.has(nk(n))),show=(P.s||[]).find(n=>/firework|night|ever after|luminous|fantasmic|starlight|cosmic|parade/i.test(n))||(P.s||[])[0];
+ const picks=[...big.map(n=>[n,"ride"]),...fam.map(n=>[n,"ride"]),...(meal?[[meal,"dining"]]:[]),...(kids.length?[["Afternoon break","brk"]]:[]),...(show&&!have.has(nk(show))?[[show,"show"]]:[])];
+ const added=[];for(const [n,t] of picks){const r=await call("add_to_plan",{name:n,type:t});if(r.text.startsWith("Added")||r.text.startsWith("On the"))added.push(n)}
+ if(added.length>=2)await call("plan_route");window.__sunnyLast={day:day.id,names:added.slice()};
+ out.text=added.length?`Here's a starter ${day.park} day: ${added.slice(0,-1).join(", ")} and ${added.at(-1)}.${big.length?` ${big[0]} has a height rule, so use Rider Switch for the little ones.`:kids.length?" Every ride here works for your crew's heights.":""} Swap anything by telling me, or say “undo” to clear it.`:`Your day already has the big ones. Want me to put them in the best order?`;
+ out.cards.push({type:"choices",opts:[{label:"Put it in the best order",ask:"plan my route"},{label:"Where should we eat?",ask:"find somewhere to eat"}]});return out}
 if(/(plan|build|order|optimi[sz]e|map out|sort).{0,20}(day|route|morning|rides|it)|best order|best route/.test(s)){const r=await call("plan_route");out.text=r.text.startsWith("Add")?`I need at least two rides to work with. Try “add Space Mountain and Haunted Mansion.”`:`${r.text} Headliners go early while lines are short, and I worked around your reservations.`;return out}
 if(/\b(remove|delete|drop|cancel|scratch|skip)\b/.test(s.replace(/rope\s*drop/g,""))){const it=findItem(day,text);if(it){await call("remove_from_plan",{name:it.t});out.text=`${pick(["Gone","Done","Scratched it"])} — ${it.t} is off the plan.`}else out.text="Which one should I take off? Say the name like it shows on your plan.";return out}
 if(/\b(move|change|reschedule|push|switch)\b/.test(s)&&time){const it=findItem(day,text);if(it){await call("set_time",{name:it.t,time});out.text=`Moved ${it.t} to ${fmtTime(time)}.`;return out}}
@@ -1365,6 +1375,8 @@ function init(){$("catBtn").innerHTML=ICON.grid;$("send").innerHTML=ICON.up;$("c
   if(t.dataset.item&&day)return itemSheet(day,t.dataset.item);
   if(t.dataset.act==="park"&&day)return parkSheet(day);if(t.dataset.act==="date"&&day)return dateSheet(day)});
  {const ds=daysSorted();const k=ds.findIndex(d=>d.date>=today());cur=k<0?Math.max(0,ds.length-1):k}
+ /* deep links from the planner: ?day=<id> opens that day, ?ask= sends a first question */
+ {const q=new URLSearchParams(location.search);const ds=daysSorted();const k=ds.findIndex(d=>d.id===q.get("day"));if(k>=0)cur=k;const ask=q.get("ask");if(ask){setTimeout(()=>send(ask),700);history.replaceState(null,"",location.pathname+(tripId?"?trip="+tripId:""))}}
  renderAll();updSend();connectSync(onRemote);
  loadCollected().then(()=>{const d=activeDay();if(d)renderDay(d.id,true)});
  document.addEventListener("artindex",()=>{if(Object.keys(ART_INDEX).length)renderAll()});
