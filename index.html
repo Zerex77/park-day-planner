@@ -1788,7 +1788,7 @@ loadData();setInterval(()=>{if(!document.hidden)loadData()},60*60e3);
 $("wSample").onclick=()=>{ls.set(KEY,JSON.stringify(S));$("welcome").classList.remove("on")};
 $("wStart").onclick=()=>{S=norm(blank());sel="";ls.set(KEY,JSON.stringify(S));renderAll();$("welcome").classList.remove("on");show("home");setTimeout(()=>{$("tName").scrollIntoView({block:"center"});$("tName").select()},50)};
 // joining someone's link: load their trip first, then listen for changes
-syncBoot();
+try{syncBoot()}catch(e){console.error(e)}
 /* ===== Sunny, the mascot: a little sun who blinks, waves, thinks and cheers ===== */
 let SUNNY_N=0;
 function sunnySVG(){return`<svg viewBox="0 0 100 100" aria-hidden="true">
@@ -2568,10 +2568,14 @@ var SYN;
 function syn(){return SYN||(SYN=makeSync({ls,KEY,TKEY,S:()=>S,setS:v=>{S=v},norm,tripId:()=>tripId,url:p=>tripUrl(p),status:s=>setStatus(s),changed:()=>{try{softRender()}catch(e){}},autoStart:()=>autoCloud()}))}
 function hasContent(){return!!(S&&(S.trip?.name||Object.keys(S.days||{}).length||Object.values(S.pack||{}).flat().length||(S.budget?.exp||[]).length))}
 /* every trip quietly backs up to the cloud, so a cleared phone or a new Home Screen app never loses it */
-function autoCloud(){if(!DB_URL||tripId||!hasContent())return false;tripId=uid()+uid()+uid();ls.set(TKEY,tripId);ls.set("pdp.auto","1");
+function autoCloud(){if(!DB_URL||tripId||!hasContent()||isSample(S)&&!ls.get("pdp.sample")||!ls.get(KEY))return false;tripId=uid()+uid()+uid();ls.set(TKEY,tripId);ls.set("pdp.auto","1");
  history.replaceState(null,"",location.pathname+"?trip="+tripId+location.hash);syn().persistAll();syn().connect();try{renderShare()}catch(e){}return true}
+/* the look-around sample trip is never saved or backed up unless someone picks it */
+function isSample(x){return x?.trip?.name==="Our Orlando Adventure"&&JSON.stringify(x.trip.party)==='["Mom","Dad","Big kid","Little one"]'}
 function syncBoot(){try{navigator.storage?.persist?.()}catch(e){}
- if(tripId){syn().boot();return}setStatus("local");if(hasContent())setTimeout(autoCloud,400)}
+ /* undo an earlier bug that quietly saved the sample trip on first open */
+ if(isSample(S)&&!ls.get("pdp.sample")&&ls.get(KEY)){const bad=tripId;for(const k of [KEY,TKEY,"pdp.auto","pdp.base","pdp.pend","pdp.shared"])ls.del(k);if(bad&&DB_URL)fetch(tripUrl(""),{method:"DELETE"}).catch(()=>{});tripId="";history.replaceState(null,"",location.pathname+location.hash);location.reload();return}
+ if(tripId){syn().boot();return}setStatus("local");if(hasContent()&&!firstRun&&!isSample(S))setTimeout(autoCloud,400)}
 persist=function(path){syn().persist(path)};
 persistAll=function(){return syn().persistAll()};
 connect=function(){syn().connect()};
@@ -2597,6 +2601,8 @@ document.addEventListener("click",async e=>{if(!e.target.closest("#wRestore"))re
 document.addEventListener("click",e=>{if(!e.target.closest("#installCard")||!tripId)return;try{navigator.clipboard.writeText(location.origin+location.pathname+"?trip="+tripId);toast("Trip link copied. After you add to Home Screen, open it and tap “I already have a trip”.")}catch(x){}},true);
 /* Home Screen app opened empty: offer the restore right away */
 try{const st=matchMedia("(display-mode: standalone)").matches||navigator.standalone;if(st&&!tripId&&!hasContent()&&$("welcome")){$("welcome").classList.add("on");$("wRestore")?.classList.add("w1b")}}catch(e){}
+
+{const w=$("wSample");if(w){const _o=w.onclick;w.onclick=function(){ls.set("pdp.sample","1");return _o.apply(this,arguments)}}const st=$("wStart");if(st){const _o=st.onclick;st.onclick=function(){ls.del("pdp.sample");return _o.apply(this,arguments)}}}
 /* ===================== v29: lock-screen alerts — calendar alarms for the day, Web Push for wait drops ===================== */
 /* ---------- the day's plan as calendar events with alarms (works on every phone, no signal needed) ---------- */
 const ICS_TZ=["BEGIN:VTIMEZONE","TZID:America/New_York","BEGIN:DAYLIGHT","TZOFFSETFROM:-0500","TZOFFSETTO:-0400","TZNAME:EDT","DTSTART:19700308T020000","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU","END:DAYLIGHT","BEGIN:STANDARD","TZOFFSETFROM:-0400","TZOFFSETTO:-0500","TZNAME:EST","DTSTART:19701101T020000","RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU","END:STANDARD","END:VTIMEZONE"];

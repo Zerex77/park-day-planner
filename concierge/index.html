@@ -408,6 +408,8 @@ for(const d of Object.values(x.days)){d.park=d.park||"Magic Kingdom";d.date=d.da
 x.pack=x.pack&&typeof x.pack==="object"?x.pack:{};for(const k in x.pack)x.pack[k]=arr(x.pack[k]);
 x.budget={total:0,...(x.budget||{})};x.budget.exp=arr(x.budget.exp);return x}
 let S;try{S=JSON.parse(ls.get(KEY))}catch(e){}
+/* the planner's look-around sample trip isn't the user's trip: an earlier bug saved it on first open, so clear it here */
+if(S?.trip?.name==="Our Orlando Adventure"&&JSON.stringify(S.trip.party)==='["Mom","Dad","Big kid","Little one"]'&&!ls.get("pdp.sample")){for(const k of [KEY,TKEY,"pdp.auto","pdp.base","pdp.pend","pdp.shared"])ls.del(k);S=null}
 S=norm(S&&S.trip?S:null);
 let tripId=new URLSearchParams(location.search).get("trip")||ls.get(TKEY)||"";
 const tripUrl=p=>`${DB_URL}/trips/${tripId}${p?"/"+p:""}.json`;
